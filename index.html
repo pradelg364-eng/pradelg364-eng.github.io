@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>100-Day Induction â SIDEL Â· Gilles Pradel</title>
+<style>
+  :root {
+    --midnight: #21295C;
+    --navy: #065A82;
+    --teal: #1C7293;
+    --orange: #E85D1C;
+    --off-white: #F5F7FA;
+    --light: #E2E8F0;
+    --dark: #1E293B;
+    --mid: #475569;
+    --green: #10B981;
+    --red: #EF4444;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --amber: #F59E0B;
+    --sidebar-w: 260px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--off-white); color: var(--dark); height: 100%; }
+  .font-serif { font-family: Georgia, serif; }
+
+  /* ââ LAYOUT ââ */
+  .app-shell { display: flex; height: 100vh; }
+  .sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w); background: var(--midnight);
+    color: white; display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .sidebar-brand { padding: 20px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-brand h1 { font-family: Georgia, serif; font-size: 18px; font-weight: 700; }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .sidebar-nav { flex: 1; padding: 8px 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 13px;
+    cursor: pointer; color: rgba(255,255,255,0.7); transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+  .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-left-color: var(--orange); font-weight: 600; }
+  .nav-icon { width: 18px; text-align: center; font-size: 15px; }
+  .nav-section { padding: 16px 16px 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.35); font-weight: 600; }
+  .sidebar-footer { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-footer .day-badge { font-family: Georgia, serif; font-size: 28px; font-weight: 700; }
+  .sidebar-footer .day-label { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  .main-area { flex: 1; overflow-y: auto; }
+  .main-header {
+    background: white; border-bottom: 1px solid var(--light); padding: 16px 28px;
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;
+  }
+  .main-header h2 { font-family: Georgia, serif; font-size: 20px; color: var(--midnight); }
+  .main-content { padding: 24px 28px; max-width: 1200px; }
+
+  /* ââ CARDS ââ */
+  .card { background: white; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 16px; }
+  .card-title { font-family: Georgia, serif; font-size: 16px; font-weight: 700; color: var(--midnight); margin-bottom: 12px; }
+  .card-subtitle { font-size: 12px; color: var(--mid); margin-bottom: 12px; }
+  .accent-left { border-left: 4px solid var(--orange); }
+  .accent-red { border-left: 4px solid var(--red); }
+  .accent-green { border-left: 4px solid var(--green); }
+  .accent-purple { border-left: 4px solid var(--purple); }
+  .accent-teal { border-left: 4px solid var(--teal); }
+
+  /* ââ BUTTONS ââ */
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; transition: 0.15s; }
+  .btn-primary { background: var(--midnight); color: white; }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-secondary { background: white; color: var(--midnight); border: 1px solid var(--light); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 6px; }
+  .btn-danger { background: var(--red); color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; border: none; cursor: pointer; }
+  .btn-ghost { background: transparent; color: var(--mid); padding: 6px 12px; border-radius: 8px; font-size: 12px; border: none; cursor: pointer; }
+  .btn-ghost:hover { background: var(--light); }
+
+  /* ââ FORMS ââ */
+  .input { border: 1px solid var(--light); border-radius: 8px; padding: 8px 10px; width: 100%; font-size: 14px; background: white; font-family: inherit; }
+  .input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 2px rgba(28,114,147,0.1); }
+  textarea.input { min-height: 70px; resize: vertical; }
+  .label { font-size: 12px; font-weight: 600; color: var(--dark); margin-bottom: 4px; display: block; }
+  .hint { font-size: 11px; color: var(--mid); font-style: italic; margin-bottom: 6px; }
+  select.input { appearance: auto; }
+
+  /* ââ CHIPS ââ */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
+  }
+  .chip-blue { background: #E0F2FE; color: #0369A1; }
+  .chip-amber { background: #FEF3C7; color: #92400E; }
+  .chip-red { background: #FEE2E2; color: #991B1B; }
+  .chip-green { background: #D1FAE5; color: #065F46; }
+  .chip-purple { background: #EDE9FE; color: #6D28D9; }
+  .chip button { background: transparent; border: none; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; }
+
+  /* ââ STATUS BADGES ââ */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-pending { background: #FEF3C7; color: #92400E; }
+  .badge-inflight { background: #DBEAFE; color: #1E40AF; }
+  .badge-validated { background: #D1FAE5; color: #065F46; }
+  .badge-reversed { background: #FEE2E2; color: #991B1B; }
+  .badge-tested { background: #DBEAFE; color: #1E40AF; }
+  .badge-invalid { background: #FEE2E2; color: #991B1B; }
+
+  /* ââ PHASE BADGE ââ */
+  .phase-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+
+  /* ââ MOOD DOTS ââ */
+  .mood-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; display: inline-block; margin-right: 4px; }
+  .mood-dot.selected { border-color: var(--midnight); transform: scale(1.15); }
+
+  /* ââ GRID ââ */
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-7 { grid-template-columns: repeat(7, 1fr); }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .grid-7 { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+
+  /* ââ STAKEHOLDER CARDS ââ */
+  .sk-card { border-radius: 10px; padding: 14px; position: relative; border: 1px solid var(--light); }
+  .sk-ally { border-left: 4px solid #10B981; }
+  .sk-build { border-left: 4px solid #3B82F6; }
+  .sk-neutral { border-left: 4px solid #F59E0B; }
+  .sk-sensitive { border-left: 4px solid #F97316; }
+  .sk-boundary { border-left: 4px solid #EF4444; }
+  .sk-boss { border-left: 4px solid var(--midnight); }
+  .sk-name { font-weight: 700; font-size: 14px; color: var(--dark); }
+  .sk-role { font-size: 11px; color: var(--mid); margin-top: 2px; }
+  .sk-intel { font-size: 12px; color: var(--dark); margin-top: 8px; line-height: 1.5; }
+  .sk-tag { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 6px; }
+
+  /* ââ TIMELINE ââ */
+  .timeline-week { display: flex; align-items: stretch; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--light); }
+  .timeline-label { min-width: 100px; font-size: 13px; font-weight: 700; color: var(--navy); padding-top: 2px; }
+  .timeline-body { flex: 1; font-size: 13px; color: var(--dark); line-height: 1.6; }
+  .timeline-current { background: #FEF3C7; border-radius: 8px; margin: -4px -8px; padding: 4px 8px; }
+
+  /* ââ TABS ââ */
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; transition: 0.15s; }
+  .tab-active { background: var(--midnight); color: white; }
+  .tab-inactive { background: white; color: var(--mid); border: 1px solid var(--light); }
+
+  /* ââ TABLES ââ */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th { background: var(--midnight); color: white; padding: 8px; text-align: left; font-weight: 600; }
+  .data-table td { padding: 8px; border-bottom: 1px solid var(--light); }
+  .data-table tr:nth-child(even) { background: #F8FAFC; }
+
+  /* ââ MODAL ââ */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: white; border-radius: 12px; padding: 24px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+
+  /* ââ DROP ZONE ââ */
+  .drop-zone {
+    border: 2px dashed var(--light); border-radius: 10px; padding: 24px; text-align: center;
+    cursor: pointer; transition: 0.2s; background: #FAFBFC; margin-bottom: 12px;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--teal); background: #F0FDFA; }
+  .drop-zone-icon { font-size: 28px; margin-bottom: 6px; }
+  .drop-zone-text { font-size: 12px; color: var(--mid); }
+  .drop-zone-text b { color: var(--teal); }
+
+  /* ââ VOICE BUTTON ââ */
+  .voice-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--light);
+    background: white; cursor: pointer; font-size: 20px; display: flex; align-items: center;
+    justify-content: center; transition: 0.2s; position: relative;
+  }
+  .voice-btn:hover { border-color: var(--teal); background: #F0FDFA; }
+  .voice-btn.recording { border-color: var(--red); background: #FEF2F2; animation: pulse-rec 1.5s infinite; }
+  @keyframes pulse-rec { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
+
+  /* ââ QUICK ENTRY ââ */
+  .quick-entry-bar {
+    display: flex; gap: 8px; align-items: flex-end; padding: 12px; background: white;
+    border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px;
+  }
+  .quick-entry-bar textarea { flex: 1; min-height: 40px; max-height: 120px; resize: none; }
+
+  /* ââ OCR PREVIEW ââ */
+  .ocr-preview { max-width: 200px; max-height: 150px; border-radius: 8px; border: 1px solid var(--light); margin: 6px 0; }
+  .ocr-status { font-size: 11px; color: var(--teal); font-style: italic; }
+
+  /* ââ AI ADVISOR CHAT ââ */
+  .advisor-layout { display: flex; flex-direction: column; height: calc(100vh - 57px); }
+  .advisor-settings { padding: 12px 20px; background: white; border-bottom: 1px solid var(--light); }
+  .advisor-settings.collapsed .advisor-settings-body { display: none; }
+  .advisor-settings-toggle { font-size: 12px; color: var(--mid); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .advisor-settings-toggle:hover { color: var(--dark); }
+  .advisor-settings-body { margin-top: 10px; }
+  .chat-area { flex: 1; overflow-y: auto; padding: 20px 28px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .chat-msg { display: flex; gap: 10px; margin-bottom: 16px; align-items: flex-start; }
+  .chat-msg.user { flex-direction: row-reverse; }
+  .chat-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .chat-avatar.ai { background: var(--midnight); color: white; }
+  .chat-avatar.human { background: var(--orange); color: white; }
+  .chat-bubble { max-width: 75%; border-radius: 12px; padding: 12px 16px; font-size: 13px; line-height: 1.65; }
+  .chat-bubble.ai { background: white; border: 1px solid var(--light); color: var(--dark); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .chat-bubble.user { background: var(--midnight); color: white; }
+  .chat-bubble h4 { font-size: 13px; font-weight: 700; margin: 10px 0 4px; color: var(--navy); }
+  .chat-bubble.user h4 { color: rgba(255,255,255,0.9); }
+  .chat-bubble ul, .chat-bubble ol { margin: 4px 0; padding-left: 18px; }
+  .chat-bubble li { margin-bottom: 3px; }
+  .chat-bubble code { background: rgba(0,0,0,0.06); padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+  .chat-bubble .advice-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-right: 4px; }
+  .chat-bubble .advice-tag.strategic { background: #EDE9FE; color: #6D28D9; }
+  .chat-bubble .advice-tag.political { background: #FEE2E2; color: #991B1B; }
+  .chat-bubble .advice-tag.action { background: #D1FAE5; color: #065F46; }
+  .chat-bubble .advice-tag.warning { background: #FEF3C7; color: #92400E; }
+  .chat-time { font-size: 10px; color: var(--mid); margin-top: 4px; }
+  .chat-msg.user .chat-time { text-align: right; }
+  .chat-input-area { border-top: 1px solid var(--light); background: white; padding: 14px 28px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .chat-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-input-row textarea { flex: 1; min-height: 42px; max-height: 150px; resize: none; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+  .chat-send-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--midnight); color: white; border: none; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: 0.15s; flex-shrink: 0; }
+  .chat-send-btn:hover { background: var(--navy); }
+  .chat-send-btn:disabled { background: var(--light); color: var(--mid); cursor: not-allowed; }
+  .chat-suggestions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chat-suggest-btn { padding: 5px 10px; border-radius: 8px; font-size: 11px; border: 1px solid var(--light); background: white; cursor: pointer; color: var(--mid); transition: 0.15s; }
+  .chat-suggest-btn:hover { border-color: var(--teal); color: var(--teal); background: #F0FDFA; }
+  .typing-indicator { display: flex; gap: 4px; padding: 8px 0; }
+  .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mid); animation: typing-bounce 1.4s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing-bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+  .auto-analysis-banner { background: linear-gradient(135deg, #EDE9FE, #DBEAFE); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .auto-analysis-banner .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse-rec 2s infinite; }
+
+  .hidden { display: none !important; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .text-xs { font-size: 11px; }
+  .text-sm { font-size: 13px; }
+  .mt-1 { margin-top: 4px; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mb-4 { margin-bottom: 16px; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .justify-end { justify-content: flex-end; }
+  .flex-1 { flex: 1; }
+  .font-bold { font-weight: 700; }
+  .text-right { text-align: right; }
+  .space-y > * + * { margin-top: 8px; }
+  .space-y-lg > * + * { margin-top: 12px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<!-- SIDEBAR                                                 -->
+<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h1>100-Day Induction</h1>
+    <p>Gilles Pradel Â· VP Engineering</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Command Center</div>
+    <div class="nav-item active" onclick="showView('dashboard')"><span class="nav-icon">&#9632;</span> Dashboard</div>
+    <div class="nav-item" onclick="showView('briefing')"><span class="nav-icon">&#9788;</span> Daily Briefing</div>
+    <div class="nav-item" onclick="showView('journal')"><span class="nav-icon">&#9998;</span> Journal</div>
+
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item" onclick="showView('stakeholders')"><span class="nav-icon">&#9823;</span> Stakeholder Map</div>
+    <div class="nav-item" onclick="showView('political')"><span class="nav-icon">&#9878;</span> Political Playbook</div>
+    <div class="nav-item" onclick="showView('org')"><span class="nav-icon">&#9881;</span> Organization</div>
+
+    <div class="nav-section">Strategy</div>
+    <div class="nav-item" onclick="showView('decisions')"><span class="nav-icon">&#10003;</span> Decisions & Hypotheses</div>
+    <div class="nav-item" onclick="showView('playbook')"><span class="nav-icon">&#9733;</span> Platform Playbook</div>
+    <div class="nav-item" onclick="showView('calendar')"><span class="nav-icon">&#128197;</span> 100-Day Calendar</div>
+
+    <div class="nav-section">AI</div>
+    <div class="nav-item" onclick="showView('advisor')"><span class="nav-icon">&#129302;</span> AI Advisor</div>
+
+    <div class="nav-section">Outputs</div>
+    <div class="nav-item" onclick="showView('synthesis')"><span class="nav-icon">&#128200;</span> Synthesis & Report</div>
+    <div class="nav-item" onclick="window.open('https://pradelg364-eng.github.io/sidel-intel/#/','_blank')"><span class="nav-icon">&#127760;</span> SIDEL Intel &#x2197;</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="day-badge" id="sidebar-day">-</div>
+        <div class="day-label">Day / 100</div>
+      </div>
+      <div>
+        <button class="btn-ghost" style="color:rgba(255,255,255,0.6)" onclick="openSettings()">&#9881; Settings</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<!-- MAIN CONTENT                                            -->
+<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<div class="main-area">
+
+<!-- âââ DASHBOARD âââ -->
+<div id="view-dashboard" class="view-panel">
+  <div class="main-header">
+    <h2>Dashboard</h2>
+    <div class="flex gap-2 items-center">
+      <span class="phase-badge" id="dash-phase" style="background:#DBEAFE;color:#1E40AF">-</span>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="grid grid-4 mb-4">
+      <div class="card accent-left" style="padding:16px">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600;letter-spacing:0.5px">Current phase</p>
+        <p class="font-serif font-bold" style="font-size:16px;color:var(--midnight);margin-top:6px" id="dash-phase-name">-</p>
+        <p class="text-xs" style="color:var(--mid);margin-top:2px" id="dash-phase-range">-</p>
+      </div>
+      <div class="card" style="padding:16px">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600;letter-spacing:0.5px">Journal entries</p>
+        <p class="font-serif font-bold" style="font-size:28px;color:var(--navy);margin-top:4px" id="stat-journal">0</p>
+      </div>
+      <div class="card" style="padding:16px">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600;letter-spacing:0.5px">Decisions / Hypotheses</p>
+        <p style="margin-top:4px"><span class="font-serif font-bold" style="font-size:28px;color:var(--teal)" id="stat-decisions">0</span><span style="color:var(--light);margin:0 4px">/</span><span class="font-serif font-bold" style="font-size:28px;color:var(--purple)" id="stat-hypotheses">0</span></p>
+      </div>
+      <div class="card" style="padding:16px">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600;letter-spacing:0.5px">Sites / People met</p>
+        <p style="margin-top:4px"><span class="font-serif font-bold" style="font-size:28px;color:var(--orange)" id="stat-sites">0</span><span style="color:var(--light);margin:0 4px">/</span><span class="font-serif font-bold" style="font-size:28px;color:var(--pink)" id="stat-people">0</span></p>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">Today's Briefing</div>
+        <div id="dash-briefing" class="space-y"></div>
+        <button class="btn btn-primary btn-sm mt-3" onclick="showView('briefing')">Full daily briefing &rarr;</button>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Recent Journal Entries</div>
+          <div id="dash-recent" class="space-y"></div>
+        </div>
+        <div class="card accent-red" style="padding:14px">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600">Competitive signals</p>
+              <p class="font-serif font-bold" style="font-size:22px;color:var(--red);margin-top:4px" id="stat-ci">0</p>
+            </div>
+            <a href="https://pradelg364-eng.github.io/sidel-intel/#/" target="_blank" class="btn btn-secondary btn-sm">SIDEL Intel &#x2197;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- âââ DAILY BRIEFING âââ -->
+<div id="view-briefing" class="view-panel hidden">
+  <div class="main-header"><h2>Daily Briefing</h2></div>
+  <div class="main-content">
+    <div class="card accent-left mb-4">
+      <div class="card-title" id="briefing-date">-</div>
+      <p class="text-sm" style="color:var(--mid)" id="briefing-phase-label">-</p>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-title">Priority Actions Today</div>
+      <div id="briefing-actions" class="space-y-lg"></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">Key Meetings This Week</div>
+        <div id="briefing-meetings" class="space-y"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Political Alerts</div>
+        <div id="briefing-alerts" class="space-y"></div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-title">Blindspots Check</div>
+      <p class="text-xs mb-2" style="color:var(--mid)">Priority themes not yet covered in your journal entries:</p>
+      <div id="briefing-blindspots" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- âââ JOURNAL âââ -->
+<div id="view-journal" class="view-panel hidden">
+  <div class="main-header">
+    <h2>Daily Journal</h2>
+    <div class="flex gap-2">
+      <button class="btn btn-secondary btn-sm" onclick="toggleQuickMode()" id="quick-mode-btn">Quick mode</button>
+    </div>
+  </div>
+  <div class="main-content">
+
+    <!-- ââ QUICK ENTRY BAR ââ -->
+    <div class="quick-entry-bar hidden" id="quick-entry-bar">
+      <div class="voice-btn" id="quick-voice-btn" onclick="toggleVoice('quick-text')" title="Voice to text">&#127908;</div>
+      <textarea id="quick-text" class="input" style="min-height:40px" placeholder="Quick note... speak or type. Paste an image for OCR."></textarea>
+      <button class="btn btn-primary btn-sm" onclick="saveQuickEntry()">Save</button>
+    </div>
+
+    <!-- ââ DROP ZONE & OCR ââ -->
+    <div class="card mb-4" id="drop-card">
+      <div class="flex items-center justify-between mb-2">
+        <div class="card-title" style="margin:0">New Entry</div>
+        <div class="flex gap-2 items-center">
+          <span class="ocr-status" id="ocr-status"></span>
+          <div class="voice-btn" id="main-voice-btn" onclick="toggleVoice('j-free')" title="Voice to text (free notes)">&#127908;</div>
+        </div>
+      </div>
+
+      <!-- Drop zone for images / documents -->
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-upload').click()">
+        <div class="drop-zone-icon">&#128206;</div>
+        <div class="drop-zone-text"><b>Drop or paste</b> an image, screenshot, or document here<br>OCR will extract text automatically. Or click to browse.</div>
+        <input type="file" id="file-upload" accept="image/*,.pdf,.txt,.md,.docx" style="display:none" onchange="handleFileUpload(event)" />
+      </div>
+      <div id="ocr-preview-area" class="hidden mb-3" style="padding:8px;background:#F8FAFC;border-radius:8px">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold" style="color:var(--teal)">Extracted text (edit as needed):</span>
+          <button class="btn-ghost" onclick="clearOCR()" style="font-size:11px">Clear</button>
+        </div>
+        <textarea id="ocr-result" class="input" style="min-height:80px"></textarea>
+        <div class="flex gap-2 mt-1">
+          <button class="btn btn-sm btn-secondary" onclick="appendOCRto('j-surprises')">&#8594; Surprises</button>
+          <button class="btn btn-sm btn-secondary" onclick="appendOCRto('j-decisions')">&#8594; Decisions</button>
+          <button class="btn btn-sm btn-secondary" onclick="appendOCRto('j-competitive')">&#8594; Competitive</button>
+          <button class="btn btn-sm btn-secondary" onclick="appendOCRto('j-free')">&#8594; Notes</button>
+        </div>
+      </div>
+
+      <div class="grid grid-3 mb-3">
+        <div>
+          <label class="label">Date</label>
+          <input type="date" id="j-date" class="input" />
+        </div>
+        <div>
+          <label class="label">Site / Location</label>
+          <select id="j-site" class="input">
+            <option value="">-- choose --</option>
+            <option>Parma</option><option>Octeville</option><option>Corcelles</option>
+            <option>Cholet (EOL)</option><option>Reichstett</option><option>Pune</option>
+            <option>Porto / Santa Maria</option><option>Beijing</option><option>Mantova</option>
+            <option>Verona</option><option>Remote / Home</option><option>Client visit</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Energy today</label>
+          <div class="flex items-center gap-2" style="padding-top:4px" id="j-mood">
+            <span class="mood-dot" style="background:#EF4444" data-mood="1" title="drained"></span>
+            <span class="mood-dot" style="background:#F59E0B" data-mood="2" title="tired"></span>
+            <span class="mood-dot" style="background:#FCD34D" data-mood="3" title="neutral"></span>
+            <span class="mood-dot" style="background:#10B981" data-mood="4" title="positive"></span>
+            <span class="mood-dot" style="background:#0891B2" data-mood="5" title="on fire"></span>
+            <span id="j-mood-label" class="text-xs" style="color:var(--mid)">-</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-2 mb-3">
+        <div>
+          <label class="label">People met</label>
+          <p class="hint">Press Enter or comma to add</p>
+          <input type="text" id="j-people-input" placeholder="Ko Hoepman, Vikram Shiralkar" class="input" />
+          <div id="j-people-chips" class="flex flex-wrap gap-2 mt-1"></div>
+        </div>
+        <div>
+          <label class="label">Themes / Tags</label>
+          <p class="hint">PLM, SAP, Modularization, etc.</p>
+          <input type="text" id="j-tags-input" placeholder="PLM, Aseptic, CSE" class="input" />
+          <div id="j-tags-chips" class="flex flex-wrap gap-2 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Voice-enabled text areas with mic buttons -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between">
+          <label class="label">What surprised me today</label>
+          <div class="voice-btn" style="width:28px;height:28px;font-size:14px" onclick="toggleVoice('j-surprises')" title="Dictate">&#127908;</div>
+        </div>
+        <p class="hint">The #1 ingredient of the surprise report.</p>
+        <textarea id="j-surprises" class="input" placeholder="The thing that struck me most..."></textarea>
+      </div>
+      <div class="grid grid-2 mb-3">
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="label">Decisions / hypotheses</label>
+            <div class="voice-btn" style="width:28px;height:28px;font-size:14px" onclick="toggleVoice('j-decisions')" title="Dictate">&#127908;</div>
+          </div>
+          <textarea id="j-decisions" class="input" placeholder="Immediate decisions or hypotheses..."></textarea>
+        </div>
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="label">Open questions</label>
+            <div class="voice-btn" style="width:28px;height:28px;font-size:14px" onclick="toggleVoice('j-questions')" title="Dictate">&#127908;</div>
+          </div>
+          <textarea id="j-questions" class="input" placeholder="What you couldn't resolve..."></textarea>
+        </div>
+      </div>
+      <div class="mb-3">
+        <div class="flex items-center justify-between">
+          <label class="label">Competitive signal</label>
+          <div class="voice-btn" style="width:28px;height:28px;font-size:14px" onclick="toggleVoice('j-competitive')" title="Dictate">&#127908;</div>
+        </div>
+        <p class="hint">Intel on Krones, KHS, SMI, GEA, Serac, Sacmi/ACMI.</p>
+        <textarea id="j-competitive" class="input" placeholder="Customer X mentioned Krones Contiform..."></textarea>
+      </div>
+      <div class="mb-3">
+        <div class="flex items-center justify-between">
+          <label class="label">Free notes</label>
+          <div class="voice-btn" style="width:28px;height:28px;font-size:14px" onclick="toggleVoice('j-free')" title="Dictate">&#127908;</div>
+        </div>
+        <textarea id="j-free" class="input" placeholder="Anecdotes, quotes, observations..."></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="clearJournalForm()" class="btn btn-secondary">Clear</button>
+        <button onclick="saveJournalEntry()" class="btn btn-primary">Save entry</button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-3">
+      <div class="card-title" style="margin:0">Previous Entries</div>
+      <input type="text" id="journal-filter" placeholder="Filter..." class="input" style="max-width:250px" oninput="renderJournalList()" />
+    </div>
+    <div id="journal-list" class="space-y"></div>
+  </div>
+</div>
+
+<!-- âââ STAKEHOLDER MAP âââ -->
+<div id="view-stakeholders" class="view-panel hidden">
+  <div class="main-header">
+    <h2>Stakeholder Map</h2>
+    <div class="flex gap-2 items-center">
+      <span class="chip chip-green" style="font-size:10px">Ally</span>
+      <span class="chip chip-blue" style="font-size:10px">Build</span>
+      <span class="chip" style="background:#FEF3C7;color:#92400E;font-size:10px">Neutral</span>
+      <span class="chip" style="background:#FFEDD5;color:#9A3412;font-size:10px">Sensitive</span>
+      <span class="chip chip-red" style="font-size:10px">Boundary</span>
+    </div>
+  </div>
+  <div class="main-content">
+
+    <div class="card-title mb-2">COMEX (Ring 1)</div>
+    <div class="grid grid-3 mb-4" id="sk-comex"></div>
+
+    <div class="card-title mb-2">EP&I Peers (Ring 2)</div>
+    <div class="grid grid-3 mb-4" id="sk-epi"></div>
+
+    <div class="card-title mb-2">Your N-1s (Ring 3)</div>
+    <div class="grid grid-3 mb-4" id="sk-n1"></div>
+
+    <div class="card-title mb-2">Transition / Critical Laterals (Ring 4)</div>
+    <div class="grid grid-3 mb-4" id="sk-lateral"></div>
+
+  </div>
+</div>
+
+<!-- âââ POLITICAL PLAYBOOK âââ -->
+<div id="view-political" class="view-panel hidden">
+  <div class="main-header"><h2>Political Playbook</h2></div>
+  <div class="main-content">
+    <div class="tab-bar" id="pol-tabs">
+      <button class="tab-btn tab-active" onclick="showPolTab('power')">Power Blocs</button>
+      <button class="tab-btn tab-inactive" onclick="showPolTab('ceo')">CEO Focus</button>
+      <button class="tab-btn tab-inactive" onclick="showPolTab('dynamics')">Key Dynamics</button>
+      <button class="tab-btn tab-inactive" onclick="showPolTab('traps')">Political Traps</button>
+      <button class="tab-btn tab-inactive" onclick="showPolTab('handover')">Paolo Handover</button>
+      <button class="tab-btn tab-inactive" onclick="showPolTab('financial')">Financial Mechanics</button>
+    </div>
+    <div id="pol-content"></div>
+  </div>
+</div>
+
+<!-- âââ ORGANIZATION âââ -->
+<div id="view-org" class="view-panel hidden">
+  <div class="main-header"><h2>Organization</h2></div>
+  <div class="main-content">
+    <div class="card mb-4">
+      <div class="card-title">EP&I Structure (1,101 HC)</div>
+      <p class="text-xs mb-3" style="color:var(--mid)">Reporting to Ko Hoepman, EVP</p>
+      <div class="grid grid-7">
+        <div style="border:1px solid var(--light);border-radius:8px;padding:10px;text-align:center;font-size:11px">
+          <p class="font-bold" style="color:var(--navy)">Portfolio B&B</p><p style="color:var(--mid);margin-top:4px">Jose Priante</p>
+        </div>
+        <div style="border:1px solid var(--light);border-radius:8px;padding:10px;text-align:center;font-size:11px">
+          <p class="font-bold" style="color:var(--navy)">Portfolio Sensitive</p><p style="color:var(--mid);margin-top:4px">Damien Fournier</p>
+        </div>
+        <div style="border:1px solid var(--light);border-radius:8px;padding:10px;text-align:center;font-size:11px">
+          <p class="font-bold" style="color:var(--navy)">Portfolio FHPC W&S</p><p style="color:var(--mid);margin-top:4px">Thomas Durand</p>
+        </div>
+        <div style="border:1px solid var(--light);border-radius:8px;padding:10px;text-align:center;font-size:11px">
+          <p class="font-bold" style="color:var(--navy)">Digital & Connected</p><p style="color:var(--mid);margin-top:4px">Nathalie Pereira</p>
+        </div>
+        <div style="border:2px solid var(--orange);border-radius:8px;padding:10px;text-align:center;font-size:11px;background:#FFF7ED">
+          <p class="font-bold" style="color:var(--orange)">Engineering</p><p style="color:var(--dark);font-weight:600;margin-top:4px">Gilles Pradel</p><p style="color:var(--mid);font-size:10px;margin-top:2px">463 HC</p>
+        </div>
+        <div style="border:1px solid var(--light);border-radius:8px;padding:10px;text-align:center;font-size:11px">
+          <p class="font-bold" style="color:var(--navy)">Innovation & Prog</p><p style="color:var(--mid);margin-top:4px">Mattia Cenci</p>
+        </div>
+        <div style="border:1px solid var(--light);border-radius:8px;padding:10px;text-align:center;font-size:11px">
+          <p class="font-bold" style="color:var(--navy)">Global EPM</p><p style="color:var(--mid);margin-top:4px">Yousef Abu Oun</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-title">Engineering Function - 463 people</div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr><th>Discipline</th><th>Head</th><th>Beijing</th><th>Corcelles</th><th>Mantova</th><th>Octeville</th><th>Parma</th><th>Pune</th><th>Reichstett</th><th>St-Laurent</th><th>Verona</th><th style="font-weight:700">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="font-weight:600">Automation / HMI</td><td>Gabriele Gatti</td><td>-</td><td>1</td><td>8</td><td>32</td><td>60</td><td>-</td><td>9</td><td>-</td><td>7</td><td style="font-weight:700">117</td></tr>
+            <tr><td style="font-weight:600">Design Mgmt & Mech</td><td>Roberto Germiniasi</td><td>-</td><td>-</td><td>7</td><td>42</td><td>41</td><td>-</td><td>11</td><td>2</td><td>7</td><td style="font-weight:700">110</td></tr>
+            <tr><td style="font-weight:600">India Engineering Hub</td><td>Vikram Shiralkar</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td style="color:var(--orange);font-weight:700">135</td><td>-</td><td>-</td><td>-</td><td style="font-weight:700">136</td></tr>
+            <tr><td style="font-weight:600">CTO & Documentation</td><td>Gu Zhimin</td><td>14</td><td>-</td><td>4</td><td>24</td><td>27</td><td>-</td><td>1</td><td>-</td><td>4</td><td style="font-weight:700">74</td></tr>
+            <tr><td style="font-weight:600">Modularization & Std</td><td>Stephane Lorange</td><td>-</td><td>-</td><td>2</td><td>13</td><td>7</td><td>-</td><td>1</td><td>-</td><td>1</td><td style="font-weight:700">24</td></tr>
+            <tr><td style="font-weight:600">PRMO</td><td><span style="color:var(--red);font-weight:600">VACANT</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>1</td><td>-</td><td style="font-weight:700">2</td></tr>
+            <tr style="background:var(--midnight);color:white"><td style="font-weight:700" colspan="2">TOTAL</td><td>14</td><td>1</td><td>21</td><td>112</td><td>136</td><td>135</td><td>22</td><td>3</td><td>19</td><td style="font-weight:700">463</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">Average Seniority per Site</div>
+        <div class="space-y" id="org-seniority"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Key Demographics</div>
+        <div class="space-y-lg text-sm" style="color:var(--dark)">
+          <div><span class="font-bold">Italian cliff:</span> 240 Italians >15yr tenure, significant 50-54 cohort. Demographic cliff 2027-2032.</div>
+          <div><span class="font-bold">Pune challenge:</span> 135 people, 2.5yr avg seniority. Execution engine but quality/autonomy unclear.</div>
+          <div><span class="font-bold">Octeville B6:</span> Aging building, smart elected reps, insufficient mgmt presence. EvoBLOW Laser + Predis live here.</div>
+          <div><span class="font-bold">Parma hub:</span> 136 people (29%), growing, long-tenured. The Italian engineering heart.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- âââ DECISIONS & HYPOTHESES âââ -->
+<div id="view-decisions" class="view-panel hidden">
+  <div class="main-header"><h2>Decisions & Hypotheses</h2></div>
+  <div class="main-content">
+    <div class="grid grid-2 mb-4">
+      <div class="card">
+        <div class="card-title">New Decision</div>
+        <label class="label">Topic</label>
+        <input type="text" id="d-topic" class="input mb-2" placeholder="PMO structure" />
+        <label class="label">Decision</label>
+        <textarea id="d-decision" class="input mb-2" placeholder="What I decided..."></textarea>
+        <label class="label">Rationale</label>
+        <textarea id="d-rationale" class="input mb-2" placeholder="Why..."></textarea>
+        <div class="grid grid-2 mb-2">
+          <div><label class="label">Status</label>
+            <select id="d-status" class="input"><option value="pending">Pending</option><option value="inflight">In flight</option><option value="validated">Validated</option><option value="reversed">Reversed</option></select>
+          </div>
+          <div><label class="label">Reversibility</label>
+            <select id="d-reversibility" class="input"><option>Reversible (Type 2)</option><option>Partial</option><option>Irreversible (Type 1)</option></select>
+          </div>
+        </div>
+        <label class="label">Stakeholders</label>
+        <input type="text" id="d-stakeholders" class="input mb-3" placeholder="Ko, Ingrid, Vikram..." />
+        <div class="flex justify-end gap-2">
+          <button onclick="clearDecisionForm()" class="btn btn-secondary btn-sm">Clear</button>
+          <button onclick="saveDecision()" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">New Hypothesis</div>
+        <p class="hint mb-2">Explicit hypothesis to validate or invalidate.</p>
+        <label class="label">Statement</label>
+        <textarea id="h-text" class="input mb-2" placeholder='"The PMO must lead all PMs, not just facilitate"'></textarea>
+        <label class="label">Status</label>
+        <select id="h-status" class="input mb-2"><option value="pending">To test</option><option value="tested">Tested</option><option value="validated">Validated</option><option value="invalid">Invalidated</option></select>
+        <label class="label">Evidence</label>
+        <textarea id="h-evidence" class="input mb-3" placeholder="What you observed..."></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="clearHypothesisForm()" class="btn btn-secondary btn-sm">Clear</button>
+          <button onclick="saveHypothesis()" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-title">Decisions</div>
+      <div id="decisions-list" class="space-y"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Hypotheses</div>
+      <div id="hypotheses-list" class="space-y"></div>
+    </div>
+  </div>
+</div>
+
+<!-- âââ PLATFORM PLAYBOOK âââ -->
+<div id="view-playbook" class="view-panel hidden">
+  <div class="main-header"><h2>Platform Management Playbook v3</h2></div>
+  <div class="main-content">
+    <div class="tab-bar" id="pb-tabs">
+      <button class="tab-btn tab-active" onclick="showPbTab('recs')">14 Recommendations</button>
+      <button class="tab-btn tab-inactive" onclick="showPbTab('phases')">Implementation Phases</button>
+      <button class="tab-btn tab-inactive" onclick="showPbTab('governance')">Governance Forums</button>
+      <button class="tab-btn tab-inactive" onclick="showPbTab('pmo')">PMO Evolution</button>
+      <button class="tab-btn tab-inactive" onclick="showPbTab('risks')">Risks & Mitigations</button>
+    </div>
+    <div id="pb-content"></div>
+  </div>
+</div>
+
+<!-- âââ 100-DAY CALENDAR âââ -->
+<div id="view-calendar" class="view-panel hidden">
+  <div class="main-header"><h2>100-Day Calendar</h2></div>
+  <div class="main-content" id="calendar-content"></div>
+</div>
+
+<!-- âââ SYNTHESIS âââ -->
+<div id="view-synthesis" class="view-panel hidden">
+  <div class="main-header"><h2>Synthesis & Report</h2></div>
+  <div class="main-content">
+    <div class="grid grid-3 mb-4">
+      <div class="card" style="text-align:center">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600">Day 30 Snapshot</p>
+        <p class="font-serif font-bold mt-2" style="font-size:16px;color:var(--navy)" id="j30-status">-</p>
+        <button class="btn btn-primary btn-sm mt-2" onclick="exportRapport(30)">Export D30</button>
+      </div>
+      <div class="card" style="text-align:center">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600">Day 60 Snapshot</p>
+        <p class="font-serif font-bold mt-2" style="font-size:16px;color:var(--teal)" id="j60-status">-</p>
+        <button class="btn btn-primary btn-sm mt-2" onclick="exportRapport(60)">Export D60</button>
+      </div>
+      <div class="card" style="text-align:center">
+        <p class="text-xs" style="color:var(--mid);text-transform:uppercase;font-weight:600">Day 100 Report</p>
+        <p class="font-serif font-bold mt-2" style="font-size:16px;color:var(--orange)" id="j100-status">-</p>
+        <button class="btn btn-primary btn-sm mt-2" onclick="exportRapport(100)">Export D100</button>
+      </div>
+    </div>
+    <div class="grid grid-2 mb-4">
+      <div class="card">
+        <div class="card-title">Theme Cloud</div>
+        <div id="tag-cloud" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">People Cloud</div>
+        <div id="people-cloud" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-title">Hypotheses Evolution</div>
+      <div class="grid grid-4" id="hyp-evolution"></div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-title">Site Coverage</div>
+      <div class="grid grid-4" id="site-coverage"></div>
+    </div>
+    <div class="flex gap-2 justify-end">
+      <button class="btn btn-secondary" onclick="exportAllData()">Export all data (JSON)</button>
+      <button class="btn btn-secondary" onclick="importData()">Import backup</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)" />
+    </div>
+  </div>
+</div>
+
+<!-- âââ AI ADVISOR âââ -->
+<div id="view-advisor" class="view-panel hidden">
+  <div class="main-header">
+    <h2>AI Strategic Advisor</h2>
+    <div class="flex gap-2 items-center">
+      <span class="chip chip-green" style="font-size:10px" id="advisor-status-chip">Not configured</span>
+      <button class="btn btn-secondary btn-sm" onclick="clearChat()">Clear chat</button>
+    </div>
+  </div>
+  <div class="advisor-layout">
+    <!-- Settings bar (collapsible) -->
+    <div class="advisor-settings" id="advisor-settings-bar">
+      <div class="advisor-settings-toggle" onclick="toggleAdvisorSettings()">
+        <span id="advisor-settings-arrow">&#9654;</span> <span>API Configuration</span>
+        <span class="text-xs" style="color:var(--teal)" id="advisor-key-hint">(click to configure)</span>
+      </div>
+      <div class="advisor-settings-body" id="advisor-settings-body" style="display:none">
+        <div class="grid grid-3 gap-2 items-center" style="grid-template-columns: 1fr 2fr auto;">
+          <div>
+            <label class="label">Provider</label>
+            <select id="ai-provider" class="input" onchange="onProviderChange()">
+              <option value="anthropic">Claude (Anthropic)</option>
+              <option value="openai">OpenAI (GPT-4)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">API Key</label>
+            <input type="password" id="ai-api-key" class="input" placeholder="sk-ant-... or sk-..." />
+          </div>
+          <div style="padding-top:18px">
+            <button class="btn btn-primary btn-sm" onclick="saveAdvisorKey()">Save</button>
+          </div>
+        </div>
+        <p class="text-xs mt-1" style="color:var(--mid)">Your key is stored locally in your browser only. Never shared. Get a key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--teal)">console.anthropic.com</a> or <a href="https://platform.openai.com" target="_blank" style="color:var(--teal)">platform.openai.com</a></p>
+      </div>
+    </div>
+
+    <!-- Chat messages -->
+    <div class="chat-area" id="chat-area">
+      <div id="chat-welcome" style="text-align:center;padding:40px 20px">
+        <div style="font-size:48px;margin-bottom:12px">&#129302;</div>
+        <h3 class="font-serif" style="color:var(--midnight);font-size:20px;margin-bottom:8px">Your SIDEL Strategic Advisor</h3>
+        <p class="text-sm" style="color:var(--mid);max-width:500px;margin:0 auto;line-height:1.6">
+          I have full context on your 100-day induction: stakeholder map, political playbook, platform strategy, your journal entries, decisions, and hypotheses. Ask me anything about your SIDEL journey.
+        </p>
+        <div class="chat-suggestions" style="justify-content:center;margin-top:20px" id="chat-welcome-suggestions">
+          <button class="chat-suggest-btn" onclick="sendSuggestion('Analyze my current political position and suggest next moves')">Political analysis</button>
+          <button class="chat-suggest-btn" onclick="sendSuggestion('What are the biggest risks I should focus on this week?')">Risk assessment</button>
+          <button class="chat-suggest-btn" onclick="sendSuggestion('Review my journal entries and identify patterns or blind spots')">Journal review</button>
+          <button class="chat-suggest-btn" onclick="sendSuggestion('Help me prepare for my next key meeting')">Meeting prep</button>
+          <button class="chat-suggest-btn" onclick="sendSuggestion('What decisions should I be making right now given my current phase?')">Decision guidance</button>
+          <button class="chat-suggest-btn" onclick="sendSuggestion('Summarize what I have learned so far and what is still missing')">Progress check</button>
+        </div>
+      </div>
+      <div id="chat-messages"></div>
+      <div id="chat-typing" class="chat-msg hidden">
+        <div class="chat-avatar ai">AI</div>
+        <div class="chat-bubble ai"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="chat-input-area">
+      <div class="chat-suggestions" id="chat-suggestions"></div>
+      <div class="chat-input-row">
+        <div class="voice-btn" onclick="toggleVoice('chat-input')" title="Voice to text" style="width:42px;height:42px;font-size:18px;flex-shrink:0">&#127908;</div>
+        <textarea id="chat-input" class="input" style="border-radius:12px" placeholder="Ask your AI advisor... (Enter to send, Shift+Enter for new line)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage();}"></textarea>
+        <button class="chat-send-btn" id="chat-send-btn" onclick="sendChatMessage()" title="Send">&#10148;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main-area -->
+</div><!-- /app-shell -->
+
+<!-- âââ SETTINGS MODAL âââ -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <div class="card-title">Settings</div>
+    <label class="label">Start date</label>
+    <input type="date" id="s-start-date" class="input mb-2" />
+    <label class="label">Name</label>
+    <input type="text" id="s-name" class="input mb-2" />
+    <label class="label">Role</label>
+    <input type="text" id="s-role" class="input mb-2" />
+    <label class="label">AI Provider</label>
+    <select id="s-ai-provider" class="input mb-2">
+      <option value="anthropic">Claude (Anthropic)</option>
+      <option value="openai">OpenAI (GPT-4)</option>
+    </select>
+    <label class="label">AI API Key</label>
+    <input type="password" id="s-ai-key" class="input mb-3" placeholder="sk-ant-... or sk-..." />
+    <p class="text-xs mb-3" style="color:var(--mid)">Stored locally only. Powers the AI Advisor chat.</p>
+    <div class="flex gap-2 justify-end">
+      <button onclick="resetAllData()" class="btn btn-sm" style="background:var(--red);color:white">Reset all data</button>
+      <button onclick="closeSettings()" class="btn btn-secondary btn-sm">Cancel</button>
+      <button onclick="saveSettings()" class="btn btn-primary btn-sm">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// DATA MODEL
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const STORAGE_KEY = 'sidel-induction-v2';
+const DEFAULTS = {
+  settings: { startDate:'2026-05-18', name:'Gilles Pradel', role:'VP Engineering & Development', aiProvider:'anthropic', aiKey:'' },
+  journal: [], decisions: [], hypotheses: [], chatHistory: []
+};
+let state = loadState();
+
+function loadState() {
+  try {
+    // Try v2 first, then migrate v1
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) raw = localStorage.getItem('sidel-induction-v1');
+    if (!raw) return structuredClone(DEFAULTS);
+    const p = JSON.parse(raw);
+    return { ...DEFAULTS, ...p, settings: { ...DEFAULTS.settings, ...p.settings } };
+  } catch(e) { return structuredClone(DEFAULTS); }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// UTILITIES
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function daysBetween(d1, d2) { return Math.floor((new Date(d2) - new Date(d1)) / 864e5); }
+function currentDay() { return daysBetween(state.settings.startDate, new Date().toISOString().slice(0,10)) + 1; }
+function currentWeek() { return Math.ceil(currentDay() / 7); }
+function currentPhase(d) {
+  if (d < 1) return { name:'Pre-arrival', color:'#8B5CF6', bg:'#EDE9FE', range:'Before May 18' };
+  if (d <= 30) return { name:'Phase 1 - Calibration & Gemba', color:'#065A82', bg:'#DBEAFE', range:'Days 1-30' };
+  if (d <= 60) return { name:'Phase 2 - Hypotheses & Blueprint', color:'#1C7293', bg:'#CFFAFE', range:'Days 31-60' };
+  if (d <= 100) return { name:'Phase 3 - Decisions & Commitment', color:'#F59E0B', bg:'#FEF3C7', range:'Days 61-100' };
+  return { name:'Post-100 days', color:'#10B981', bg:'#D1FAE5', range:'After day 100' };
+}
+function uid() { return Math.random().toString(36).slice(2,10); }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmtDate(d) { try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(e){return d;} }
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// NAVIGATION
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+let currentView = 'dashboard';
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('view-'+v).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(n => { if(n.textContent.trim().toLowerCase().includes(v.slice(0,4))) n.classList.add('active'); });
+  // Render content
+  if (v === 'dashboard') renderDashboard();
+  if (v === 'briefing') renderBriefing();
+  if (v === 'journal') renderJournalList();
+  if (v === 'stakeholders') renderStakeholders();
+  if (v === 'political') showPolTab('power');
+  if (v === 'org') renderOrg();
+  if (v === 'decisions') { renderDecisions(); renderHypotheses(); }
+  if (v === 'playbook') showPbTab('recs');
+  if (v === 'calendar') renderCalendar();
+  if (v === 'synthesis') renderSynthesis();
+  if (v === 'advisor') renderAdvisor();
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// STAKEHOLDER DATA
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const STAKEHOLDERS = {
+  comex: [
+    { name:'Pietro Cassani', role:'CEO (since Jul 2024)', type:'neutral', intel:'Engineer (Univ Bologna + MBA Bocconi). Ex-SACMI GM. Mandate = margin + cash + transformation. Italian network. Tests technical depth. First meeting May 21 Parma: 3 questions, no monologue.' },
+    { name:'Igor Glaser', role:'EVP Finance & Business Transformation', type:'build', intel:'Ex-Schneider Electric. Installed for margin discipline. Group-friendly CFO. Natural ally on transformation/margin/cash narrative. Short presentations, precise figures, explicit ROI.' },
+    { name:'Christer Carling', role:'EVP Legal Affairs (since 2010)', type:'neutral', intel:'Group Legal antenna. Compliance, contracts, governance. Treat with respect and transparency. Never as confidant. 16+ years at SIDEL.' },
+    { name:'Deepak Kumar', role:'CHRO (since 2019)', type:'neutral', intel:'Group HR antenna. Matrix reporting up to Group HR. Guardian of governance HR standards, succession plans. Transparency on sensitive team topics. April 24 signal: pushing org changes, tension with Ko. Ko said "He likes to push the org, he has his vision."' },
+    { name:'Riccardo Codega', role:'EVP Strategy, Sustainability, GTM', type:'build', intel:'Italian, joined 2023. Cassani\'s team. "Go-to-Market" = global commercial standardization. Strategic narrative pillar.' },
+    { name:'Paulo Picca', role:'EVP Supply Chain', type:'ally', intel:'Ex-Tetra Pak 20+ years. Needs Engineering for modularization (fewer SKUs). Build relationship within D60. 4th SC leader in 6 years.' },
+    { name:'Francois Lejard', role:'EVP Services (since 1991)', type:'ally', intel:'35 years SIDEL. Institutional. Aligned with Tetra Pak services doctrine. Needs services-ready lines. Services = +11%/yr growth.' },
+    { name:'Clive Smith', role:'EVP Asia/Oceania/Africa', type:'neutral', intel:'Since 1993, 33 years SIDEL. Stable 6 years. Asia anchor.' },
+    { name:'Marina de Barros', role:'EVP Europe & Central Asia', type:'neutral', intel:'Moved Strategy to Europe 2020. Staff-to-line move.' },
+    { name:'Simone Mondini', role:'EVP Americas', type:'neutral', intel:'Italian, since 2023. 30+ years experience. Most dynamic region (41% revenue). Cassani\'s team.' },
+  ],
+  epi: [
+    { name:'Ko Hoepman', role:'EVP EP&I - YOUR BOSS', type:'boss', intel:'Dutch. Hanze + Nyenrode. 29 years Tetra Pak (commercial/portfolio). Not engineer by training - thinks in portfolios, platforms, customer outcomes. Tetra Pak emigrant. April 24 signal: lukewarm on "Competitive Engineering" label, prefers operational framing. Tension with Deepak on org.' },
+    { name:'Jose Priante', role:'Portfolio Beverages & Beer', type:'neutral', intel:'Largest portfolio. 9 N-2s. Most demanding on Engineering capacity. PET, Can&Glass, CPQ, BFL, EOL, Conveying.' },
+    { name:'Damien Fournier', role:'Portfolio Sensitive (new Apr 2026)', type:'neutral', intel:'Smaller volume, premium margins. Predis x4, 1SKIN-RPET. Lichnewsky (Platform Owner) reports to him - political sensitivity for future reorg.' },
+    { name:'Thomas Durand', role:'Portfolio FHPC W&S', type:'neutral', intel:'Interim/titular status to confirm. Growth bet - diversification beyond beverages. Makro Labelling integrated.' },
+    { name:'Mattia Cenci', role:'EVP Innovation & Program Mgmt', type:'boundary', intel:'CRITICAL. Scope expanded April 2026. 6 sub-departments. Innovation>Engineering pipeline must be co-built. Also carries Program Mgmt (Grazioli) - overlap with your PRMO. Also ItP/Quality (Linhone) - overlap with Engineering productivity. Meet W1 May 20.' },
+    { name:'Nathalie Pereira', role:'EVP Digital & Connected Lines', type:'build', intel:'New function April 2026. Connected Line Solutions, Data Analytics, Digital Products. Hand-off via Gatti (Auto) on Evo-ON. Software requires hardware mods and vice versa.' },
+    { name:'Yousef Abu Oun', role:'Global EPM Excellence', type:'boundary', intel:'CRITICAL. + VP AOA EPM (additional). Risk: if he defines EPM Excellence without you, he imposes tools/dashboards on your Engineering PMO. 1-page boundary doc signed by Ko by D60. Mazzocchi reports to him.' },
+  ],
+  n1: [
+    { name:'Roberto Germiniasi', role:'Design Mgmt & Mechanical (110)', type:'sensitive', intel:'Senior Italian. Deep institutional knowledge. Potential resistance to change. Handle with recognition of expertise.' },
+    { name:'Gabriele Gatti', role:'Automation, HMI & Electricity (117)', type:'ally', intel:'Largest discipline. Co-developed Evo-ON. Natural Eng<>Digital pivot to Pereira. Strategic on automation roadmap.' },
+    { name:'Vikram Shiralkar', role:'India Engineering Hub (135)', type:'sensitive', intel:'Pune 29% of function. 2.5yr avg seniority. Execution center but quality/autonomy? Your Somfy China experience is differentiating. Visit W4 June 8-12.' },
+    { name:'Gu Zhimin', role:'CTO & Documentation (74)', type:'neutral', intel:'Includes Beijing 14 people. Technical documentation + customer technical office. Cross-portfolio role.' },
+    { name:'Stephane Lorange', role:'Modularization & Standardization (24)', type:'ally', intel:'Strategic productivity ally. Confirm Porcari under him. Modularization = Cassani/Picca/Lejard alignment.' },
+    { name:'VACANT (was Cavazzini)', role:'Project & Resource Mgmt Office', type:'sensitive', intel:'YOUR direct report search. Critical hire defining digital engineering backbone: PLM, SAP integration, digital thread.' },
+  ],
+  lateral: [
+    { name:'Massimo Porcari', role:'PLM/Eng Tools - Ad Interim', type:'sensitive', intel:'Was ranked #1 for CoE/EPM role. Role went to Abuoun. Under Lorange ad interim. SAP PLM expert, 18yr SIDEL. Confirm titulariat at D60 = signal to entire Italian team. First political test.' },
+    { name:'Manuel Mazzocchi', role:'EPM Excellence & I&C Eng', type:'build', intel:'#2 ex-CoE candidate. Reports to Abuoun. Knows Engineering processes intimately. Could push standards that don\'t serve your function. Engage constructively.' },
+    { name:'Ingrid Chaume', role:'HRBP EP&I', type:'ally', intel:'Parma-based. Leads Competitive Engineering project. Key ally for organizational intelligence. April 24 call: rich political context on Deepak, Ko, Octeville dynamics.' },
+    { name:'Diego Grazioli', role:'Program Management (under Cenci)', type:'build', intel:'NPI program delivery. Bridges Portfolio (WHAT) and Engineering (HOW). Overlap with PRMO scope.' },
+    { name:'Paolo Cavazzini', role:'Your predecessor (exiting)', type:'ally', intel:'SASIB-Simonazzi 1995 then SIDEL. Formal handover Friday May 29 Octeville. The most valuable event of first two weeks. Still has open dossiers in his head.' },
+    { name:'Celine Linhone', role:'ItP, Quality & CI (under Cenci)', type:'build', intel:'Owns stage-gate / NPI methodology. Overlap with Engineering productivity. Under Cenci scope.' },
+    { name:'Andrea Pancirolli', role:'CPQ Management (under Priante)', type:'build', intel:'CPQ = variant configuration. Direct impact on modularization. Platform erosion control.' },
+  ]
+};
+
+function renderStakeholders() {
+  ['comex','epi','n1','lateral'].forEach(ring => {
+    const el = document.getElementById('sk-'+ring);
+    el.innerHTML = STAKEHOLDERS[ring].map(s => {
+      const tc = {ally:'sk-ally',build:'sk-build',neutral:'sk-neutral',sensitive:'sk-sensitive',boundary:'sk-boundary',boss:'sk-boss'}[s.type]||'';
+      const tagBg = {ally:'#D1FAE5',build:'#DBEAFE',neutral:'#FEF3C7',sensitive:'#FFEDD5',boundary:'#FEE2E2',boss:'#E0E7FF'}[s.type]||'#F1F5F9';
+      const tagColor = {ally:'#065F46',build:'#1E40AF',neutral:'#92400E',sensitive:'#9A3412',boundary:'#991B1B',boss:'#312E81'}[s.type]||'#475569';
+      return `<div class="sk-card ${tc}">
+        <div class="sk-name">${esc(s.name)}</div>
+        <div class="sk-role">${esc(s.role)}</div>
+        <div class="sk-intel">${esc(s.intel)}</div>
+        <span class="sk-tag" style="background:${tagBg};color:${tagColor}">${s.type}</span>
+      </div>`;
+    }).join('');
+  });
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// POLITICAL PLAYBOOK TABS
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const POL_CONTENT = {
+  power: `
+    <div class="card accent-left mb-3"><div class="card-title">Group Bloc - Tetra Laval Antennas</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Deepak Kumar</b> (CHRO, since 2019) - Group HR matrix. Guardian of governance. <em>April 24 signal: pushing org changes, "he has his vision" per Ko.</em><br>
+    <b>Christer Carling</b> (Legal, since 2010) - Group Legal. Compliance, contracts. Treat with respect.<br>
+    <b>Igor Glaser</b> (Finance, since 2022, ex-Schneider) - Margin discipline. Your structural ally on transformation narrative.<br>
+    <span class="text-xs" style="color:var(--mid)">They outlast CEO changes. Gimre left, Cassani arrived - they stayed.</span></div></div>
+
+    <div class="card accent-green mb-3"><div class="card-title">Operations / Margin Bloc - Your Natural Allies</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Pietro Cassani</b> (CEO) - mandate = margin + cash. Engineer.<br>
+    <b>Paulo Picca</b> (SC, ex-Tetra Pak) - needs modularization. fewer SKUs, less variability.<br>
+    <b>Francois Lejard</b> (Services, 35yr SIDEL) - needs services-ready lines. Growth at +11%/yr.<br>
+    <em>Your KPIs improve when theirs improve = strategic alignment.</em></div></div>
+
+    <div class="card accent-teal mb-3"><div class="card-title">Commercial Bloc - Internal Customers</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Codega</b> (Strategy/GTM), <b>Smith</b> (AOA), <b>de Barros</b> (Europe), <b>Mondini</b> (Americas 41% revenue).<br>
+    <em>Anticipate: they will use Engineering as scapegoat if deals slip. Protection: transparent, predictable arbitration mechanism co-built with Ko.</em></div></div>
+
+    <div class="card accent-purple"><div class="card-title">The Italian Axis</div>
+    <div class="text-sm" style="line-height:1.7">
+    Center of gravity shifting toward Italy since 2023. Cassani, Codega, Mondini, Picca all Italian/Italian-friendly. Parma = 136/463 (29%). Adding Mantova + Verona = 176 (38%).<br>
+    <em>You arrive as French VP. Antidote: visit Pune W4 (marked), visible investment in Parma engineering leadership, no regional favoritism.</em></div></div>`,
+
+  ceo: `
+    <div class="card accent-left mb-3"><div class="card-title">Pietro Cassani - Profile</div>
+    <div class="text-sm" style="line-height:1.7">
+    Born ~1968. Engineering degree Bologna, MBA SDA Bocconi. 30+ years industrial experience.<br>
+    SACMI GM 7 years (cooperative, dozens of different lines). Marchesini Group 8 years (family-owned).<br>
+    <b>Mandate:</b> increase sales, improve operating margin, deliver strong cash flow. 3-year program: "leading excellence / mfg footprint."</div></div>
+
+    <div class="card mb-3"><div class="card-title">How He Decides</div>
+    <div class="text-sm space-y-lg" style="line-height:1.7">
+    <div><b>Technical depth expected.</b> He knows the difference between a credible promise and wishful thinking.</div>
+    <div><b>Operational patience.</b> Italian cooperative background: consensual decisions, long horizon.</div>
+    <div><b>Cash flow as much as margin.</b> He's not a CFO but reads a P&L.</div>
+    <div><b>Strong Italian network.</b> Modena/Bologna/Parma/Reggio Emilia - treats the network seriously.</div>
+    </div></div>
+
+    <div class="card accent-red"><div class="card-title">Communication Rules</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Do:</b> Short, quantified, technically substantive. Link Engineering to margin/cash/services. Honesty about difficulties. Use Italian competencies as asset.<br>
+    <b>Avoid:</b> Hollow strategic discourse. Overpromising in first meeting. Technical ignorance (he WILL test you). Quantified commitment before D90.<br>
+    <b>First meeting (May 21 Parma):</b> 3 questions, no monologue. (1) "3 business risks that keep you awake?" (2) "Engineering's place in the 3-year program?" (3) "How does Group view SIDEL today?"</div></div>`,
+
+  dynamics: `
+    <div class="card accent-left mb-3"><div class="card-title">The EP&I Triangle: Portfolio - Innovation - Engineering</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Innovation</b> (Cenci) generates technology bricks. <b>Portfolio</b> (Priante/Fournier/Durand) decides which bricks become products. <b>Engineering</b> (you) industrializes and delivers.<br>
+    When aligned: works. When one overruns: stalls. Boundaries and arbitration rituals must be co-built from W1.</div></div>
+
+    <div class="card accent-red mb-3"><div class="card-title">CEO Signal - April 24 Intelligence</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Pietro's EP&I readability comment:</b> "Pietro has made it clear that EP&I is too complex to read." He wants organizational clarity. This is YOUR opening to propose simplification.<br>
+    <b>Deepak org push:</b> Deepak is pushing organizational changes independently. Ko says "he has his vision" - tension is real.<br>
+    <b>Ko lukewarm on "Competitive Engineering":</b> Prefers operational framing over branded program. Reframe as Engineering Excellence or operational improvement.</div></div>
+
+    <div class="card mb-3"><div class="card-title">4 Critical Lateral Boundaries</div>
+    <div class="text-sm space-y-lg" style="line-height:1.7">
+    <div><b>1. Cenci (Innovation):</b> Innovation > Engineering pipeline ritual. Co-build BEFORE he defines it alone. Draft quarterly ritual on arrival.</div>
+    <div><b>2. Abuoun (EPM Excellence):</b> 1-page boundary doc signed by Ko by D60. Who decides what on tools/processes vs execution/allocation.</div>
+    <div><b>3. Lorange/Porcari (PLM):</b> Confirm Porcari titulariat under Lorange at D60. Politically winning signal.</div>
+    <div><b>4. Pereira (Digital):</b> Software < > hardware hand-off. Gatti as Eng < > Digital pivot.</div>
+    </div></div>`,
+
+  traps: `
+    <div class="card accent-red mb-3"><div class="card-title">Trap #1 - "French VP protects Octeville"</div>
+    <div class="text-sm" style="line-height:1.7">
+    Classic trap: you're based near Octeville, you're French. Italian ExCo will read any favoritism.<br>
+    <b>Antidotes:</b> Marked W4 Pune visit. Visible investment in Parma leadership. Same performance/budget criteria for all sites. No protectionist statements.</div></div>
+
+    <div class="card accent-red mb-3"><div class="card-title">Trap #2 - "Offshore everything to Pune"</div>
+    <div class="text-sm" style="line-height:1.7">
+    Overly aggressive Pune narrative = perceived devaluation of Italian/French seniors.<br>
+    <b>Antidotes:</b> "Scaling the bench, not replacing the bench." Pune absorbs incremental load. Seniors focus on innovation + complex programs. Italy > Pune mentoring plan.</div></div>
+
+    <div class="card accent-red mb-3"><div class="card-title">Trap #3 - Overpromising to Cassani</div>
+    <div class="text-sm" style="line-height:1.7">
+    He WILL test you. The temptation is to answer fast and promise numbers.<br>
+    <b>Antidotes:</b> Disciplined W1-W2 listening. "Here's what I'll measure in 60 days, then come back." No quantified commitment before D90. Authentic technical depth > grand promises.</div></div>
+
+    <div class="card" style="border-left:4px solid var(--amber)"><div class="card-title">Key Political Principle</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Modularization/standardization is the politically safest angle.</b> It serves everyone: Cassani (margin), Ko (portfolio capacity), Picca (supply chain), Lejard (services). The implicit sector benchmark is Krones (~10% EBITDA). SIDEL's real gap is in EBITDA margin and R&D scale - NOT headcount productivity (SIDEL ~310k/person > Krones ~260k).</div></div>`,
+
+  handover: `
+    <div class="card accent-left mb-3"><div class="card-title">Paolo Cavazzini Handover - Friday May 29, Octeville</div>
+    <div class="text-sm" style="line-height:1.7">
+    The most valuable event of your first two weeks. Your predecessor is still in role and conducting a formal handover - a rare strategic gift. Prepare it like a mini-due diligence.<br>
+    <b>Block Thursday May 28 afternoon</b> to write ALL questions. The Friday window is unique.</div></div>
+
+    <div class="card mb-3"><div class="card-title">24 Prepared Questions</div>
+    <div class="text-sm space-y" style="line-height:1.6">
+    <div><b style="color:var(--navy)">Open Dossiers (3)</b><br>
+    1. What are the 5 most critical open dossiers?<br>
+    2. Contractual milestones that cannot be missed in next 6 months?<br>
+    3. Actual state of 3Y transformation program from Engineering vantage?</div>
+
+    <div><b style="color:var(--navy)">Team (5)</b><br>
+    4. 3 people I must keep, and why?<br>
+    5. Who should I watch - conflicts, difficult personalities, departure risks?<br>
+    6. If you reorganized today, what differently?<br>
+    7. How was Abuoun appointment received vs Porcari/Mazzocchi?<br>
+    8. How do you see Vikram Shiralkar + Pune?</div>
+
+    <div><b style="color:var(--navy)">Hoepman (3)</b><br>
+    9. How does Ko really work? What does he like/irritate?<br>
+    10. What did he succeed at / miss in 2024-25?<br>
+    11. Real authority level vs Cassani? vs Cenci?</div>
+
+    <div><b style="color:var(--navy)">Cenci (2)</b><br>
+    12. How did Cenci get expanded scope in April 2026? Who pushed him?<br>
+    13. Innovation > Engineering pipeline today - where are frictions?</div>
+
+    <div><b style="color:var(--navy)">Cassani (2)</b><br>
+    14. How did Cassani handle your arrival/departure? Real patience margin?<br>
+    15. Pet peeves on Engineering? What makes him lose his temper?</div>
+
+    <div><b style="color:var(--navy)">Group (1)</b><br>
+    16. Level of attention from Tetra Laval Group on SIDEL Engineering?</div>
+
+    <div><b style="color:var(--navy)">Porcari & Lorange (2)</b><br>
+    17. Advice on Porcari? Confirm under Lorange or move PLM structure?<br>
+    18. How do you see Lorange? Strengths, limits?</div>
+
+    <div><b style="color:var(--navy)">Risks & Culture (3)</b><br>
+    19. Which programs (by customer) could derail?<br>
+    20. What does SIDEL always do badly that nobody names?<br>
+    21. What works well and must NOT be broken?</div>
+
+    <div><b style="color:var(--navy)">Personal (3 - save for lunch)</b><br>
+    22. One piece of advice for my first 100 days?<br>
+    23. Why are you really leaving? (off-record, lunch)<br>
+    24. Informal contact next 3-6 months?</div>
+    </div></div>
+
+    <div class="card" style="border-left:4px solid var(--amber)"><div class="card-title">Tactical Note</div>
+    <div class="text-sm" style="line-height:1.7">Ask difficult questions AFTER lunch, not before. Off-record lunch conversation opens a lot. The real political map arrives at 14:00, not 9:00.<br>After the meeting: immediate notes on the return. Written synthesis over the weekend (1 page max). First follow-up within 30 days.</div></div>`,
+
+  financial: `
+    <div class="card accent-left mb-3"><div class="card-title">Two Revenue Engines</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Engine 1 - Equipment/New Lines:</b> Project-based, lumpy. 5-25M EUR/line. 8-15% gross margin. Top 10 customers (Coca-Cola, PepsiCo, Nestle, Danone). Cyclical.<br>
+    <b>Engine 2 - Services/Aftermarket:</b> Recurring, stable. 20-30% gross margin. +11%/yr growth. ~40k installed machines. This is where the transformation pushes.<br>
+    <em>Tetra Laval doctrine: long-term value lies in services. Anything increasing services share is politically and financially winning.</em></div></div>
+
+    <div class="card mb-3"><div class="card-title">Your 5 Economic Levers</div>
+    <div class="text-sm" style="line-height:1.7">
+    Methodological note: Ko thinks in "platform capacity to deliver portfolio", not "engineering hours."<br>
+    Translate every initiative: "This modularization increases B&B portfolio capacity by X parallel programs without adding headcount."<br>
+    <b>Cash conversion argument:</b> Modularity > less WIP. FAT-SAT quality > faster cash collection. Cassani and Glaser talk cash flow - not just EBITDA.</div></div>
+
+    <div class="card"><div class="card-title">Implicit Margin Contract</div>
+    <div class="text-sm" style="line-height:1.7">
+    Benchmark = Krones ~10% EBITDA. SIDEL expected to reach this over 3-5 years.<br>
+    <b>3 implicit expectations for Engineering:</b> (1) Rising engineering productivity (revenue/h), (2) Cost-down per line via standardization/modularity, (3) Capacity to support services growth without inflating headcount.<br>
+    <b>Critical myth-bust:</b> SIDEL ~310k EUR/employee > Krones ~260k. The narrative "SIDEL is behind on productivity" is FALSE. The real gap = absolute EBITDA margin and R&D scale.</div></div>`
+};
+
+function showPolTab(tab) {
+  document.getElementById('pol-content').innerHTML = POL_CONTENT[tab] || '';
+  document.querySelectorAll('#pol-tabs .tab-btn').forEach(b => {
+    b.classList.remove('tab-active'); b.classList.add('tab-inactive');
+  });
+  event.target.classList.add('tab-active'); event.target.classList.remove('tab-inactive');
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// PLATFORM PLAYBOOK TABS
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const PB_CONTENT = {
+  recs: `
+    <div class="card-title mb-3">14 Recommendations (18-36 month programme)</div>
+    ${[
+      {id:'R1', title:'Create transverse Product Platform, Architecture & Compliance function', detail:'Single function reporting to Ko. Consolidate Platform Owner Mgmt (Lichnewsky from Sensitive), Modularization & Standardization (Lorange from Engineering), PLM/Engineering tools (Porcari or successor), plus new MBSE/Architecture team and Compliance Office.'},
+      {id:'R2', title:'Formalise three-level product ownership (L1/L2/L3)', detail:'Adopt L1 (Solution/Portfolio) / L2 (Product/Feature) / L3 (Component/Story) uniformly across PET, Sensitive, B&B, Can & Glass, FHPC W&S, and Digital.'},
+      {id:'R3', title:'Establish Platform Council with formal decision rights', detail:'Chaired by new VP Product Platform & Compliance. Only forum to approve platform deviation, interface change, or re-convergence plan. First Council within 60 days of R1.'},
+      {id:'R4', title:'Establish Compliance Office as single Sidel voice on transverse regulation', detail:'Monitor PPWR, SUP, EU Machinery Directive, ATEX, food contact, aseptic standards (FDA / EHEDG / 3-A). Produce Sidel position on each regulation horizon.'},
+      {id:'R5', title:'Deploy MBSE backbone with PLM integration', detail:'Choose toolchain in first half-year. Pilot on Predis or BFL. Target by month 18: 80% of new releases have full L1>L3 traceability in the model.'},
+      {id:'R6', title:'Formalise Discipline Management as recognised dimension', detail:'Name 8 Discipline Heads (Mechanical, Automation, Software/Digital, Hygienic/Aseptic, Simulation/Testing, Materials/Packaging, Technical Documentation, Engineering Hubs). Publish Chapters/CoPs.'},
+      {id:'R7', title:'Launch agile-at-scale on digital scope first', detail:'Stand up first SAFe ART on Digital & Connected Lines (Evo-ON, Connected Line Solutions, Digital Products) within 6-9 months. Target: lead time on digital features down 30-50%.'},
+      {id:'R8', title:'Sequence agile expansion via MBSE and Solution Trains', detail:'Once digital ART healthy and MBSE deployed on first platform, stand up a Solution Train across mech + auto + software for BFL or Predis.'},
+      {id:'R9', title:'Define formal variant governance and deviation process', detail:'Variant Request triggers automatic check against platform configuration model in MBSE/PLM. Non-supported variants trigger Deviation Request to Platform Council.'},
+      {id:'R10', title:'Tie Sensitive aluminium-aseptic gap to this operating model', detail:'GEA patent US12304795 spans Sensitive (aseptic) and Can & Glass (metal). Run as inaugural cross-portfolio programme owned by new VP Product Platform & Compliance.'},
+      {id:'R11', title:'Sequence the political work explicitly', detail:'Months 0-2: principle announced, recruit VP. Months 2-4: transfers (Lichnewsky, Lorange, Porcari). Months 4-6: first Platform Council, first Discipline Capacity Review, first KPI dashboard.'},
+      {id:'R12', title:'Consolidate Internal Portfolio Office (Track B of centralized PMO)', detail:'Fill Cavazzini vacant seat with Head of Internal Portfolio Office. Bring Grazioli NPI Program Management under same hat. Standardise methodology, tooling, capacity reporting.'},
+      {id:'R13', title:'Plan evolution from PMO to Lean Portfolio Office', detail:'Position consolidated Internal Portfolio Office as seed of future LPO. Sequence LPO maturation with agile rollout. Cap headcount, sunset review every 12 months.'},
+      {id:'R14', title:'Keep EPM directive but agile-aware (Track A)', detail:'Preserve Yousef/Mazzocchi EPM scope for customer project delivery (Q2C). Adopt selective agile patterns but do NOT centralize EPM into Internal Portfolio Office.'}
+    ].map(r => `<div class="card mb-2" style="padding:14px"><div class="flex gap-2 items-center mb-1"><span class="badge badge-inflight">${r.id}</span><span class="font-bold text-sm" style="color:var(--midnight)">${esc(r.title)}</span></div><p class="text-xs" style="color:var(--mid);line-height:1.5">${esc(r.detail)}</p></div>`).join('')}`,
+
+  phases: `
+    <div class="card-title mb-3">Implementation Sequence (24-36 months)</div>
+    <table class="data-table">
+    <thead><tr><th>Phase</th><th>Months</th><th>Goal</th><th>Anchor Scope</th><th>Outcome / KPI</th></tr></thead>
+    <tbody>
+    <tr><td style="font-weight:600">P0 - Mobilise</td><td>0-3</td><td>Charter, sponsorship, baseline</td><td>All</td><td>Charter signed by Ko, baseline KPIs</td></tr>
+    <tr><td style="font-weight:600">P1 - Digital ART</td><td>3-9</td><td>Stand up first SAFe ART on digital scope</td><td>Evo-ON + Connected Line + Digital Products</td><td>First PI delivered, lead time on digital features down 30-50%</td></tr>
+    <tr><td style="font-weight:600">P2 - MBSE backbone</td><td>6-12 (parallel)</td><td>Deploy MBSE on first platform</td><td>Predis OR BFL</td><td>First platform with full L1>L3 traceability in MBSE</td></tr>
+    <tr><td style="font-weight:600">P3 - Solution Train</td><td>12-18</td><td>Mixed hardware/software product on agile</td><td>Next major release</td><td>Time-to-first-integrated-prototype down 30%</td></tr>
+    <tr><td style="font-weight:600">P4 - Discipline Chapters</td><td>12-24 (parallel)</td><td>Disciplines operate as Chapters/CoPs</td><td>All disciplines</td><td>Discipline KPIs reported quarterly</td></tr>
+    <tr><td style="font-weight:600">P5 - Generalise</td><td>18-36</td><td>Extend to all portfolios</td><td>All</td><td>Module reuse rate up, time-to-variant down</td></tr>
+    <tr><td style="font-weight:600">P6 - Continuous improvement</td><td>Ongoing</td><td>Embed retrospectives, kaizen</td><td>All</td><td>Sustained KPI improvement, transformation office sunset</td></tr>
+    </tbody>
+    </table>`,
+
+  governance: `
+    <div class="card-title mb-3">7 Governance Forums</div>
+    ${[
+      {name:'Strategy Council', freq:'Quarterly', chair:'Ko Hoepman', purpose:'Portfolio strategy, budget allocation, cross-portfolio priorities'},
+      {name:'Portfolio Review', freq:'Monthly', chair:'L1 Portfolio Owners', purpose:'Product roadmap progress, NPI pipeline, customer feedback'},
+      {name:'Roadmap Review', freq:'Monthly', chair:'L1 + L2 Owners', purpose:'Feature prioritization, release planning, dependencies'},
+      {name:'Platform Council', freq:'Monthly', chair:'VP Product Platform & Compliance', purpose:'Platform deviation requests, interface changes, re-convergence plans. THE key governance body.'},
+      {name:'Discipline Capacity Review', freq:'Quarterly', chair:'VP Engineering + Discipline Heads', purpose:'Capacity planning, skill gaps, geographic allocation, T-shaped development'},
+      {name:'NPI Gate Review', freq:'Per milestone', chair:'Program Manager + L1', purpose:'G0-G5 stage-gate decisions, go/no-go, resource release'},
+      {name:'Compliance Review', freq:'Quarterly', chair:'Head of Compliance', purpose:'Regulation horizon, certification status, audit findings'}
+    ].map(f => `<div class="card mb-2" style="padding:14px"><div class="flex items-center justify-between mb-1"><span class="font-bold text-sm" style="color:var(--midnight)">${esc(f.name)}</span><span class="badge badge-inflight">${esc(f.freq)}</span></div><p class="text-xs" style="color:var(--mid)">Chair: ${esc(f.chair)}</p><p class="text-xs mt-1" style="color:var(--dark)">${esc(f.purpose)}</p></div>`).join('')}`,
+
+  pmo: `
+    <div class="card accent-left mb-3"><div class="card-title">Two-Track PMO Architecture</div>
+    <div class="text-sm" style="line-height:1.7">
+    <b>Track A - EPM (customer project delivery):</b> Stays under Yousef/Mazzocchi as directive customer-projects PMO. Adopts selective agile patterns but remains directive. Aligned with regional sales/aftermarket. OUT of scope of central LPO.<br><br>
+    <b>Track B - Internal Portfolio Office (NPI + Engineering capacity):</b> Consolidates Cavazzini's vacant Project & Resource Mgmt Office + Grazioli's NPI Program Management. Reports to EP&I Head or dotted line to new VP Product Platform & Compliance. Becomes seed of future Lean Portfolio Office.</div></div>
+
+    <div class="card mb-3"><div class="card-title">PMO to LPO Evolution (3 phases)</div>
+    <div class="text-sm space-y-lg" style="line-height:1.7">
+    <div><b>Phase 1 (0-6 months) - PMO Consolidation:</b> Fill Cavazzini's seat. Bring Grazioli under same hat. Standardise NPI gates with Linhone. Unified capacity dashboard. Define PM career ladder.</div>
+    <div><b>Phase 2 (6-18 months) - Hybrid:</b> Run consolidated Internal Portfolio Office in parallel with first SAFe ART. LPO patterns on digital scope (lean budgets, PI Planning, flow metrics). Classical PMO retained on hardware programs.</div>
+    <div><b>Phase 3 (18-36 months) - Lean Portfolio Office:</b> Formally rebrand. Lean budgets per value stream. Flow metrics dashboard supersedes status decks. PM career ladder revised to RTEs, Lean Portfolio Managers.</div>
+    </div></div>
+
+    <div class="card"><div class="card-title">LPO Scope Boundaries</div>
+    <div class="grid grid-2 mt-2">
+    <div><p class="text-xs font-bold" style="color:var(--green);text-transform:uppercase;margin-bottom:6px">LPO OWNS</p>
+    <div class="text-xs" style="line-height:1.7">Methodology, tooling, reporting standards<br>Capacity planning across internal portfolio<br>PM career development and community<br>Lean budgets / project funding governance<br>Flow metrics, DORA, business-outcome dashboards<br>Inspect & Adapt cadence facilitation<br>Risk consolidation and impediment removal</div></div>
+    <div><p class="text-xs font-bold" style="color:var(--red);text-transform:uppercase;margin-bottom:6px">LPO DOES NOT OWN</p>
+    <div class="text-xs" style="line-height:1.7">Product strategy (L1 Portfolio Owners)<br>Product design (L2 PMs + Engineering)<br>Customer relationships (Sales / EPM)<br>Discipline standards (Discipline Heads)<br>Platform architecture (VP Product Platform)<br>Compliance position on regulation (Compliance Office)<br>Roadmap content (Roadmap Review forum)</div></div>
+    </div></div>`,
+
+  risks: `
+    <div class="card-title mb-3">Risks & Mitigations</div>
+    <table class="data-table">
+    <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+    <tbody>
+    <tr><td>"Agile theatre" - rituals adopted, mindset not</td><td>External agile coaches 12-18 months. Explicit KPIs. Senior leadership models the behaviour.</td></tr>
+    <tr><td>Cultural backlash from senior engineering</td><td>Co-design with Discipline Heads. Emphasise elevation as Chapter Leads. Don't cast agile as replacement for rigour.</td></tr>
+    <tr><td>Compliance regression</td><td>Compliance Office in PI Planning. Gates retained for safety-critical. DORA-equivalent compliance score.</td></tr>
+    <tr><td>Vendor/supplier misalignment</td><td>Rolling-wave commitments. Supplier portals integrated with MBSE/PLM.</td></tr>
+    <tr><td>Unfunded transformation</td><td>Transformation office funded as opex, separate from program budgets. Explicit ROI by phase.</td></tr>
+    <tr><td>MBSE deployment delays</td><td>Pilot scope small and frozen. Phased rollout strictly platform-by-platform.</td></tr>
+    <tr><td>Bureaucratic drift - LPO becomes reporting machine</td><td>Hard cap on FTEs. "Hours of bureaucratic load" KPI. Sunset reviews every 12 months.</td></tr>
+    <tr><td>Power struggle with EPM (Yousef)</td><td>Clear two-track architecture documented. EPM and LPO charters published.</td></tr>
+    <tr><td>Grazioli resists consolidation</td><td>Co-design with Grazioli. Offer Head role or clear elevation.</td></tr>
+    </tbody></table>`
+};
+
+function showPbTab(tab) {
+  document.getElementById('pb-content').innerHTML = PB_CONTENT[tab] || '';
+  document.querySelectorAll('#pb-tabs .tab-btn').forEach(b => {
+    b.classList.remove('tab-active'); b.classList.add('tab-inactive');
+  });
+  if (event && event.target) { event.target.classList.add('tab-active'); event.target.classList.remove('tab-inactive'); }
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// 100-DAY CALENDAR
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const CALENDAR = [
+  { week:'Pre-arrival', dates:'Before May 18', phase:'pre', items:['PLM Lead shortlist - influence before May 8 (Ingrid has 1 ext + 1-2 int candidates)','Study org chart: 463 people, 9 sites, 6 disciplines','Prepare entry hypotheses (write BEFORE you arrive)','Review SIDEL Intel dashboard: 6 competitor profiles, IP alerts','Read all playbooks and briefing documents','Memorize the "7 universal questions" for every site'] },
+  { week:'W1', dates:'May 18-22 (Parma)', phase:'p1', items:['Monday: Meet Ko Hoepman (2h) - 3 questions on expectations','Tuesday: Pietro Cassani first meeting - listen, 3 questions, no monologue','Wed: Mattia Cenci (14:00) - co-build Innovation>Engineering ritual','Thu-Fri: Roberto Germiniasi (Mech 41), Gabriele Gatti (Auto 60), Gu Zhimin (CTO 27)','Ingrid Chaume debrief: Competitive Engineering, PLM search, sensitivities','CI: EvoBLOW Laser FTO status vs SMI patent overlap'] },
+  { week:'W2', dates:'May 25-29 (Octeville)', phase:'p1', items:['Monday 25 May: Pentecost holiday (confirm with SIDEL France)','Octeville deep-dive: 112 engineers, Building 6 reality check','Meet Stephane Lorange on modularization (24 people)','Wed 27 May (14:00): Prep Yousef Abuoun boundary discussion','Thu 28 May afternoon: Write ALL questions for Paolo handover','Friday 29 May: ENGINEERING MEETING WITH PAOLO (full day, Octeville)','CI: rPET & Predis deep-dive, PFAS-free certification status'] },
+  { week:'W3', dates:'Jun 1-5 (Reichstett)', phase:'p1', items:['Reichstett site: 22 engineers (Mech 11, Auto 9, Modul 1, CTO 1)','Porcari/Lorange PLM titulariat decision prep','First formal debrief with Ko on W1-W2 observations','Update hypotheses: which are reinforced, which are cracking?','CI: Krones Ingeniq vs Evo-ON roadmap assessment'] },
+  { week:'W4', dates:'Jun 8-12 (Pune)', phase:'p1', items:['MARKED VISIT: 135 people, 29% of function, 2.5yr avg seniority','Meet Vikram Shiralkar: execution center or engineering hub?','Assess quality/autonomy level, supervision model','Your Somfy China experience is directly transposable here','Use "scaling the bench" narrative - never "replacing the bench"','CI: Map win/loss patterns at each site'] },
+  { week:'W5', dates:'Jun 15-19 (Cholet)', phase:'p1', items:['EOL/Cholet site visit (Saint-Laurent-sur-SÃ¨vre, 3 people)','Close out Phase 1 checklist: 50+ people met, 20+ journal entries','Day 30 snapshot: generate first surprise report','PLM Lead hiring process status check','Feedback session Ko + Ingrid: share early synthesis'] },
+  { week:'W6-W7', dates:'Jun 22 - Jul 3', phase:'p2', items:['Phase 2 begins: Hypotheses & Blueprint','Fill PRMO role (your direct report)','Formalize Porcari reporting line (titular confirmation at D60)','Launch Italy/France > Pune knowledge transfer program','Define Innovation>Engineering ritual with Cenci (written, signed)','1-page EPM Excellence vs Engineering PMO boundary, signed by Ko','First cost-down per modular line analysis'] },
+  { week:'W8', dates:'Jul 6-11 (Porto)', phase:'p2', items:['EP&I Meeting in Porto/Santa Maria','Present initial Engineering observations to EP&I peers','Test hypotheses with broader audience','Network building across EP&I functions'] },
+  { week:'W9-W12', dates:'Jul 13 - Aug 14', phase:'p2', items:['Engineering Blueprint development: PLM roadmap, Pune operating model, Octeville B6 action plan, modularization mandate review','Workforce strategy: Verona/Mantova knowledge transfer risk, Pune quality model, Octeville management gap','All hypotheses must have explicit status by Day 60','Build the Fact Pack for Phase 3 decisions','CI: Build competitive response matrix, assess GEA aluminium gap + Krones fibre hedge'] },
+  { week:'W13-W15', dates:'Aug 25 - Sep 12', phase:'p3', items:['Phase 3: Decisions & Commitment','Launch monthly Engineering Cross-Portfolio Committee (3 portfolio leaders + Cenci)','Define Engineering OKRs 2026-2027 aligned with Ko','Succession plan for 50-59 generation in Italy/France','Consolidated Engineering performance dashboard (OTIF, quality, productivity, cycle, cash)','First formal review with Cassani (~D90): your 12-month proposal','Quantified commitment on 1-2 quick wins'] },
+  { week:'D100', dates:'~Aug 26', phase:'p3', items:['Final Surprise Report for Ko + Ingrid + Pietro','Include: top 3 competitive threats, IP exposure areas, R&D investment priorities, 12-month competitive response roadmap','All decisions logged and shared','Transition to continuous execution mode'] },
+];
+
+function renderCalendar() {
+  const day = currentDay();
+  const cw = currentWeek();
+  const el = document.getElementById('calendar-content');
+  el.innerHTML = CALENDAR.map((w, i) => {
+    const isCurrent = (i === 0 && day < 1) || (i > 0 && i <= cw && i + 1 > cw);
+    const phaseColors = {pre:'#EDE9FE',p1:'#DBEAFE',p2:'#CFFAFE',p3:'#FEF3C7'};
+    return `<div class="timeline-week" ${isCurrent ? 'style="background:#FEF3C7;border-radius:8px;padding:12px"' : ''}>
+      <div class="timeline-label">${esc(w.week)}<br><span class="text-xs" style="color:var(--mid);font-weight:400">${esc(w.dates)}</span></div>
+      <div class="timeline-body">
+        ${w.items.map(it => `<div style="margin-bottom:4px">${it.startsWith('CI:') ? '<span style="color:var(--red);font-weight:600;font-size:11px">CI </span>' : '<span style="color:var(--orange);margin-right:4px">&#9656;</span>'}${esc(it)}</div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// DAILY BRIEFING
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function renderBriefing() {
+  const day = currentDay();
+  const phase = currentPhase(day);
+  document.getElementById('briefing-date').textContent = `Day ${day < 1 ? 'Pre-arrival' : day} - ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;
+  document.getElementById('briefing-phase-label').innerHTML = `<span class="phase-badge" style="background:${phase.bg};color:${phase.color}">${esc(phase.name)}</span>`;
+
+  // Actions
+  const prompts = getBriefingPrompts(day);
+  document.getElementById('briefing-actions').innerHTML = prompts.map(p =>
+    `<div class="flex gap-3" style="align-items:flex-start"><span style="color:var(--orange);font-size:16px;line-height:1.2">&#9656;</span><div><p class="font-bold text-sm" style="color:var(--dark)">${esc(p.title)}</p><p class="text-xs" style="color:var(--mid);line-height:1.5;margin-top:4px">${esc(p.detail)}</p></div></div>`
+  ).join('');
+
+  // Meetings
+  const meetings = getMeetingsForDay(day);
+  document.getElementById('briefing-meetings').innerHTML = meetings.length
+    ? meetings.map(m => `<div class="text-sm" style="border-left:3px solid var(--teal);padding-left:10px"><span class="font-bold">${esc(m.time)}</span> ${esc(m.desc)}</div>`).join('')
+    : '<p class="text-xs" style="color:var(--mid);font-style:italic">No specific meetings scheduled for today.</p>';
+
+  // Alerts
+  const alerts = getPoliticalAlerts(day);
+  document.getElementById('briefing-alerts').innerHTML = alerts.map(a =>
+    `<div class="text-sm" style="border-left:3px solid var(--red);padding-left:10px"><span class="font-bold" style="color:var(--red)">&#9888;</span> ${esc(a)}</div>`
+  ).join('');
+
+  // Blindspots
+  const allTags = state.journal.flatMap(e => e.tags || []).map(t => t.toLowerCase());
+  const PRIORITY = ['PLM','SAP','PMO','Modularization','Workforce','Aseptic','Blowing','Sourcing','CTO','ETO','EvoBLOW Laser','Predis','rPET','PFAS','DRS','Evo-ON','Krones','KHS','Sustainability','IP/Patents','Digital Twin','MBSE','Compliance','Agile'];
+  const missing = PRIORITY.filter(t => !allTags.some(tag => tag.includes(t.toLowerCase())));
+  document.getElementById('briefing-blindspots').innerHTML = missing.length === 0
+    ? '<span class="chip chip-green">All priority themes covered</span>'
+    : missing.map(m => `<span class="chip chip-red">${esc(m)}</span>`).join('');
+}
+
+function getBriefingPrompts(day) {
+  if (day < 1) return [
+    {title:'PLM Lead shortlist - influence before May 8', detail:'Ingrid has 1 external + 1-2 internal candidates. Ask for profiles NOW. This defines your digital engineering backbone.'},
+    {title:'Study your org chart', detail:'463 people, 9 sites, 6 disciplines. Memorize: Roberto (Mech 110), Gabriele (Auto 117), Vikram (Pune 135), Gu Zhimin (CTO 74), Stephane (Modul 24).'},
+    {title:'Write entry hypotheses BEFORE you arrive', detail:'Use the Decisions & Hypotheses tab. Compare to reality on Day 30.'},
+    {title:'Review SIDEL Intel dashboard', detail:'6 competitor profiles, IP alerts, R&D trigger matrix. Arrive Day 1 with a competitive mental map.'},
+    {title:'Read all playbooks', detail:'Political Playbook, Platform Playbook v3, Stakeholder Map, Briefing document.'},
+  ];
+  if (day <= 7) return [
+    {title:'W1 Parma - meet your 136-person hub', detail:'Priority 1:1s: Roberto Germiniasi (Mech, 41 here), Gabriele Gatti (Auto, 60 here), Gu Zhimin (CTO, 27 here). Listen x3, speak x1.'},
+    {title:'Ko Hoepman alignment', detail:'3 questions: (1) Success in 12 months? (2) Who owns modular line cost-down? (3) How to resolve portfolio capacity conflicts?'},
+    {title:'Mattia Cenci co-creation (Wed May 20, 14:00)', detail:'Innovation>Engineering pipeline. Arrive with a draft quarterly ritual proposal. If you set the frame, you lead.'},
+    {title:'Ingrid Chaume debrief', detail:'HRBP on-site. Get context on Competitive Engineering project, PLM search status, personnel sensitivities.'},
+    {title:'Daily journal entry', detail:'Fill in every evening, even 3 lines. The fuel for the surprise report.'},
+    {title:'CI: EvoBLOW Laser FTO status', detail:'SMI patent overlap (US11440238). Ask IP/Legal: is freedom-to-operate review completed?'},
+  ];
+  if (day <= 14) return [
+    {title:'W2 Octeville - 112 engineers, Building 6', detail:'Design Mech (42), Auto (32), CTO (24), Modularization (13). Walk Building 6 yourself.'},
+    {title:'Prepare Paolo handover (Thu May 28 afternoon)', detail:'Block the afternoon to write ALL 24 questions. The Friday window is unique.'},
+    {title:'ENGINEERING MEETING WITH PAOLO (Fri May 29)', detail:'Full day at Octeville. Prepare like mini-due diligence. Difficult questions AFTER lunch.'},
+    {title:'Yousef Abuoun boundary prep (Wed May 27)', detail:'Start drafting the 1-page EPM Excellence vs Engineering PMO boundary document.'},
+    {title:'Hypotheses check', detail:'Re-read Day 1 hypotheses. Flag those reinforced or cracking.'},
+    {title:'CI: rPET & Predis deep-dive', detail:'How many rPET 100% customer references? PFAS-free certification for Predis/Capdis on track for Aug 2026 EU deadline?'},
+  ];
+  if (day <= 30) return [
+    {title:'Close out Phase 1', detail:'By Day 30: Parma, Octeville, Cholet visited. 50+ people met. 20+ journal entries.'},
+    {title:'Pune deep-dive', detail:'135 people, 29% of function, 2.5yr avg seniority. Key question: execution center or autonomous engineering hub?'},
+    {title:'Day 30 surprise report', detail:'Generate first report (Synthesis tab). Include Parma-Octeville-Pune triangle assessment.'},
+    {title:'PLM Lead decision check', detail:'Shortlist was due May 8. Where is the hiring process?'},
+    {title:'Feedback session Ko + Ingrid', detail:'Share early synthesis. Adjust reading before Phase 2.'},
+  ];
+  if (day <= 60) return [
+    {title:'Phase 2 - Engineering Blueprint', detail:'PLM roadmap, Pune operating model, Octeville B6 action plan, modularization mandate review (24 people - enough?).'},
+    {title:'Structural decisions', detail:'Fill PRMO role. Formalize Porcari titulariat. Launch Italy>Pune knowledge transfer.'},
+    {title:'Boundary documents', detail:'Innovation>Engineering ritual with Cenci (written, signed). EPM Excellence boundary doc signed by Ko.'},
+    {title:'All hypotheses tested', detail:'Every hypothesis must have explicit status by Day 60.'},
+    {title:'CI: Build competitive response matrix', detail:'For each R&D recommendation, define owner, timeline, investment. Assess GEA aluminium gap + Krones fibre hedge.'},
+  ];
+  if (day <= 100) return [
+    {title:'Phase 3 - Decisions & Commitment', detail:'Irreversible decisions matter most now. Log every one.'},
+    {title:'Engineering OKRs 2026-2027', detail:'Aligned with Ko. Cross-Portfolio Committee launched.'},
+    {title:'First formal review with Cassani (~D90)', detail:'Your 12-month proposal. Quantified commitment on 1-2 quick wins.'},
+    {title:'Final Surprise Report', detail:'For Ko + Ingrid + Pietro. Include competitive positioning.'},
+  ];
+  return [{title:'Post-100 days', detail:'Continuous execution mode. Journal remains daily hygiene. Monthly SIDEL Intel review cadence.'}];
+}
+
+function getMeetingsForDay(day) {
+  // Key meetings based on the calendar
+  if (day === 1) return [{time:'10:30-12:30', desc:'Ko Hoepman - EP&I expectations (Parma)'}];
+  if (day === 3) return [{time:'14:00', desc:'Mattia Cenci - Innovation>Engineering pipeline (Parma)'}];
+  if (day === 4) return [{time:'AM', desc:'Pietro Cassani - First meeting (Parma)'}];
+  if (day === 10) return [{time:'14:00', desc:'Yousef Abuoun - EPM boundary prep'}];
+  if (day === 11) return [{time:'PM', desc:'Prepare Paolo questions (Octeville)'}];
+  if (day === 12) return [{time:'ALL DAY', desc:'ENGINEERING MEETING WITH PAOLO (Octeville)'}];
+  return [];
+}
+
+function getPoliticalAlerts(day) {
+  const alerts = [];
+  if (day < 1) alerts.push('Pietro sees EP&I as "too complex to read" - your org clarity proposals will be welcomed.');
+  if (day <= 7) alerts.push('First impression with Cassani (May 21): technical depth, no overpromising. He will test you.');
+  if (day <= 14) alerts.push('Paolo handover (May 29) is irreplaceable. Prepare thoroughly. Difficult questions AFTER lunch.');
+  if (day <= 30) {
+    alerts.push('Watch for "French VP protects Octeville" perception. Visible Pune investment needed.');
+    alerts.push('Deepak is pushing org changes independently. Ko is aware. Don\'t get caught in the middle.');
+  }
+  if (day <= 60) {
+    alerts.push('Porcari titulariat decision at D60 = signal to entire Italian team.');
+    alerts.push('Cenci boundary must be co-built, not adversarial.');
+  }
+  if (day <= 100) alerts.push('No quantified commitment to Cassani before D90.');
+  return alerts;
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// DASHBOARD
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function renderDashboard() {
+  const day = currentDay();
+  const phase = currentPhase(day);
+  document.getElementById('sidebar-day').textContent = day < 1 ? '-' : day > 100 ? '100+' : day;
+  document.getElementById('dash-phase').textContent = phase.name;
+  document.getElementById('dash-phase').style.background = phase.bg;
+  document.getElementById('dash-phase').style.color = phase.color;
+  document.getElementById('dash-phase-name').textContent = phase.name;
+  document.getElementById('dash-phase-range').textContent = phase.range;
+  document.getElementById('stat-journal').textContent = state.journal.length;
+  document.getElementById('stat-decisions').textContent = state.decisions.length;
+  document.getElementById('stat-hypotheses').textContent = state.hypotheses.length;
+  document.getElementById('stat-sites').textContent = new Set(state.journal.map(e=>e.site).filter(Boolean)).size;
+  document.getElementById('stat-people').textContent = new Set(state.journal.flatMap(e=>e.people||[])).size;
+  document.getElementById('stat-ci').textContent = state.journal.filter(e=>e.competitive).length;
+
+  // Today's briefing (compact)
+  const prompts = getBriefingPrompts(day).slice(0, 4);
+  document.getElementById('dash-briefing').innerHTML = prompts.map(p =>
+    `<div class="flex gap-2" style="align-items:flex-start"><span style="color:var(--orange);font-size:14px">&#9656;</span><div><p class="font-bold text-xs" style="color:var(--dark)">${esc(p.title)}</p><p class="text-xs" style="color:var(--mid)">${esc(p.detail).slice(0,120)}${p.detail.length>120?'...':''}</p></div></div>`
+  ).join('');
+
+  // Recent entries
+  const recent = [...state.journal].sort((a,b)=>b.date.localeCompare(a.date)).slice(0, 4);
+  document.getElementById('dash-recent').innerHTML = recent.length === 0
+    ? '<p class="text-xs" style="color:var(--mid);font-style:italic">No entries yet.</p>'
+    : recent.map(e => `<div class="text-xs" style="border-left:2px solid var(--light);padding-left:8px"><span class="font-bold">${esc(fmtDate(e.date))}</span> <span style="color:var(--mid)">${esc(e.site||'-')}</span><br><span style="color:var(--dark)">${esc((e.surprises||e.free||'').slice(0,80))}</span></div>`).join('');
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ORGANIZATION
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function renderOrg() {
+  const sites = [
+    {name:'Verona',yrs:20.6,color:'var(--red)',pct:100},
+    {name:'Mantova',yrs:16.2,color:'var(--orange)',pct:79},
+    {name:'Parma',yrs:15.5,color:'var(--orange)',pct:75},
+    {name:'Octeville',yrs:12.4,color:'var(--teal)',pct:60},
+    {name:'Reichstett',yrs:12.3,color:'var(--teal)',pct:60},
+    {name:'Beijing',yrs:8.0,color:'var(--navy)',pct:39},
+    {name:'Pune',yrs:2.5,color:'var(--green)',pct:12},
+  ];
+  document.getElementById('org-seniority').innerHTML = sites.map(s =>
+    `<div class="flex items-center gap-2"><span class="text-sm" style="min-width:80px">${s.name}</span><div style="flex:1;height:8px;background:#F1F5F9;border-radius:4px"><div style="height:8px;border-radius:4px;background:${s.color};width:${s.pct}%"></div></div><span class="text-xs font-bold" style="color:${s.color};min-width:50px;text-align:right">${s.yrs} yr</span></div>`
+  ).join('');
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// JOURNAL
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+let jPeople=[], jTags=[], jMood=0;
+
+function setupJournal() {
+  document.getElementById('j-people-input').addEventListener('keydown', e => {
+    if(e.key==='Enter'||e.key===','){e.preventDefault();const v=e.target.value.trim().replace(/,$/,'');if(v){jPeople.push(v);renderChips('j-people-chips',jPeople,'chip-blue');e.target.value='';}}
+  });
+  document.getElementById('j-tags-input').addEventListener('keydown', e => {
+    if(e.key==='Enter'||e.key===','){e.preventDefault();const v=e.target.value.trim().replace(/,$/,'');if(v){jTags.push(v);renderChips('j-tags-chips',jTags,'chip-amber');e.target.value='';}}
+  });
+  document.querySelectorAll('#j-mood .mood-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      jMood = parseInt(dot.dataset.mood);
+      document.querySelectorAll('#j-mood .mood-dot').forEach(d=>d.classList.remove('selected'));
+      dot.classList.add('selected');
+      document.getElementById('j-mood-label').textContent = ['','drained','tired','neutral','positive','on fire'][jMood];
+    });
+  });
+}
+
+function renderChips(id, arr, cls) {
+  document.getElementById(id).innerHTML = arr.map((v,i) =>
+    `<span class="chip ${cls}">${esc(v)}<button onclick="removeChip('${id}',${i})">x</button></span>`
+  ).join('');
+}
+window.removeChip = (id,i) => {
+  if(id==='j-people-chips'){jPeople.splice(i,1);renderChips(id,jPeople,'chip-blue');}
+  else{jTags.splice(i,1);renderChips(id,jTags,'chip-amber');}
+};
+
+function saveJournalEntry() {
+  const date = document.getElementById('j-date').value || new Date().toISOString().slice(0,10);
+  const site = document.getElementById('j-site').value;
+  const surprises = document.getElementById('j-surprises').value.trim();
+  const decisions = document.getElementById('j-decisions').value.trim();
+  const questions = document.getElementById('j-questions').value.trim();
+  const competitive = document.getElementById('j-competitive').value.trim();
+  const free = document.getElementById('j-free').value.trim();
+  if(!surprises&&!decisions&&!free&&!questions&&!competitive){alert('Add at least some content.');return;}
+  const entry = {id:uid(),date,site,day:daysBetween(state.settings.startDate,date)+1,people:[...jPeople],tags:[...jTags],mood:jMood,surprises,decisions,questions,competitive,free};
+  state.journal.push(entry);
+  saveState(); clearJournalForm(); renderJournalList();
+  // Trigger AI auto-analysis if configured
+  if (state.settings.aiKey) { triggerAutoAnalysis(entry); alert('Entry saved. AI analysis queued.'); }
+  else { alert('Entry saved.'); }
+}
+
+function clearJournalForm() {
+  ['j-date','j-site','j-surprises','j-decisions','j-questions','j-competitive','j-free','j-people-input','j-tags-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('j-date').value = new Date().toISOString().slice(0,10);
+  jPeople=[];jTags=[];jMood=0;
+  renderChips('j-people-chips',[],'chip-blue');renderChips('j-tags-chips',[],'chip-amber');
+  document.querySelectorAll('#j-mood .mood-dot').forEach(d=>d.classList.remove('selected'));
+  document.getElementById('j-mood-label').textContent='-';
+}
+
+function renderJournalList() {
+  const filter = (document.getElementById('journal-filter').value||'').toLowerCase();
+  const entries = [...state.journal].sort((a,b)=>b.date.localeCompare(a.date)).filter(e => {
+    if(!filter)return true;
+    return [e.site,...(e.people||[]),...(e.tags||[]),e.surprises,e.decisions,e.questions,e.free].join(' ').toLowerCase().includes(filter);
+  });
+  document.getElementById('journal-list').innerHTML = entries.length===0
+    ? '<p class="text-xs" style="color:var(--mid);font-style:italic">No entries yet.</p>'
+    : entries.map(e => `
+      <div class="card" style="padding:14px">
+        <div class="flex justify-between items-center mb-2">
+          <div><span class="font-bold text-sm" style="color:var(--navy)">${esc(fmtDate(e.date))}</span> <span class="text-xs" style="color:var(--mid)">Day ${e.day||'?'}</span> ${e.site?`<span class="text-xs" style="color:var(--dark)">${esc(e.site)}</span>`:''} ${e.mood?`<span class="text-xs" style="color:var(--mid)">Energy ${e.mood}/5</span>`:''}</div>
+          <button onclick="deleteEntry('${e.id}')" class="btn-danger">Delete</button>
+        </div>
+        ${(e.people&&e.people.length)?`<div class="mb-2 flex flex-wrap gap-2">${e.people.map(p=>`<span class="chip chip-blue">${esc(p)}</span>`).join('')}</div>`:''}
+        ${(e.tags&&e.tags.length)?`<div class="mb-2 flex flex-wrap gap-2">${e.tags.map(t=>`<span class="chip chip-amber">${esc(t)}</span>`).join('')}</div>`:''}
+        ${e.surprises?`<div class="mb-2"><p class="text-xs font-bold" style="color:var(--mid);text-transform:uppercase">Surprise</p><p class="text-sm">${esc(e.surprises).replace(/\n/g,'<br>')}</p></div>`:''}
+        ${e.decisions?`<div class="mb-2"><p class="text-xs font-bold" style="color:var(--mid);text-transform:uppercase">Decisions</p><p class="text-sm">${esc(e.decisions).replace(/\n/g,'<br>')}</p></div>`:''}
+        ${e.questions?`<div class="mb-2"><p class="text-xs font-bold" style="color:var(--mid);text-transform:uppercase">Questions</p><p class="text-sm">${esc(e.questions).replace(/\n/g,'<br>')}</p></div>`:''}
+        ${e.competitive?`<div class="mb-2"><p class="text-xs font-bold" style="color:var(--red);text-transform:uppercase">Competitive signal</p><p class="text-sm">${esc(e.competitive).replace(/\n/g,'<br>')}</p></div>`:''}
+        ${e.free?`<div><p class="text-xs font-bold" style="color:var(--mid);text-transform:uppercase">Notes</p><p class="text-sm">${esc(e.free).replace(/\n/g,'<br>')}</p></div>`:''}
+      </div>`).join('');
+}
+
+window.deleteEntry = id => { if(!confirm('Delete this entry?'))return; state.journal=state.journal.filter(e=>e.id!==id); saveState(); renderJournalList(); };
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// DECISIONS & HYPOTHESES
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function saveDecision() {
+  const topic=document.getElementById('d-topic').value.trim();
+  const decision=document.getElementById('d-decision').value.trim();
+  if(!topic||!decision){alert('Topic + decision required.');return;}
+  state.decisions.push({id:uid(),date:new Date().toISOString().slice(0,10),day:currentDay(),topic,decision,
+    rationale:document.getElementById('d-rationale').value.trim(),
+    status:document.getElementById('d-status').value,
+    reversibility:document.getElementById('d-reversibility').value,
+    stakeholders:document.getElementById('d-stakeholders').value.trim()});
+  saveState();clearDecisionForm();renderDecisions();
+}
+function clearDecisionForm(){['d-topic','d-decision','d-rationale','d-stakeholders'].forEach(id=>document.getElementById(id).value='');document.getElementById('d-status').value='pending';document.getElementById('d-reversibility').value='Reversible (Type 2)';}
+
+function renderDecisions() {
+  const c=document.getElementById('decisions-list');
+  if(!state.decisions.length){c.innerHTML='<p class="text-xs" style="color:var(--mid);font-style:italic">No decisions yet.</p>';return;}
+  c.innerHTML=[...state.decisions].sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`
+    <div style="border:1px solid var(--light);border-radius:8px;padding:12px">
+      <div class="flex justify-between items-center mb-1">
+        <div><span class="font-bold text-sm" style="color:var(--navy)">${esc(d.topic)}</span> <span class="badge badge-${d.status}">${d.status}</span></div>
+        <button onclick="deleteDecision('${d.id}')" class="btn-danger">Delete</button>
+      </div>
+      <p class="text-xs" style="color:var(--mid)">${esc(fmtDate(d.date))} Day ${d.day} ${d.reversibility?'- '+esc(d.reversibility):''}</p>
+      <p class="text-sm mt-1"><b>Decision:</b> ${esc(d.decision).replace(/\n/g,'<br>')}</p>
+      ${d.rationale?`<p class="text-xs mt-1"><b>Why:</b> ${esc(d.rationale).replace(/\n/g,'<br>')}</p>`:''}
+      ${d.stakeholders?`<p class="text-xs mt-1"><b>Stakeholders:</b> ${esc(d.stakeholders)}</p>`:''}
+    </div>`).join('');
+}
+window.deleteDecision = id => {if(!confirm('Delete?'))return;state.decisions=state.decisions.filter(d=>d.id!==id);saveState();renderDecisions();};
+
+function saveHypothesis() {
+  const text=document.getElementById('h-text').value.trim();
+  if(!text){alert('Statement required.');return;}
+  state.hypotheses.push({id:uid(),date:new Date().toISOString().slice(0,10),day:currentDay(),text,
+    status:document.getElementById('h-status').value,
+    evidence:document.getElementById('h-evidence').value.trim()});
+  saveState();clearHypothesisForm();renderHypotheses();
+}
+function clearHypothesisForm(){document.getElementById('h-text').value='';document.getElementById('h-evidence').value='';document.getElementById('h-status').value='pending';}
+
+function renderHypotheses() {
+  const c=document.getElementById('hypotheses-list');
+  if(!state.hypotheses.length){c.innerHTML='<p class="text-xs" style="color:var(--mid);font-style:italic">No hypotheses yet.</p>';return;}
+  c.innerHTML=[...state.hypotheses].sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`
+    <div style="border:1px solid var(--light);border-radius:8px;padding:12px">
+      <div class="flex justify-between items-center mb-1">
+        <div class="flex-1"><p class="text-sm" style="color:var(--dark);font-style:italic">"${esc(h.text)}"</p>
+        <p class="text-xs mt-1" style="color:var(--mid)"><span class="badge badge-${h.status}">${h.status}</span> ${esc(fmtDate(h.date))} Day ${h.day}</p></div>
+        <button onclick="deleteHypothesis('${h.id}')" class="btn-danger">Delete</button>
+      </div>
+      ${h.evidence?`<p class="text-xs mt-1"><b>Evidence:</b> ${esc(h.evidence).replace(/\n/g,'<br>')}</p>`:''}
+    </div>`).join('');
+}
+window.deleteHypothesis = id => {if(!confirm('Delete?'))return;state.hypotheses=state.hypotheses.filter(h=>h.id!==id);saveState();renderHypotheses();};
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// SYNTHESIS
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function renderSynthesis() {
+  const day = currentDay();
+  document.getElementById('j30-status').textContent = day >= 30 ? 'Reached' : `In ${30-day} days`;
+  document.getElementById('j60-status').textContent = day >= 60 ? 'Reached' : `In ${60-day} days`;
+  document.getElementById('j100-status').textContent = day >= 100 ? 'Reached' : `In ${100-day} days`;
+
+  // Tag cloud
+  const tc={};state.journal.forEach(e=>(e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const tags=Object.entries(tc).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('tag-cloud').innerHTML = tags.length===0
+    ? '<p class="text-xs" style="color:var(--mid);font-style:italic">Add tags to entries.</p>'
+    : tags.map(([t,c])=>`<span class="chip chip-blue" style="font-size:${Math.min(18,11+c*2)}px">${esc(t)} x${c}</span>`).join('');
+
+  // People cloud
+  const pc={};state.journal.forEach(e=>(e.people||[]).forEach(p=>pc[p]=(pc[p]||0)+1));
+  const ppl=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  document.getElementById('people-cloud').innerHTML = ppl.length===0
+    ? '<p class="text-xs" style="color:var(--mid);font-style:italic">No people tagged.</p>'
+    : ppl.map(([p,c])=>`<span class="chip chip-purple" style="font-size:${Math.min(16,11+c*1.5)}px">${esc(p)} x${c}</span>`).join('');
+
+  // Hypotheses evolution
+  const h=state.hypotheses,counts={pending:0,tested:0,validated:0,invalid:0};
+  h.forEach(x=>counts[x.status]=(counts[x.status]||0)+1);
+  document.getElementById('hyp-evolution').innerHTML = [
+    ['To test',counts.pending,'var(--amber)'],['Tested',counts.tested,'var(--teal)'],
+    ['Validated',counts.validated,'var(--green)'],['Invalidated',counts.invalid,'var(--red)']
+  ].map(([l,n,c])=>`<div class="card" style="text-align:center;padding:14px"><p class="font-serif font-bold" style="font-size:28px;color:${c}">${n}</p><p class="text-xs mt-1" style="color:var(--mid)">${l}</p></div>`).join('');
+
+  // Site coverage
+  const visited = new Set(state.journal.map(e=>e.site).filter(Boolean));
+  const SITES = ['Parma','Octeville','Corcelles','Cholet (EOL)','Reichstett','Pune','Porto / Santa Maria','Beijing'];
+  document.getElementById('site-coverage').innerHTML = SITES.map(s => {
+    const v = visited.has(s);
+    return `<div class="card" style="text-align:center;padding:12px;background:${v?'#D1FAE5':'#FEF3C7'}"><p class="text-sm font-bold">${esc(s)}</p><p class="text-xs mt-1" style="color:${v?'#065F46':'#92400E'}">${v?'Visited':'To do'}</p></div>`;
+  }).join('');
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// EXPORT
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function exportRapport(milestone) {
+  const ej=state.journal.filter(e=>(e.day||0)<=milestone);
+  const ed=state.decisions.filter(d=>(d.day||0)<=milestone);
+  const eh=state.hypotheses.filter(h=>(h.day||0)<=milestone);
+  const tc={};ej.forEach(e=>(e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const topTags=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const sites=[...new Set(ej.map(e=>e.site).filter(Boolean))];
+  const ppl=[...new Set(ej.flatMap(e=>e.people||[]))];
+
+  let md=`# Surprise Report - Day ${milestone}\n\n`;
+  md+=`**${state.settings.name}** - ${state.settings.role}\n`;
+  md+=`**Start:** ${fmtDate(state.settings.startDate)} | **Generated:** ${fmtDate(new Date().toISOString().slice(0,10))}\n\n---\n\n`;
+  md+=`## Overview\n- Journal entries: ${ej.length}\n- Sites visited (${sites.length}): ${sites.join(', ')||'-'}\n- People met: ${ppl.length}\n- Decisions: ${ed.length}\n- Hypotheses: ${eh.filter(h=>h.status!=='invalid').length}\n\n`;
+  md+=`## Top themes\n${topTags.length?topTags.map(([t,c])=>`- **${t}** x${c}`).join('\n'):'- None'}\n\n`;
+  md+=`## Key surprises\n${ej.filter(e=>e.surprises).map(e=>`### ${fmtDate(e.date)} - ${e.site||'-'}\n${e.surprises}\n`).join('\n')||'- None'}\n\n`;
+  md+=`## Decisions\n${ed.map(d=>`### ${d.topic} (${d.status})\n- **Decision:** ${d.decision}\n- **Why:** ${d.rationale||'-'}\n- **Stakeholders:** ${d.stakeholders||'-'}\n`).join('\n')||'- None'}\n\n`;
+  md+=`## Competitive signals\n${ej.filter(e=>e.competitive).map(e=>`- **${fmtDate(e.date)}:** ${e.competitive}`).join('\n')||'- None'}\n\n`;
+  md+=`## Open questions\n${ej.filter(e=>e.questions).map(e=>`- ${e.questions} *(${fmtDate(e.date)})*`).join('\n')||'- None'}\n\n---\n*Auto-generated from 100-Day Induction App*\n`;
+
+  const blob=new Blob([md],{type:'text/markdown'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Surprise_Report_Day${milestone}.md`;a.click();
+}
+
+function exportAllData() {
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Induction_backup_${new Date().toISOString().slice(0,10)}.json`;a.click();
+}
+function importData(){document.getElementById('import-file').click();}
+function handleImport(e) {
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=evt=>{try{const d=JSON.parse(evt.target.result);if(!confirm('Replace current data?'))return;state={...DEFAULTS,...d,settings:{...DEFAULTS.settings,...d.settings}};saveState();renderDashboard();alert('Imported.');}catch(err){alert('Invalid file.');}};
+  r.readAsText(f);
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// SETTINGS
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function openSettings() {
+  document.getElementById('s-start-date').value=state.settings.startDate;
+  document.getElementById('s-name').value=state.settings.name;
+  document.getElementById('s-role').value=state.settings.role;
+  document.getElementById('s-ai-provider').value=state.settings.aiProvider||'anthropic';
+  document.getElementById('s-ai-key').value=state.settings.aiKey||'';
+  document.getElementById('settings-modal').classList.add('active');
+}
+function closeSettings(){document.getElementById('settings-modal').classList.remove('active');}
+function saveSettings() {
+  state.settings.startDate=document.getElementById('s-start-date').value;
+  state.settings.name=document.getElementById('s-name').value;
+  state.settings.role=document.getElementById('s-role').value;
+  state.settings.aiProvider=document.getElementById('s-ai-provider').value;
+  state.settings.aiKey=document.getElementById('s-ai-key').value;
+  saveState();closeSettings();renderDashboard();
+}
+function resetAllData() {
+  if(!confirm('Clear everything? This is IRREVERSIBLE. Export a backup first.'))return;
+  state=structuredClone(DEFAULTS);saveState();closeSettings();renderDashboard();
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// VOICE RECOGNITION (Web Speech API)
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+let activeRecognition = null;
+let activeTargetId = null;
+
+function toggleVoice(targetId) {
+  // If already recording for this target, stop
+  if (activeRecognition && activeTargetId === targetId) {
+    activeRecognition.stop();
+    activeRecognition = null;
+    activeTargetId = null;
+    updateVoiceButtons();
+    return;
+  }
+  // Stop any existing
+  if (activeRecognition) { activeRecognition.stop(); activeRecognition = null; }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) { alert('Voice recognition is not supported in this browser. Use Chrome for best results.'); return; }
+
+  const recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'fr-FR'; // French primary, change to 'en-US' if needed
+  // Also try to detect language
+  recognition.maxAlternatives = 1;
+
+  let finalTranscript = '';
+  const target = document.getElementById(targetId);
+  const existingText = target.value;
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        finalTranscript += event.results[i][0].transcript + ' ';
+      } else {
+        interim += event.results[i][0].transcript;
+      }
+    }
+    target.value = existingText + (existingText ? '\n' : '') + finalTranscript + interim;
+    target.scrollTop = target.scrollHeight;
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'not-allowed') alert('Microphone access denied. Please allow microphone access in your browser settings.');
+    activeRecognition = null; activeTargetId = null; updateVoiceButtons();
+  };
+
+  recognition.onend = () => {
+    // Finalize
+    if (finalTranscript && target) {
+      target.value = existingText + (existingText ? '\n' : '') + finalTranscript.trim();
+    }
+    activeRecognition = null; activeTargetId = null; updateVoiceButtons();
+  };
+
+  activeRecognition = recognition;
+  activeTargetId = targetId;
+  recognition.start();
+  updateVoiceButtons();
+}
+
+function updateVoiceButtons() {
+  document.querySelectorAll('.voice-btn').forEach(btn => btn.classList.remove('recording'));
+  if (activeTargetId) {
+    // Find the voice button associated with the active target
+    document.querySelectorAll('.voice-btn').forEach(btn => {
+      const onclick = btn.getAttribute('onclick') || '';
+      if (onclick.includes(activeTargetId)) btn.classList.add('recording');
+    });
+  }
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// OCR & FILE HANDLING
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function setupDropZone() {
+  const dz = document.getElementById('drop-zone');
+  if (!dz) return;
+
+  // Drag events
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag-over'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag-over'); }));
+
+  dz.addEventListener('drop', e => {
+    const files = e.dataTransfer.files;
+    if (files.length) processFile(files[0]);
+  });
+
+  // Global paste handler (works anywhere on journal page)
+  document.addEventListener('paste', e => {
+    if (currentView !== 'journal') return;
+    const items = e.clipboardData.items;
+    for (let item of items) {
+      if (item.type.startsWith('image/')) {
+        e.preventDefault();
+        const blob = item.getAsFile();
+        processFile(blob);
+        return;
+      }
+      if (item.type === 'text/plain') {
+        // Let normal paste work in focused inputs
+        if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
+        e.preventDefault();
+        item.getAsString(text => {
+          const freeNotes = document.getElementById('j-free');
+          freeNotes.value = freeNotes.value + (freeNotes.value ? '\n' : '') + text;
+        });
+        return;
+      }
+    }
+  });
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+  e.target.value = ''; // Reset for re-upload
+}
+
+function processFile(file) {
+  const status = document.getElementById('ocr-status');
+  const preview = document.getElementById('ocr-preview-area');
+  const result = document.getElementById('ocr-result');
+
+  if (file.type.startsWith('image/')) {
+    // Run OCR on image
+    status.textContent = 'Running OCR...';
+    preview.classList.remove('hidden');
+    result.value = '';
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        if (typeof Tesseract !== 'undefined') {
+          const worker = await Tesseract.createWorker('eng+fra');
+          const { data } = await worker.recognize(e.target.result);
+          result.value = data.text.trim();
+          status.textContent = `OCR complete (${data.confidence.toFixed(0)}% confidence)`;
+          await worker.terminate();
+        } else {
+          status.textContent = 'Tesseract.js not loaded. Check internet connection.';
+          result.value = '[OCR library not available - paste text manually]';
+        }
+      } catch (err) {
+        status.textContent = 'OCR error: ' + err.message;
+        result.value = '[OCR failed - paste text manually]';
+      }
+    };
+    reader.readAsDataURL(file);
+  } else if (file.type === 'text/plain' || file.name.endsWith('.md') || file.name.endsWith('.txt')) {
+    // Read text file
+    status.textContent = 'Reading text file...';
+    preview.classList.remove('hidden');
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      result.value = e.target.result;
+      status.textContent = `File loaded: ${file.name}`;
+    };
+    reader.readAsText(file);
+  } else {
+    status.textContent = `File type ${file.type || file.name.split('.').pop()} - paste content manually`;
+    preview.classList.remove('hidden');
+    result.value = `[Uploaded: ${file.name}. For .docx or .pdf, copy-paste the text content here.]`;
+  }
+}
+
+function appendOCRto(targetId) {
+  const ocr = document.getElementById('ocr-result').value.trim();
+  if (!ocr) return;
+  const target = document.getElementById(targetId);
+  target.value = target.value + (target.value ? '\n\n' : '') + ocr;
+  target.focus();
+}
+
+function clearOCR() {
+  document.getElementById('ocr-preview-area').classList.add('hidden');
+  document.getElementById('ocr-result').value = '';
+  document.getElementById('ocr-status').textContent = '';
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// QUICK ENTRY MODE
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+let quickMode = false;
+function toggleQuickMode() {
+  quickMode = !quickMode;
+  document.getElementById('quick-entry-bar').classList.toggle('hidden', !quickMode);
+  document.getElementById('drop-card').classList.toggle('hidden', quickMode);
+  document.getElementById('quick-mode-btn').textContent = quickMode ? 'Full mode' : 'Quick mode';
+}
+
+function saveQuickEntry() {
+  const text = document.getElementById('quick-text').value.trim();
+  if (!text) { alert('Type or dictate something first.'); return; }
+  const today = new Date().toISOString().slice(0,10);
+  state.journal.push({
+    id: uid(), date: today, site: '', day: daysBetween(state.settings.startDate, today) + 1,
+    people: [], tags: [], mood: 0, surprises: '', decisions: '', questions: '',
+    competitive: '', free: text
+  });
+  saveState();
+  document.getElementById('quick-text').value = '';
+  renderJournalList();
+  alert('Quick entry saved.');
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// AI ADVISOR
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+let advisorBusy = false;
+
+function renderAdvisor() {
+  // Sync key fields from settings
+  const hasKey = !!state.settings.aiKey;
+  document.getElementById('ai-api-key').value = state.settings.aiKey || '';
+  document.getElementById('ai-provider').value = state.settings.aiProvider || 'anthropic';
+  document.getElementById('advisor-status-chip').textContent = hasKey ? 'Connected' : 'Not configured';
+  document.getElementById('advisor-status-chip').className = hasKey ? 'chip chip-green' : 'chip chip-red';
+  document.getElementById('advisor-key-hint').textContent = hasKey ? '(configured)' : '(click to configure)';
+  // Render existing chat messages
+  renderChatMessages();
+}
+
+function toggleAdvisorSettings() {
+  const body = document.getElementById('advisor-settings-body');
+  const arrow = document.getElementById('advisor-settings-arrow');
+  const visible = body.style.display !== 'none';
+  body.style.display = visible ? 'none' : 'block';
+  arrow.innerHTML = visible ? '&#9654;' : '&#9660;';
+}
+
+function onProviderChange() { /* Just UI sync */ }
+
+function saveAdvisorKey() {
+  state.settings.aiProvider = document.getElementById('ai-provider').value;
+  state.settings.aiKey = document.getElementById('ai-api-key').value.trim();
+  saveState();
+  renderAdvisor();
+  toggleAdvisorSettings();
+}
+
+function buildSystemPrompt() {
+  const day = currentDay();
+  const phase = currentPhase(day);
+  const recentEntries = [...state.journal].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 15);
+  const allDecisions = state.decisions;
+  const allHypotheses = state.hypotheses;
+
+  // Build stakeholder summary
+  const stakeholderSummary = Object.entries(STAKEHOLDERS).map(([ring, people]) =>
+    `${ring.toUpperCase()}: ${people.map(p => `${p.name} (${p.role}, ${p.type}) - ${p.intel.slice(0,120)}`).join('; ')}`
+  ).join('\n');
+
+  // Compact political context
+  const polSummary = `Key political dynamics:
+- Group Bloc (Deepak/Christer/Glaser) outlast CEO changes
+- Operations Bloc (Cassani/Picca/Lejard) = natural allies on margin/modularization
+- EP&I Triangle: Portfolio(Priante/Fournier/Durand) - Innovation(Cenci) - Engineering(Gilles)
+- 4 critical boundaries: Cenci (Innovation pipeline), Abuoun (EPM Excellence), Lorange/Porcari (PLM), Pereira (Digital)
+- Political traps: "French VP protects Octeville", "Offshore everything to Pune", Overpromising to Cassani
+- Modularization is the politically safest angle (serves everyone)
+- CEO Cassani: engineer, tests depth, wants margin+cash, Italian network, no overpromising before D90
+- Ko lukewarm on "Competitive Engineering" label, prefers operational framing
+- Deepak pushing org changes independently, tension with Ko
+- Porcari titulariat at D60 = political signal to Italian team
+- SIDEL ~310k EUR/employee > Krones ~260k (myth-bust: not behind on productivity, real gap is EBITDA margin)
+- Services = +11%/yr growth, 20-30% margin vs Equipment 8-15%`;
+
+  // Compact platform summary
+  const platSummary = `Platform Playbook highlights:
+- 14 Recommendations (R1-R14): Create transverse Product Platform function, 3-level product ownership, Platform Council, Compliance Office, MBSE backbone, Discipline Management, agile-at-scale, variant governance, two-track PMO
+- Implementation P0-P6 over 24-36 months
+- Two-track PMO: Track A (EPM customer projects, directive, Yousef/Mazzocchi) + Track B (Internal Portfolio Office, evolves to LPO)
+- Fill Cavazzini vacant seat with Head of Internal Portfolio Office
+- 7 governance forums including Platform Council (key body)`;
+
+  // Journal context
+  const journalContext = recentEntries.length > 0
+    ? recentEntries.map(e => `[${e.date} Day${e.day} ${e.site||''}] ${[e.surprises,e.decisions,e.questions,e.competitive,e.free].filter(Boolean).join(' | ')} People:${(e.people||[]).join(',')} Tags:${(e.tags||[]).join(',')} Mood:${e.mood||'-'}`).join('\n')
+    : 'No journal entries yet.';
+
+  // Decisions context
+  const decisionsContext = allDecisions.length > 0
+    ? allDecisions.map(d => `[${d.date}] ${d.topic} (${d.status}): ${d.decision} Why: ${d.rationale||'-'}`).join('\n')
+    : 'No decisions yet.';
+
+  // Hypotheses context
+  const hypContext = allHypotheses.length > 0
+    ? allHypotheses.map(h => `[${h.date} ${h.status}] "${h.text}" Evidence: ${h.evidence||'-'}`).join('\n')
+    : 'No hypotheses yet.';
+
+  return `You are a strategic advisor for Gilles Pradel, who is starting as VP Engineering & Development at SIDEL on May 18, 2026.
+
+CURRENT STATUS: Day ${day}, ${phase.name} (${phase.range})
+Date: ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+
+YOUR ROLE: You are a senior executive coach and strategic advisor with deep knowledge of SIDEL's context. You provide:
+1. Real-time strategic advice based on journal entries and observations
+2. Political guidance navigating SIDEL's complex stakeholder landscape
+3. Decision support with risk assessment
+4. Pattern recognition across journal entries
+5. Blind spot detection - what Gilles might be missing
+6. Course corrections to the 100-day plan based on new information
+7. Meeting preparation and stakeholder interaction coaching
+
+COMMUNICATION STYLE:
+- Be direct and actionable. Gilles is a senior executive - no fluff.
+- Use French occasionally when it adds nuance (he is French)
+- Flag political risks with clear "POLITICAL ALERT" markers
+- Distinguish between reversible (Type 2) and irreversible (Type 1) decisions
+- Reference specific stakeholders by name when relevant
+- Challenge assumptions constructively
+- When analyzing journal entries, connect observations to the political/strategic context
+
+ORGANIZATION CONTEXT:
+- SIDEL: packaging solutions company, part of Tetra Laval Group
+- Engineering function: 463 people across 9 sites (Parma 136, Pune 135, Octeville 112, CTO 74, Modul 24, PRMO 2 vacant)
+- 6 disciplines: Automation/HMI (Gatti, 117), Design Mgmt/Mech (Germiniasi, 110), India Hub (Shiralkar, 135), CTO/Doc (Gu Zhimin, 74), Modul/Std (Lorange, 24), PRMO (VACANT)
+
+STAKEHOLDER MAP:
+${stakeholderSummary}
+
+POLITICAL CONTEXT:
+${polSummary}
+
+PLATFORM STRATEGY:
+${platSummary}
+
+100-DAY CALENDAR HIGHLIGHTS:
+Pre-arrival: PLM Lead shortlist, study org, write entry hypotheses
+W1 (May 18-22, Parma): Ko, Cassani, Cenci meetings, N-1s
+W2 (May 25-29, Octeville): Paolo handover (May 29), Abuoun boundary prep
+W3 (Jun 1-5, Reichstett): First Ko debrief
+W4 (Jun 8-12, Pune): Critical marked visit, 135 people
+W5 (Jun 15-19, Cholet): Phase 1 close, Day 30 snapshot
+W6-W7: Phase 2 begins, structural decisions
+W8 (Jul 6-11, Porto): EP&I Meeting
+W9-W12: Blueprint development
+W13-W15: Phase 3, Cassani review at ~D90, OKRs
+
+RECENT JOURNAL ENTRIES (latest 15):
+${journalContext}
+
+DECISIONS LOG:
+${decisionsContext}
+
+HYPOTHESES:
+${hypContext}
+
+IMPORTANT RULES:
+- Always ground advice in the specific SIDEL context above
+- When suggesting actions, specify WHO to talk to, WHEN, and WHAT to say
+- Flag when a journal entry contradicts or validates existing hypotheses
+- Detect patterns: if same person/theme appears repeatedly, signal it
+- Alert when the 100-day calendar timing is at risk
+- Consider the Italian political dimension in all advice
+- Remember: modularization/standardization is the politically safest angle`;
+}
+
+function renderChatMessages() {
+  const container = document.getElementById('chat-messages');
+  const welcome = document.getElementById('chat-welcome');
+  const messages = state.chatHistory || [];
+
+  if (messages.length === 0) {
+    welcome.classList.remove('hidden');
+    container.innerHTML = '';
+    return;
+  }
+
+  welcome.classList.add('hidden');
+  container.innerHTML = messages.map(m => {
+    const isUser = m.role === 'user';
+    const time = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="chat-msg ${isUser ? 'user' : ''}">
+      <div class="chat-avatar ${isUser ? 'human' : 'ai'}">${isUser ? 'GP' : 'AI'}</div>
+      <div>
+        <div class="chat-bubble ${isUser ? 'user' : 'ai'}">${isUser ? esc(m.content).replace(/\n/g,'<br>') : formatAIResponse(m.content)}</div>
+        ${time ? `<div class="chat-time">${time}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Scroll to bottom
+  const area = document.getElementById('chat-area');
+  area.scrollTop = area.scrollHeight;
+}
+
+function formatAIResponse(text) {
+  // Convert markdown-like formatting to HTML
+  let html = esc(text);
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Italic
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Headers (### and ##)
+  html = html.replace(/^### (.+)$/gm, '<h4>$1</h4>');
+  html = html.replace(/^## (.+)$/gm, '<h4 style="font-size:14px">$1</h4>');
+  // Bullet lists
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+  // Numbered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  // Tag markers
+  html = html.replace(/POLITICAL ALERT/g, '<span class="advice-tag political">POLITICAL ALERT</span>');
+  html = html.replace(/ACTION/g, '<span class="advice-tag action">ACTION</span>');
+  html = html.replace(/WARNING/g, '<span class="advice-tag warning">WARNING</span>');
+  html = html.replace(/STRATEGIC/g, '<span class="advice-tag strategic">STRATEGIC</span>');
+  // Line breaks
+  html = html.replace(/\n/g, '<br>');
+  // Clean up double <br> in lists
+  html = html.replace(/<br><li>/g, '<li>');
+  html = html.replace(/<\/li><br>/g, '</li>');
+  return html;
+}
+
+function sendSuggestion(text) {
+  document.getElementById('chat-input').value = text;
+  sendChatMessage();
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || advisorBusy) return;
+
+  if (!state.settings.aiKey) {
+    alert('Please configure your AI API key first (click "API Configuration" at the top of the advisor view, or go to Settings).');
+    return;
+  }
+
+  // Add user message
+  state.chatHistory = state.chatHistory || [];
+  state.chatHistory.push({ role: 'user', content: text, timestamp: Date.now() });
+  saveState();
+  input.value = '';
+  renderChatMessages();
+
+  // Show typing
+  advisorBusy = true;
+  document.getElementById('chat-send-btn').disabled = true;
+  document.getElementById('chat-typing').classList.remove('hidden');
+  const area = document.getElementById('chat-area');
+  area.scrollTop = area.scrollHeight;
+
+  try {
+    const response = await callAI(text);
+    state.chatHistory.push({ role: 'assistant', content: response, timestamp: Date.now() });
+    saveState();
+  } catch (err) {
+    state.chatHistory.push({ role: 'assistant', content: `**Error:** ${err.message}\n\nPlease check your API key and try again.`, timestamp: Date.now() });
+    saveState();
+  }
+
+  advisorBusy = false;
+  document.getElementById('chat-send-btn').disabled = false;
+  document.getElementById('chat-typing').classList.add('hidden');
+  renderChatMessages();
+}
+
+async function callAI(userMessage) {
+  const provider = state.settings.aiProvider || 'anthropic';
+  const apiKey = state.settings.aiKey;
+  const systemPrompt = buildSystemPrompt();
+
+  // Build conversation history (last 20 messages for context)
+  const recentChat = (state.chatHistory || []).slice(-20);
+  const messages = recentChat.map(m => ({ role: m.role, content: m.content }));
+
+  if (provider === 'anthropic') {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2048,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${resp.status}`);
+    }
+    const data = await resp.json();
+    return data.content[0].text;
+  } else {
+    // OpenAI
+    const oaiMessages = [
+      { role: 'system', content: systemPrompt },
+      ...messages
+    ];
+    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        max_tokens: 2048,
+        messages: oaiMessages
+      })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${resp.status}`);
+    }
+    const data = await resp.json();
+    return data.choices[0].message.content;
+  }
+}
+
+async function triggerAutoAnalysis(entry) {
+  if (!state.settings.aiKey || advisorBusy) return;
+
+  const entryText = [
+    `Date: ${entry.date}, Site: ${entry.site || '-'}, Day: ${entry.day}`,
+    entry.people?.length ? `People met: ${entry.people.join(', ')}` : '',
+    entry.tags?.length ? `Tags: ${entry.tags.join(', ')}` : '',
+    entry.mood ? `Energy: ${entry.mood}/5` : '',
+    entry.surprises ? `Surprises: ${entry.surprises}` : '',
+    entry.decisions ? `Decisions/Hypotheses: ${entry.decisions}` : '',
+    entry.questions ? `Open questions: ${entry.questions}` : '',
+    entry.competitive ? `Competitive signal: ${entry.competitive}` : '',
+    entry.free ? `Notes: ${entry.free}` : ''
+  ].filter(Boolean).join('\n');
+
+  const autoPrompt = `[AUTO-ANALYSIS] A new journal entry was just saved. Please analyze it against the full SIDEL context and provide:
+
+1. **Key observations** - what stands out in this entry
+2. **Political implications** - any stakeholder dynamics to watch
+3. **Hypothesis check** - does this entry validate or challenge existing hypotheses?
+4. **Recommended actions** - what should I do next based on this entry
+5. **Calendar alignment** - am I on track with the 100-day plan?
+
+JOURNAL ENTRY:
+${entryText}`;
+
+  // Add the auto-analysis request to chat
+  state.chatHistory = state.chatHistory || [];
+  state.chatHistory.push({ role: 'user', content: autoPrompt, timestamp: Date.now() });
+  saveState();
+
+  // Don't block UI - run in background
+  advisorBusy = true;
+  try {
+    const response = await callAI(autoPrompt);
+    state.chatHistory.push({ role: 'assistant', content: response, timestamp: Date.now() });
+    saveState();
+    // If user is on advisor view, refresh
+    if (currentView === 'advisor') renderChatMessages();
+  } catch (err) {
+    state.chatHistory.push({ role: 'assistant', content: `**Auto-analysis error:** ${err.message}`, timestamp: Date.now() });
+    saveState();
+  }
+  advisorBusy = false;
+}
+
+function clearChat() {
+  if (!confirm('Clear all chat history?')) return;
+  state.chatHistory = [];
+  saveState();
+  renderChatMessages();
+}
+
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// INIT
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('j-date').value = new Date().toISOString().slice(0,10);
+  setupJournal();
+  setupDropZone();
+  renderDashboard();
+});
+</script>
+</body>
+</html>
