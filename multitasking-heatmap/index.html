@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multitasking heat map</title>
+<style>
+:root{
+  --surface:#ffffff; --surface-2:#f7f7f8; --surface-3:#efeff1; --line:#dcdce0;
+  --ink:#1a1a1a; --ink-2:#55555c; --ink-3:#86868e;
+  --orange:#e64b00; --navy:#003382; --blue:#3399ff;
+  --h1:#fde8da; --h2:#fac6a4; --h3:#f3996a; --h4:#e3661f; --h5:#a83500;
+  --h1t:#1a1a1a; --h2t:#1a1a1a; --h3t:#1a1a1a; --h4t:#1a1a1a; --h5t:#ffffff;
+  --radius:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface:#191919; --surface-2:#212123; --surface-3:#2a2a2d; --line:#3a3a3f;
+    --ink:#f2f2f3; --ink-2:#b4b4ba; --ink-3:#85858d;
+    --orange:#ff7a3d; --blue:#6cb6ff;
+    --h1:#3d2112; --h2:#6e350f; --h3:#a84a08; --h4:#db7324; --h5:#fba463;
+    --h1t:#ffffff; --h2t:#ffffff; --h3t:#ffffff; --h4t:#1a1a1a; --h5t:#1a1a1a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1420px;margin:0 auto;padding:22px 20px 60px}
+header{border-bottom:3px solid var(--orange);padding-bottom:12px;margin-bottom:18px}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:-.2px}
+.sub{color:var(--ink-2);font-size:13.5px}
+.vintage{display:inline-flex;gap:6px;align-items:center;margin-top:9px;padding:4px 9px;
+  background:var(--surface-3);border-radius:99px;font-size:12px;color:var(--ink-2)}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--orange)}
+h2.sec{font-size:15px;margin:30px 0 4px;letter-spacing:-.1px}
+.secnote{color:var(--ink-3);font-size:12.5px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 14px;border-left:3px solid var(--orange)}
+.kpi .n{font-size:27px;font-weight:650;letter-spacing:-.6px;line-height:1.1}
+.kpi .l{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.35}
+.kpi.q{border-left-color:var(--navy)}
+@media (prefers-color-scheme: dark){.kpi.q{border-left-color:var(--blue)}}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:18px 0 6px;
+  padding:13px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius)}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl label{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.4px}
+select,input[type=file]{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);
+  border-radius:4px;background:var(--surface);color:var(--ink)}
+input[type=range]{width:120px;accent-color:var(--orange)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);padding-bottom:6px}
+.wsbox{display:flex;flex-wrap:wrap;gap:4px 10px;max-width:360px}
+.wsbox label{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.wsbox input{accent-color:var(--orange);width:14px;height:14px}
+.chk input{accent-color:var(--orange);width:15px;height:15px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+th{text-align:right;font-weight:600;font-size:11px;color:var(--ink-2);text-transform:uppercase;
+  letter-spacing:.3px;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;
+  cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface);z-index:2}
+th.l,td.l{text-align:left}
+th:hover{color:var(--orange)}
+th.sorted::after{content:" \25BE";color:var(--orange)}
+th.sorted.asc::after{content:" \25B4"}
+td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--surface-3);white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface-2)}
+tbody tr.open td{background:var(--surface-3)}
+.cell{display:inline-block;min-width:46px;padding:3px 7px;border-radius:4px;font-weight:650;
+  font-variant-numeric:tabular-nums;text-align:center}
+.matrix{overflow-x:auto}
+.matrix table{width:auto;min-width:100%}
+.matrix td.hc{padding:3px 3px}
+.mx{display:block;padding:9px 6px;border-radius:4px;font-weight:650;text-align:center;
+  font-variant-numeric:tabular-nums;min-width:92px}
+.mx small{display:block;font-weight:400;font-size:10.5px;opacity:.85;margin-top:2px}
+.empty{color:var(--ink-3);text-align:center;font-size:12px}
+.legend{display:flex;gap:0;margin:12px 0 4px;max-width:620px;border-radius:4px;overflow:hidden}
+.legend div{flex:1;padding:6px 4px;text-align:center;font-size:11px;font-weight:600}
+.legnote{font-size:11.5px;color:var(--ink-3);margin-bottom:4px}
+.bars{margin-top:10px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.bar .nm{width:230px;font-size:12.5px;color:var(--ink);text-align:right;flex:none}
+.bar .tk{height:17px;border-radius:0 4px 4px 0;flex:none}
+.bar .vl{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.bar .ex{font-size:11.5px;color:var(--ink-3)}
+.drill{margin:10px 0 24px;border:1px solid var(--line);border-left:3px solid var(--orange);
+  border-radius:var(--radius);background:var(--surface-2);padding:14px 15px}
+.drill h3{margin:0 0 3px;font-size:14px}
+.drill .dsub{font-size:12px;color:var(--ink-3);margin-bottom:10px}
+.pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;
+  background:var(--surface-3);color:var(--ink-2);margin-left:6px}
+.panel{border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;background:var(--surface-2)}
+.panel h3{margin:0 0 6px;font-size:14px}
+.panel p{margin:0 0 9px;font-size:12.5px;color:var(--ink-2)}
+code{background:var(--surface-3);padding:1px 5px;border-radius:3px;font-size:11.5px}
+.msg{margin-top:10px;font-size:12.5px;padding:8px 10px;border-radius:4px;display:none}
+.msg.ok{display:block;background:rgba(0,120,40,.12);color:var(--ink)}
+.msg.err{display:block;background:rgba(200,40,0,.12);color:var(--ink)}
+button{font:inherit;font-size:12.5px;padding:6px 11px;border:1px solid var(--line);
+  border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--orange);color:var(--orange)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.bar .nm{width:140px}}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--ink);color:var(--surface);
+  padding:7px 10px;border-radius:5px;font-size:11.5px;line-height:1.5;max-width:270px;
+  opacity:0;transition:opacity .09s}
+.tip b{color:var(--surface)}
+.scroller{max-height:560px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius)}
+</style>
+</head>
+<body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
+<div class="wrap">
+<header>
+  <h1>Multitasking heat map</h1>
+  <div class="sub">Site and department view of how thinly engineering time is spread, rebuilt from a booked-hours extract</div>
+  <div class="vintage"><span class="dot"></span><span id="vintage">No extract loaded</span></div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+<div class="panel" id="emptystate" style="margin-top:18px;border-left:3px solid var(--orange)">
+  <h3>Nothing loaded yet</h3>
+  <p>This page ships with no data in it. Pick your per-person hours file in the panel at the bottom and the whole heat map, the rankings and the manager drill-down are computed here, in this browser tab.</p>
+  <p>Close the tab and the data is gone. Nothing is written to disk, to storage or to any server.</p>
+</div>
+
+<div class="controls">
+  <div class="ctl" style="max-width:360px"><label>Workstreams included</label>
+    <div id="pop" class="wsbox"></div></div>
+  <div class="ctl"><label for="grp">Group rows by</label>
+    <select id="grp">
+      <option value="dept">Site and department</option>
+      <option value="mgr">Manager</option>
+      <option value="group">Site and department group</option>
+      <option value="plat">Main platform</option>
+    </select></div>
+  <div class="ctl"><label for="met">Colour cells by</label>
+    <select id="met">
+      <option value="MI">Multitasking index</option>
+      <option value="eff">Effective projects</option>
+      <option value="main">Main project share</option>
+      <option value="ppm">Parallel projects per month</option>
+      <option value="heavy">Heavy multitaskers, percent</option>
+      <option value="rec">FTE at stake</option>
+    </select></div>
+  <div class="ctl"><label for="minn">Minimum people: <span id="minnv">1</span></label>
+    <input type="range" id="minn" min="1" max="12" value="1"></div>
+  <label class="chk"><input type="checkbox" id="names"> Show individual names</label>
+</div>
+
+<h2 class="sec">Site against department group</h2>
+<div class="secnote">Every cell carries its value, so the colour is a reading aid and never the only encoding. Hover a cell for the figures behind it.</div>
+<div class="matrix" id="matrix"></div>
+<div class="legend" id="legend"></div>
+<div class="legnote" id="legnote"></div>
+
+<h2 class="sec" id="rankTitle">Ranked cells</h2>
+<div class="secnote">Click any row to open the teams and, where allowed, the people inside it. Click a column heading to sort.</div>
+<div class="scroller"><table id="rank"><thead></thead><tbody></tbody></table></div>
+<div id="drill"></div>
+
+<div class="cols" style="margin-top:30px">
+  <div>
+    <h2 class="sec" style="margin-top:0">Dedication classes</h2>
+    <div class="secnote">Ordered from one project to more than six, so the ramp runs with the order.</div>
+    <div class="bars" id="classes"></div>
+  </div>
+  <div>
+    <h2 class="sec" style="margin-top:0">Main workstream</h2>
+    <div class="secnote">Untick a workstream above to take it out of every figure on this page. Flow work, where one person serves many orders, sits at a different level from project work.</div>
+    <div class="bars" id="wstreams"></div>
+  </div>
+</div>
+
+<div id="refresh"><h2 class="sec">Load an extract</h2>
+<div class="secnote">The page recomputes the whole heat map in your browser. The file you pick is read locally and is never uploaded, stored or sent anywhere.</div>
+<div class="panel">
+  <h3>Load a people file</h3>
+  <p>Accepts a CSV or a JSON export of a per-person hours file. Column names are matched loosely, so header order does not matter. Required columns:
+  <code>Name</code>, <code>Site</code>, <code>Department group</code>, <code>Department</code>, <code>Manager</code>, <code>Hours YTD</code>, <code>Projects</code>, <code>Effective projects</code>, <code>Main project share</code>, <code>Projects per month</code>, <code>Dedication class</code>, <code>Main workstream</code>, <code>Main platform</code>.</p>
+  <p>Main project share may be a fraction or a percentage, both are handled. FTE uses 1,270 hours per year to date; change it below if the baseline moves.</p>
+  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
+    <div class="ctl"><label for="file">People file</label><input type="file" id="file" accept=".csv,.json,.tsv,.txt"></div>
+    <div class="ctl"><label for="fte">Hours per FTE</label>
+      <select id="fte"><option value="1270">1270</option><option value="1525">1525, full year</option><option value="1600">1600</option></select></div>
+    <div class="ctl"><label>&nbsp;</label><button id="reset">Clear loaded data</button></div>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+</div>
+<div class="foot" id="foot"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script>const PEOPLE_RAW=[];</script>
+<script>
+/* ---------- model ---------------------------------------------------- */
+const COLS = ["name","site","group","dept","mgr","hours","projects","eff","main","ppm","cls","ws","plat"];
+const BASE_VINTAGE = "No extract loaded";
+let FTE_H = 1270;
+let PEOPLE = PEOPLE_RAW.map(r => Object.fromEntries(COLS.map((c,i)=>[c, r[i]])));
+let VINTAGE = BASE_VINTAGE;
+
+const clampn = (v,a,b)=>Math.max(a,Math.min(b,v));
+const sA = e => e==null?null:clampn((e-1)/7*100,0,100);
+const sB = m => m==null?null:clampn((1-m)*100,0,100);
+const sC = p => p==null?null:clampn((p-1)/5*100,0,100);
+function mi(p){
+  const c=[sA(p.eff),sB(p.main),sC(p.ppm)].filter(x=>x!=null);
+  return c.length? c.reduce((a,b)=>a+b,0)/c.length : null;
+}
+const WTAB={1:0,2:.20,3:.40,4:.60,5:.75};
+function wloss(n){
+  if(n==null) return 0;
+  n=clampn(n,1,5); const lo=Math.floor(n), hi=Math.min(5,lo+1);
+  return lo===hi? WTAB[lo] : WTAB[lo]+(WTAB[hi]-WTAB[lo])*(n-lo);
+}
+function prep(){
+  PEOPLE.forEach(p=>{
+    if(p.main!=null && p.main>1.5) p.main = p.main/100;   // percentage form
+    p._mi = mi(p);
+    p._fte = (p.hours||0)/FTE_H;
+    p._rec = p._fte * Math.max(0, wloss(p.ppm!=null?p.ppm:p.eff) - 0.20);
+    
+    p._heavy = String(p.cls||"").trim().startsWith("4");
+    p._ded = String(p.cls||"").trim().startsWith("1");
+  });
+}
+prep();
+
+let WS_ON = new Set();
+function buildWsBox(){
+  const all = [...new Set(PEOPLE.map(p=>String(p.ws||"(not recorded)")))].sort();
+  if(!WS_ON.size || [...WS_ON].some(w=>!all.includes(w))) WS_ON = new Set(all);
+  const box = document.getElementById("pop");
+  box.innerHTML = all.map((w,i)=>
+    `<label><input type="checkbox" data-ws="${encodeURIComponent(w)}" ${WS_ON.has(w)?"checked":""}>${w}</label>`).join("");
+  box.querySelectorAll("input").forEach(cb=>{
+    cb.onchange = ()=>{
+      const w = decodeURIComponent(cb.dataset.ws);
+      if(cb.checked) WS_ON.add(w); else WS_ON.delete(w);
+      if(!WS_ON.size){ WS_ON.add(w); cb.checked = true; return; }
+      openKey = null; renderAll();
+    };
+  });
+}
+function pool(){
+  if(!WS_ON.size) return PEOPLE;
+  return PEOPLE.filter(p=>WS_ON.has(String(p.ws||"(not recorded)")));
+}
+function agg(list){
+  const h = list.reduce((a,p)=>a+(p.hours||0),0) || 1;
+  const w = f => { let num=0,den=0; list.forEach(p=>{ const v=f(p); if(v!=null){num+=(p.hours||0)*v;den+=(p.hours||0);} }); return den? num/den : null; };
+  const med = f => { const x=list.map(f).filter(v=>v!=null).sort((a,b)=>a-b);
+    if(!x.length) return null; const m=x.length>>1; return x.length%2? x[m] : (x[m-1]+x[m])/2; };
+  return {
+    n:list.length, fte:h/FTE_H, hours:h,
+    MI:w(p=>p._mi),
+    eff:med(p=>p.eff), main:med(p=>p.main!=null?p.main*100:null), ppm:med(p=>p.ppm),
+    projects:med(p=>p.projects),
+    heavy:100*list.filter(p=>p._heavy).length/(list.length||1),
+    ded:100*list.filter(p=>p._ded).length/(list.length||1),
+    rec:list.reduce((a,p)=>a+p._rec,0),
+    list
+  };
+}
+function groupBy(list, keyf){
+  const m=new Map();
+  list.forEach(p=>{ const k=keyf(p)||"(not recorded)"; if(!m.has(k)) m.set(k,[]); m.get(k).push(p); });
+  return m;
+}
+const KEYF = {
+  dept: p=>p.site+" │ "+String(p.dept||"").replace(/_/g," "),
+  mgr:  p=>(p.mgr&&String(p.mgr).trim()? p.mgr : "no manager in file")+" │ "+p.site,
+  group:p=>p.site+" │ "+titleGroup(p.group),
+  plat: p=>String(p.plat||"(none)")
+};
+function titleGroup(g){
+  g=String(g||"");
+  if(/^CTO/i.test(g)) return "CTO and Documentation";
+  if(/^AUTO/i.test(g)) return "Automation, Electrical, HMI";
+  if(/^DESIGN/i.test(g)) return "Design Management, Mechanical";
+  return g;
+}
+
+/* ---------- metric definitions --------------------------------------- */
+const MET = {
+  MI:   {label:"Multitasking index", dec:1, suffix:"", hi:100, lo:0, dir:1,
+         note:"Index 0 means one project all year, 100 means time spread thin over many"},
+  eff:  {label:"Effective projects", dec:1, suffix:"", hi:12, lo:1, dir:1,
+         note:"Median effective project count per person, capped at 12 for colour"},
+  main: {label:"Main project share", dec:0, suffix:"%", hi:20, lo:80, dir:-1,
+         note:"Median share of a person's year on their largest project, low share reads hot"},
+  ppm:  {label:"Parallel per month", dec:1, suffix:"", hi:6, lo:1, dir:1,
+         note:"Median number of distinct projects touched in a month"},
+  heavy:{label:"Heavy multitaskers", dec:0, suffix:"%", hi:100, lo:0, dir:1,
+         note:"Share of people running more than six projects in the year"},
+  rec:  {label:"FTE at stake", dec:1, suffix:"", hi:7, lo:0, dir:1,
+         note:"Full Weinberg switching loss above a work in progress cap of two"}
+};
+function band(v, m){
+  if(v==null) return 0;
+  const {hi,lo} = MET[m];
+  let t = (v - lo) / (hi - lo);
+  t = clampn(t, 0, 1);
+  return clampn(Math.floor(t*5)+ (t>=1?-1:0), 0, 4);
+}
+const STEP = ["h1","h2","h3","h4","h5"];
+function paint(el, v, m){
+  const b = band(v, m);
+  el.style.background = getComputedStyle(document.documentElement).getPropertyValue("--"+STEP[b]).trim();
+  el.style.color = getComputedStyle(document.documentElement).getPropertyValue("--"+STEP[b]+"t").trim();
+}
+const fmt = (v,m) => v==null? "n/a" : v.toFixed(MET[m].dec) + MET[m].suffix;
+
+/* ---------- tooltip --------------------------------------------------- */
+const tip = document.getElementById("tip");
+function bindTip(el, html){
+  el.addEventListener("mouseenter", e=>{ tip.innerHTML=html; tip.style.opacity=1; });
+  el.addEventListener("mousemove", e=>{
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(e.clientX+14, innerWidth-r.width-10)+"px";
+    tip.style.top  = Math.min(e.clientY+16, innerHeight-r.height-10)+"px";
+  });
+  el.addEventListener("mouseleave", ()=>{ tip.style.opacity=0; });
+}
+function tipHtml(label, a){
+  return `<b>${label}</b><br>${a.n} people, ${a.fte.toFixed(1)} FTE<br>`
+    + `Index ${fmt(a.MI,"MI")} &middot; ${fmt(a.eff,"eff")} effective projects<br>`
+    + `${fmt(a.main,"main")} on main project &middot; ${fmt(a.ppm,"ppm")} parallel a month<br>`
+    + `${fmt(a.heavy,"heavy")} heavy, ${a.ded.toFixed(0)}% dedicated &middot; ${a.rec.toFixed(1)} FTE at stake`;
+}
+
+/* ---------- renderers -------------------------------------------------- */
+function renderKpis(){
+  const a = agg(pool()), all = agg(PEOPLE);
+  const k = [
+    {n:fmt(a.MI,"MI"), l:"Multitasking index for the selected workstreams, hours weighted"},
+    {n:a.n, l:`people, ${a.fte.toFixed(1)} FTE of booked hours`, q:1},
+    {n:fmt(a.heavy,"heavy"), l:"run more than six projects in the year"},
+    {n:a.ded.toFixed(0)+"%", l:"work on a single main project", q:1},
+    {n:a.rec.toFixed(1), l:`FTE of switching loss, ${(a.rec/2).toFixed(1)} at half Weinberg`}
+  ];
+  document.getElementById("kpis").innerHTML = k.map(x=>
+    `<div class="kpi ${x.q?"q":""}"><div class="n">${x.n}</div><div class="l">${x.l}</div></div>`).join("");
+}
+
+function renderMatrix(){
+  const m = document.getElementById("met").value;
+  const list = pool();
+  const sites = [...new Set(PEOPLE.map(p=>p.site))].sort();
+  const groups = [...new Set(PEOPLE.map(p=>titleGroup(p.group)))].sort();
+  const cells = groupBy(list, p=>p.site+"\u0000"+titleGroup(p.group));
+  let h = "<table><thead><tr><th class='l'>Site</th>";
+  groups.forEach(g=> h += `<th>${g}</th>`);
+  h += "<th>Site total</th></tr></thead><tbody>";
+  const rows=[];
+  sites.forEach(s=>{
+    const srow = list.filter(p=>p.site===s);
+    rows.push({s, a:agg(srow), v:agg(srow)[m]});
+  });
+  rows.sort((x,y)=> (y.v??-1e9) - (x.v??-1e9));
+  rows.forEach(r=>{
+    h += `<tr><td class="l" style="font-weight:600">${r.s}</td>`;
+    groups.forEach(g=>{
+      const c = cells.get(r.s+"\u0000"+g);
+      if(!c){ h += `<td class="hc empty">&middot;</td>`; return; }
+      const a = agg(c);
+      h += `<td class="hc"><span class="mx" data-v="${a[m]??""}" data-m="${m}" data-k="${r.s} │ ${g}">`
+         + `${fmt(a[m],m)}<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE</small></span></td>`;
+    });
+    h += `<td class="hc"><span class="mx" data-v="${r.a[m]??""}" data-m="${m}" data-k="${r.s}, all groups">`
+       + `${fmt(r.a[m],m)}<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE</small></span></td></tr>`;
+  });
+  h += "</tbody></table>";
+  const box = document.getElementById("matrix");
+  box.innerHTML = h;
+  box.querySelectorAll(".mx").forEach(el=>{
+    const v = el.dataset.v===""? null : +el.dataset.v;
+    paint(el, v, m);
+    const key = el.dataset.k;
+    const sub = key.endsWith(", all groups")
+      ? list.filter(p=>p.site===key.split(",")[0])
+      : list.filter(p=> (p.site+" │ "+titleGroup(p.group))===key);
+    bindTip(el, tipHtml(key, agg(sub)));
+  });
+  renderLegend(m);
+}
+
+function renderLegend(m){
+  const {hi,lo,dec,suffix} = MET[m];
+  const edges=[];
+  for(let i=0;i<=5;i++) edges.push(lo + (hi-lo)*i/5);
+  const css = getComputedStyle(document.documentElement);
+  document.getElementById("legend").innerHTML = STEP.map((s,i)=>{
+    const a = edges[i], b = edges[i+1];
+    const txt = `${Math.min(a,b).toFixed(dec)} to ${Math.max(a,b).toFixed(dec)}${suffix}`;
+    return `<div style="background:${css.getPropertyValue("--"+s).trim()};color:${css.getPropertyValue("--"+s+"t").trim()}">${txt}</div>`;
+  }).join("");
+  document.getElementById("legnote").textContent = MET[m].note + ". Cells of one or two people describe a workload shape, not a department.";
+}
+
+const RANKCOLS = [
+  {k:"key",  t:"Cell", l:1, f:(a,k)=>k},
+  {k:"n",    t:"People", f:a=>a.n},
+  {k:"fte",  t:"FTE", f:a=>a.fte.toFixed(1)},
+  {k:"MI",   t:"Index", heat:"MI", f:a=>fmt(a.MI,"MI")},
+  {k:"eff",  t:"Effective", f:a=>fmt(a.eff,"eff")},
+  {k:"main", t:"Main share", f:a=>fmt(a.main,"main")},
+  {k:"ppm",  t:"Parallel", f:a=>fmt(a.ppm,"ppm")},
+  {k:"heavy",t:"Heavy", f:a=>fmt(a.heavy,"heavy")},
+  {k:"ded",  t:"Dedicated", f:a=>a.ded.toFixed(0)+"%"},
+  {k:"rec",  t:"FTE at stake", f:a=>a.rec.toFixed(1)}
+];
+let sortKey="MI", sortAsc=false, openKey=null;
+
+function renderRank(){
+  const g = document.getElementById("grp").value;
+  const m = document.getElementById("met").value;
+  const minn = +document.getElementById("minn").value;
+  const map = groupBy(pool(), KEYF[g]);
+  let rows = [...map.entries()].map(([k,v])=>({k, a:agg(v)})).filter(r=>r.a.n>=minn);
+  const sk = sortKey==="key" ? null : sortKey;
+  rows.sort((x,y)=>{
+    if(!sk) return x.k.localeCompare(y.k)*(sortAsc?1:-1);
+    const xv=x.a[sk]??-1e9, yv=y.a[sk]??-1e9;
+    return (sortAsc? xv-yv : yv-xv);
+  });
+  const heatCol = RANKCOLS.findIndex(c=>c.heat);
+  const t = document.getElementById("rank");
+  t.querySelector("thead").innerHTML = "<tr>" + RANKCOLS.map(c=>{
+    const on = (c.k===sortKey);
+    return `<th class="${c.l?"l":""} ${on?"sorted":""} ${on&&sortAsc?"asc":""}" data-k="${c.k}">${c.k==="MI"?MET[m].label==="Multitasking index"?"Index":"Index":c.t}</th>`;
+  }).join("") + "</tr>";
+  t.querySelector("tbody").innerHTML = rows.map(r=>{
+    const tds = RANKCOLS.map((c,i)=>{
+      const val = c.k==="key"? r.k : c.f(r.a, r.k);
+      if(c.heat) return `<td><span class="cell" data-v="${r.a[m]??""}">${fmt(r.a[m],m)}</span></td>`;
+      return `<td class="${c.l?"l":""}">${val}</td>`;
+    }).join("");
+    return `<tr data-k="${encodeURIComponent(r.k)}" class="${openKey===r.k?"open":""}">${tds}</tr>`;
+  }).join("") || `<tr><td colspan="${RANKCOLS.length}" class="empty" style="padding:18px">No cell reaches the minimum headcount</td></tr>`;
+  t.querySelectorAll("tbody .cell").forEach(el=>{
+    const v = el.dataset.v===""? null : +el.dataset.v; paint(el, v, m);
+  });
+  t.querySelectorAll("tbody tr[data-k]").forEach(tr=>{
+    tr.onclick = ()=>{ const k=decodeURIComponent(tr.dataset.k);
+      openKey = (openKey===k? null : k); renderRank(); renderDrill(); };
+  });
+  t.querySelectorAll("th").forEach(th=>{
+    th.onclick = ()=>{ const k=th.dataset.k;
+      if(k===sortKey) sortAsc=!sortAsc; else { sortKey=k; sortAsc=(k==="key"); }
+      renderRank(); };
+  });
+  document.getElementById("rankTitle").textContent =
+    ({dept:"Every site and department",mgr:"Every manager",group:"Site and department group",plat:"Main platform"})[g]
+    + " — " + rows.length + " cells, coloured by " + MET[m].label.toLowerCase();
+}
+
+function renderDrill(){
+  const box = document.getElementById("drill");
+  if(!openKey){ box.innerHTML=""; return; }
+  const g = document.getElementById("grp").value;
+  const m = document.getElementById("met").value;
+  const members = pool().filter(p=>KEYF[g](p)===openKey);
+  if(!members.length){ box.innerHTML=""; return; }
+  const a = agg(members);
+  const showNames = document.getElementById("names").checked;
+  const byMgr = [...groupBy(members, p=>(p.mgr&&String(p.mgr).trim()? p.mgr : "no manager in file")).entries()]
+    .map(([k,v])=>({k, a:agg(v)})).sort((x,y)=>(y.a[m]??-1e9)-(x.a[m]??-1e9));
+  let h = `<div class="drill"><h3>${openKey}<span class="pill">${a.n} people, ${a.fte.toFixed(1)} FTE</span></h3>`
+    + `<div class="dsub">Index ${fmt(a.MI,"MI")}, ${fmt(a.eff,"eff")} effective projects, ${fmt(a.heavy,"heavy")} heavy, ${a.rec.toFixed(1)} FTE at stake</div>`;
+  if(g!=="mgr"){
+    h += `<table><thead><tr><th class="l">Manager</th><th>People</th><th>FTE</th><th>Index</th><th>Effective</th><th>Heavy</th><th>Dedicated</th><th>FTE at stake</th></tr></thead><tbody>`;
+    byMgr.forEach(r=>{
+      h += `<tr><td class="l">${r.k}</td><td>${r.a.n}</td><td>${r.a.fte.toFixed(1)}</td>`
+        + `<td><span class="cell dc" data-v="${r.a[m]??""}">${fmt(r.a[m],m)}</span></td>`
+        + `<td>${fmt(r.a.eff,"eff")}</td><td>${fmt(r.a.heavy,"heavy")}</td><td>${r.a.ded.toFixed(0)}%</td><td>${r.a.rec.toFixed(1)}</td></tr>`;
+    });
+    h += `</tbody></table>`;
+  }
+  if(showNames){
+    const ppl = [...members].sort((x,y)=>(y._mi??-1)-(x._mi??-1));
+    h += `<div class="dsub" style="margin-top:12px">Individuals, ordered by index</div>`
+      + `<table><thead><tr><th class="l">Name</th><th class="l">Manager</th><th>Hours</th><th>Index</th><th>Projects</th><th>Effective</th><th>Main share</th><th>Parallel</th><th class="l">Class</th></tr></thead><tbody>`;
+    ppl.forEach(p=>{
+      h += `<tr><td class="l">${p.name}</td><td class="l">${p.mgr||"—"}</td><td>${(p.hours||0).toFixed(0)}</td>`
+        + `<td><span class="cell dc" data-v="${p._mi??""}">${p._mi==null?"n/a":p._mi.toFixed(1)}</span></td>`
+        + `<td>${p.projects??"—"}</td><td>${p.eff==null?"—":p.eff.toFixed(1)}</td>`
+        + `<td>${p.main==null?"—":(p.main*100).toFixed(0)+"%"}</td><td>${p.ppm==null?"—":p.ppm.toFixed(1)}</td>`
+        + `<td class="l">${String(p.cls||"").replace(/^\d\s*/,"")}</td></tr>`;
+    });
+    h += `</tbody></table>`;
+  } else {
+    h += `<div class="dsub" style="margin-top:10px">Individual names are hidden. Tick <b>Show individual names</b> above to open the person level.</div>`;
+  }
+  h += `</div>`;
+  box.innerHTML = h;
+  box.querySelectorAll(".dc").forEach(el=>{
+    const v = el.dataset.v===""? null : +el.dataset.v;
+    paint(el, v, showNames && el.closest("table") && el.closest("table").querySelector("th").textContent==="Name" ? "MI" : m);
+  });
+}
+
+function renderBars(){
+  const list = pool();
+  const css = getComputedStyle(document.documentElement);
+  const CLASS_ORDER = ["1","2","3","4"];
+  const cmap = groupBy(list, p=>String(p.cls||"?").trim());
+  const centries = [...cmap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const cmax = Math.max(...centries.map(e=>e[1].length), 1);
+  document.getElementById("classes").innerHTML = centries.map(([k,v],i)=>{
+    const st = STEP[clampn(CLASS_ORDER.indexOf(k[0])+1,0,4)];
+    const pct = 100*v.length/(list.length||1);
+    return `<div class="bar"><span class="nm">${k.replace(/^\d\s*/,"")}</span>`
+      + `<span class="tk" style="width:${(v.length/cmax*210).toFixed(0)}px;background:${css.getPropertyValue("--"+st).trim()}"></span>`
+      + `<span class="vl">${v.length}</span><span class="ex">${pct.toFixed(0)}% of the population</span></div>`;
+  }).join("");
+  const wmap = groupBy(PEOPLE, p=>String(p.ws||"(none)"));
+  const wentries = [...wmap.entries()].map(([k,v])=>({k, a:agg(v)})).sort((x,y)=>y.a.n-x.a.n);
+  const wmaxn = Math.max(...wentries.map(e=>e.a.n),1);
+  document.getElementById("wstreams").innerHTML = wentries.map(e=>{
+    const st = STEP[band(e.a.MI,"MI")];
+    return `<div class="bar"><span class="nm">${e.k}</span>`
+      + `<span class="tk" style="width:${(e.a.n/wmaxn*210).toFixed(0)}px;background:${css.getPropertyValue("--"+st).trim()}"></span>`
+      + `<span class="vl">${e.a.n}</span><span class="ex">index ${fmt(e.a.MI,"MI")}, ${fmt(e.a.eff,"eff")} effective</span></div>`;
+  }).join("");
+}
+
+function renderFoot(){
+  if(!PEOPLE.length){
+    document.getElementById("foot").innerHTML =
+     `<b>Method.</b> The index is the mean of three sub-scores, each 0 to 100: effective projects (1 to 8), main project share (100 to 0 percent) and parallel projects per month (1 to 6). Cell values are weighted by booked hours. FTE at stake applies the Weinberg switching table 0, 20, 40, 60, 75 percent to parallel projects per month and credits only the loss above a work in progress cap of two.<br>`
+    +`<b>Privacy.</b> This page contains no data of its own. A file you pick is parsed in the browser and held in memory for that tab only. It is not uploaded, not cached and not written to browser storage.<br>`
+    +`<b>Read with care.</b> Work that books against configuration items rather than projects reads hot by construction. Cells of one or two people describe a workload shape, not a department. The index reads what people booked, not what they did.`;
+    return;
+  }
+  const a = agg(PEOPLE);
+  document.getElementById("foot").innerHTML =
+   `<b>Method.</b> The index is the mean of three sub-scores, each 0 to 100: effective projects (1 to 8), main project share (100 to 0 percent) and parallel projects per month (1 to 6). Cell values are weighted by booked hours. FTE at stake applies the Weinberg switching table 0, 20, 40, 60, 75 percent to parallel projects per month and credits only the loss above a work in progress cap of two.<br>`
+  +`<b>Scope.</b> ${a.n} people, ${a.fte.toFixed(1)} FTE, at ${[...new Set(PEOPLE.map(p=>p.site))].length} sites, as found in the file you loaded. Anything absent from that extract is absent here.<br>`
+  +`<b>Read with care.</b> Work that books against configuration items rather than projects reads hot by construction. Cells of one or two people describe a workload shape. The index reads what people booked, not what they did.<br>`
+  +`<b>Privacy.</b> The loaded file is held in this tab only. Nothing is uploaded or stored.<br>`
+  +`<b>Vintage.</b> ${VINTAGE}. Hours per FTE: ${FTE_H}.`;
+}
+
+const DATA_SECTIONS = ["kpis","matrix","legend","legnote","rankTitle","classes","wstreams"];
+function renderAll(){
+  document.getElementById("minnv").textContent = document.getElementById("minn").value;
+  const has = PEOPLE.length > 0;
+  document.getElementById("emptystate").style.display = has ? "none" : "block";
+  document.querySelectorAll(".sec, .secnote, .scroller, .controls, .cols, .bars, .legend, .legnote").forEach(el=>{
+    if(el.closest("#refresh")) return;
+    el.style.display = has ? "" : "none";
+  });
+  document.getElementById("vintage").textContent = has
+    ? (VINTAGE && VINTAGE !== BASE_VINTAGE
+        ? `Loaded: ${VINTAGE}, ${PEOPLE.length} people`
+        : `Loaded: ${PEOPLE.length} people`)
+    : "No extract loaded";
+  if(has) buildWsBox(); else document.getElementById("pop").innerHTML = "";
+  if(!has){
+    document.getElementById("kpis").innerHTML = "";
+    document.getElementById("matrix").innerHTML = "";
+    document.getElementById("legend").innerHTML = "";
+    document.getElementById("legnote").textContent = "";
+    document.getElementById("rank").querySelector("thead").innerHTML = "";
+    document.getElementById("rank").querySelector("tbody").innerHTML = "";
+    document.getElementById("drill").innerHTML = "";
+    document.getElementById("classes").innerHTML = "";
+    document.getElementById("wstreams").innerHTML = "";
+    renderFoot();
+    return;
+  }
+  renderKpis(); renderMatrix(); renderRank(); renderDrill(); renderBars(); renderFoot();
+}
+
+/* ---------- refresh ---------------------------------------------------- */
+function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+const ALIAS = {
+  name:["name","resourcename","employee","person"],
+  site:["site","location","plant"],
+  group:["departmentgroup","deptgroup","group","function"],
+  dept:["department","dept","team"],
+  mgr:["manager","linemanager","supervisor","responsible"],
+  hours:["hoursytd","hours","totalhours","bookedhours"],
+  projects:["projects","projectcount","nbprojects"],
+  eff:["effectiveprojects","effective","effprojects"],
+  main:["mainprojectshare","mainshare","shareonmainproject"],
+  ppm:["projectspermonth","parallelpermonth","projectsmonth","parallel"],
+  cls:["dedicationclass","class","dedication"],
+  ws:["mainworkstream","workstream"],
+  plat:["mainplatform","platform"]
+};
+function splitLine(l, sep){
+  const out=[]; let cur="", q=false;
+  for(let i=0;i<l.length;i++){
+    const c=l[i];
+    if(c==='"'){ if(q && l[i+1]==='"'){cur+='"';i++;} else q=!q; }
+    else if(c===sep && !q){ out.push(cur); cur=""; }
+    else cur+=c;
+  }
+  out.push(cur); return out;
+}
+function parseCsv(text){
+  const lines = text.split(/\r?\n/).filter(l=>l.trim().length);
+  if(lines.length<2) throw new Error("the file has no data rows");
+  const sep = (lines[0].split("\t").length > lines[0].split(";").length)
+    ? "\t" : (lines[0].split(";").length > lines[0].split(",").length ? ";" : ",");
+  const hdr = splitLine(lines[0], sep).map(norm);
+  const idx = {};
+  for(const key in ALIAS){
+    idx[key] = hdr.findIndex(h => ALIAS[key].includes(h));
+    if(idx[key] < 0) idx[key] = hdr.findIndex(h => ALIAS[key].some(a=>h.includes(a)));
+  }
+  const missing = ["site","dept","hours"].filter(k=>idx[k]<0);
+  if(missing.length) throw new Error("could not find a column for: " + missing.join(", "));
+  const num = v => { if(v==null) return null; const s=String(v).replace(/\s/g,"").replace("%","").replace(",","."); if(s==="") return null; const n=+s; return isNaN(n)? null : n; };
+  return lines.slice(1).map(l=>{
+    const c = splitLine(l, sep);
+    const g = k => idx[k]>=0 ? c[idx[k]] : null;
+    return { name:g("name")||"(unnamed)", site:g("site"), group:g("group")||"", dept:g("dept"),
+      mgr:g("mgr")||"", hours:num(g("hours"))||0, projects:num(g("projects")),
+      eff:num(g("eff")), main:num(g("main")), ppm:num(g("ppm")),
+      cls:g("cls")||"", ws:g("ws")||"", plat:g("plat")||"" };
+  }).filter(r=>r.site && r.dept);
+}
+function loadRows(rows, label){
+  if(!rows.length) throw new Error("no usable rows after parsing");
+  const withMetrics = rows.filter(r=>r.eff!=null||r.ppm!=null||r.main!=null).length;
+  PEOPLE = rows; FTE_H = +document.getElementById("fte").value; prep();
+  VINTAGE = label; openKey = null; renderAll();
+  return {n:rows.length, withMetrics};
+}
+function say(txt, ok){
+  const m = document.getElementById("msg");
+  m.className = "msg " + (ok? "ok":"err"); m.innerHTML = txt;
+}
+document.getElementById("file").addEventListener("change", ev=>{
+  const f = ev.target.files && ev.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      let rows;
+      const txt = String(r.result).trim();
+      if(f.name.toLowerCase().endsWith(".json") || txt.startsWith("[")){
+        const j = JSON.parse(txt);
+        rows = Array.isArray(j[0])
+          ? j.map(a=>Object.fromEntries(COLS.map((c,i)=>[c,a[i]])))
+          : j.map(o=>{ const out={}; for(const key in ALIAS){
+              const hit = Object.keys(o).find(k=>ALIAS[key].includes(norm(k)));
+              out[key] = hit!=null ? o[hit] : (key==="hours"?0:null); } return out; });
+      } else {
+        rows = parseCsv(txt);
+      }
+      const res = loadRows(rows, f.name.replace(/\.[^.]+$/,""));
+      say(`Loaded <b>${res.n}</b> people from <b>${f.name}</b>. ${res.withMetrics} carry at least one multitasking metric. Everything above has been recomputed.`, true);
+    }catch(e){
+      say(`Could not read that file: ${e.message}. The November extract is still loaded.`, false);
+    }
+  };
+  r.onerror = () => say("The browser could not read that file.", false);
+  r.readAsText(f);
+});
+document.getElementById("reset").onclick = ()=>{
+  PEOPLE = []; FTE_H = 1270; document.getElementById("fte").value = "1270";
+  VINTAGE = BASE_VINTAGE; openKey = null; renderAll();
+  say("Cleared. Nothing is held in the page any more.", true);
+  document.getElementById("file").value = "";
+};
+document.getElementById("fte").onchange = ()=>{
+  FTE_H = +document.getElementById("fte").value; prep(); renderAll();
+};
+["grp","met","minn","names"].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener(id==="minn"?"input":"change", ()=>{ openKey=null; renderAll(); });
+});
+renderAll();
+</script>
+</body>
+</html>
