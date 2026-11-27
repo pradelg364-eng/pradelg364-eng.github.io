@@ -147,6 +147,7 @@ button:hover{border-color:var(--orange);color:var(--orange)}
     </select></div>
   <div class="ctl"><label for="minn">Minimum people: <span id="minnv">1</span></label>
     <input type="range" id="minn" min="1" max="12" value="1"></div>
+  <label class="chk" id="poolwrap" style="display:none"><input type="checkbox" id="pools" checked> <span id="poollabel">Exclude resource pools</span></label>
   <label class="chk"><input type="checkbox" id="names"> Show individual names</label>
 </div>
 
@@ -178,22 +179,25 @@ button:hover{border-color:var(--orange);color:var(--orange)}
 <div class="secnote">The page recomputes the whole heat map in your browser. The file you pick is read locally and is never uploaded, stored or sent anywhere.</div>
 <div class="panel">
   <h3>Load a people file</h3>
-  <p>Accepts a CSV or a JSON export of a per-person hours file. Column names are matched loosely, so header order does not matter. Required columns:
+  <p>Accepts the <b>raw booking extract</b> as an .xlsx straight from the hours system, or a per-person file as .xlsx, .csv or .json. The page works out which one it is from the column headers. Column names are matched loosely, so header order does not matter. Required columns:
   <code>Name</code>, <code>Site</code>, <code>Department group</code>, <code>Department</code>, <code>Manager</code>, <code>Hours YTD</code>, <code>Projects</code>, <code>Effective projects</code>, <code>Main project share</code>, <code>Projects per month</code>, <code>Dedication class</code>, <code>Main workstream</code>, <code>Main platform</code>.</p>
+  <p>For a <b>raw booking extract</b> it needs instead: <code>Resource</code>, <code>Project Code</code>, <code>Total Hours</code>, and ideally <code>Resource Description</code>, <code>Department</code>, <code>Department Group</code>, <code>Manager</code>, <code>Catalog</code>, <code>Typology</code> and the clock-in date. It then derives every metric itself: one row per person, effective projects, main project share, parallel projects per month and dedication class.</p>
   <p>Main project share may be a fraction or a percentage, both are handled. FTE uses 1,270 hours per year to date; change it below if the baseline moves.</p>
   <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
-    <div class="ctl"><label for="file">People file</label><input type="file" id="file" accept=".csv,.json,.tsv,.txt"></div>
+    <div class="ctl"><label for="file">Extract or people file</label><input type="file" id="file" accept=".xlsx,.xlsm,.csv,.json,.tsv,.txt"></div>
     <div class="ctl"><label for="fte">Hours per FTE</label>
       <select id="fte"><option value="1270">1270</option><option value="1525">1525, full year</option><option value="1600">1600</option></select></div>
     <div class="ctl"><label>&nbsp;</label><button id="reset">Clear loaded data</button></div>
   </div>
   <div class="msg" id="msg"></div>
+  <div id="prov" style="font-size:11.5px;color:var(--ink-3);margin-top:8px"></div>
 </div>
 
 </div>
 <div class="foot" id="foot"></div>
 </div>
 <div class="tip" id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>const PEOPLE_RAW=[];</script>
 <script>
 /* ---------- model ---------------------------------------------------- */
@@ -232,7 +236,7 @@ prep();
 
 let WS_ON = new Set();
 function buildWsBox(){
-  const all = [...new Set(PEOPLE.map(p=>String(p.ws||"(not recorded)")))].sort();
+  const all = [...new Set(basePeople().map(p=>String(p.ws||"(not recorded)")))].sort();
   if(!WS_ON.size || [...WS_ON].some(w=>!all.includes(w))) WS_ON = new Set(all);
   const box = document.getElementById("pop");
   box.innerHTML = all.map((w,i)=>
@@ -246,9 +250,14 @@ function buildWsBox(){
     };
   });
 }
+let EXCL_POOLS = true;
+function basePeople(){
+  return (EXCL_POOLS ? PEOPLE.filter(p=>!p.pool) : PEOPLE);
+}
 function pool(){
-  if(!WS_ON.size) return PEOPLE;
-  return PEOPLE.filter(p=>WS_ON.has(String(p.ws||"(not recorded)")));
+  const base = basePeople();
+  if(!WS_ON.size) return base;
+  return base.filter(p=>WS_ON.has(String(p.ws||"(not recorded)")));
 }
 function agg(list){
   const h = list.reduce((a,p)=>a+(p.hours||0),0) || 1;
@@ -456,7 +465,7 @@ function renderRank(){
   });
   document.getElementById("rankTitle").textContent =
     ({dept:"Every site and department",mgr:"Every manager",group:"Site and department group",plat:"Main platform"})[g]
-    + " — " + rows.length + " cells, coloured by " + MET[m].label.toLowerCase();
+    + ": " + rows.length + " cells, coloured by " + MET[m].label.toLowerCase();
 }
 
 function renderDrill(){
@@ -486,10 +495,10 @@ function renderDrill(){
     h += `<div class="dsub" style="margin-top:12px">Individuals, ordered by index</div>`
       + `<table><thead><tr><th class="l">Name</th><th class="l">Manager</th><th>Hours</th><th>Index</th><th>Projects</th><th>Effective</th><th>Main share</th><th>Parallel</th><th class="l">Class</th></tr></thead><tbody>`;
     ppl.forEach(p=>{
-      h += `<tr><td class="l">${p.name}</td><td class="l">${p.mgr||"—"}</td><td>${(p.hours||0).toFixed(0)}</td>`
+      h += `<tr><td class="l">${p.name}</td><td class="l">${p.mgr||"not recorded"}</td><td>${(p.hours||0).toFixed(0)}</td>`
         + `<td><span class="cell dc" data-v="${p._mi??""}">${p._mi==null?"n/a":p._mi.toFixed(1)}</span></td>`
-        + `<td>${p.projects??"—"}</td><td>${p.eff==null?"—":p.eff.toFixed(1)}</td>`
-        + `<td>${p.main==null?"—":(p.main*100).toFixed(0)+"%"}</td><td>${p.ppm==null?"—":p.ppm.toFixed(1)}</td>`
+        + `<td>${p.projects??"n/a"}</td><td>${p.eff==null?"n/a":p.eff.toFixed(1)}</td>`
+        + `<td>${p.main==null?"n/a":(p.main*100).toFixed(0)+"%"}</td><td>${p.ppm==null?"n/a":p.ppm.toFixed(1)}</td>`
         + `<td class="l">${String(p.cls||"").replace(/^\d\s*/,"")}</td></tr>`;
     });
     h += `</tbody></table>`;
@@ -518,7 +527,7 @@ function renderBars(){
       + `<span class="tk" style="width:${(v.length/cmax*210).toFixed(0)}px;background:${css.getPropertyValue("--"+st).trim()}"></span>`
       + `<span class="vl">${v.length}</span><span class="ex">${pct.toFixed(0)}% of the population</span></div>`;
   }).join("");
-  const wmap = groupBy(PEOPLE, p=>String(p.ws||"(none)"));
+  const wmap = groupBy(basePeople(), p=>String(p.ws||"(none)"));
   const wentries = [...wmap.entries()].map(([k,v])=>({k, a:agg(v)})).sort((x,y)=>y.a.n-x.a.n);
   const wmaxn = Math.max(...wentries.map(e=>e.a.n),1);
   document.getElementById("wstreams").innerHTML = wentries.map(e=>{
@@ -537,7 +546,7 @@ function renderFoot(){
     +`<b>Read with care.</b> Work that books against configuration items rather than projects reads hot by construction. Cells of one or two people describe a workload shape, not a department. The index reads what people booked, not what they did.`;
     return;
   }
-  const a = agg(PEOPLE);
+  const a = agg(basePeople());
   document.getElementById("foot").innerHTML =
    `<b>Method.</b> The index is the mean of three sub-scores, each 0 to 100: effective projects (1 to 8), main project share (100 to 0 percent) and parallel projects per month (1 to 6). Cell values are weighted by booked hours. FTE at stake applies the Weinberg switching table 0, 20, 40, 60, 75 percent to parallel projects per month and credits only the loss above a work in progress cap of two.<br>`
   +`<b>Scope.</b> ${a.n} people, ${a.fte.toFixed(1)} FTE, at ${[...new Set(PEOPLE.map(p=>p.site))].length} sites, as found in the file you loaded. Anything absent from that extract is absent here.<br>`
@@ -550,6 +559,13 @@ const DATA_SECTIONS = ["kpis","matrix","legend","legnote","rankTitle","classes",
 function renderAll(){
   document.getElementById("minnv").textContent = document.getElementById("minn").value;
   const has = PEOPLE.length > 0;
+  const nPools = PEOPLE.filter(p=>p.pool).length;
+  const pw = document.getElementById("poolwrap");
+  if(pw){
+    pw.style.display = (has && nPools) ? "flex" : "none";
+    const lbl = document.getElementById("poollabel");
+    if(lbl) lbl.textContent = `Exclude ${nPools} resource pools`;
+  }
   document.getElementById("emptystate").style.display = has ? "none" : "block";
   document.querySelectorAll(".sec, .secnote, .scroller, .controls, .cols, .bars, .legend, .legnote").forEach(el=>{
     if(el.closest("#refresh")) return;
@@ -580,7 +596,7 @@ function renderAll(){
 /* ---------- refresh ---------------------------------------------------- */
 function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
 const ALIAS = {
-  name:["name","resourcename","employee","person"],
+  name:["name","resourcename","employee","person","resourcedescription"],
   site:["site","location","plant"],
   group:["departmentgroup","deptgroup","group","function"],
   dept:["department","dept","team"],
@@ -594,86 +610,397 @@ const ALIAS = {
   ws:["mainworkstream","workstream"],
   plat:["mainplatform","platform"]
 };
-function splitLine(l, sep){
-  const out=[]; let cur="", q=false;
-  for(let i=0;i<l.length;i++){
-    const c=l[i];
-    if(c==='"'){ if(q && l[i+1]==='"'){cur+='"';i++;} else q=!q; }
-    else if(c===sep && !q){ out.push(cur); cur=""; }
-    else cur+=c;
+
+/* ---------- raw booking extract support ------------------------------- */
+const RAW_ALIAS = {
+  rid:["resource","resourceid","matricula","sapmatricula"],
+  name:["resourcedescription","resourcename","name"],
+  dept:["department"],
+  grp:["departmentgroup"],
+  mgr:["manager"],
+  code:["projectcode"],
+  cat:["catalog"],
+  typ:["typology"],
+  hours:["totalhours","hours"],
+  date:["processingdateclockin","processingdate","clockin","insertiondate"]
+};
+const PPM_MIN_HOURS = 8;   // one booked day on a project in a month counts as working it
+// Site label comes from the department code itself, e.g. "XX_Design Management" -> "XX".
+// Nothing about any particular organisation is built into this page.
+function siteOf(dept){
+  const d = String(dept || "");
+  const u = d.indexOf("_");
+  if(u > 0) return d.slice(0, u);
+  const w = d.split(/\s|-/)[0];
+  return w || "(no department)";
+}   // one booked day on a project in a month counts as working it
+
+function resolveCols(hdr, alias){
+  const n = hdr.map(norm), idx = {};
+  for(const k in alias){
+    idx[k] = n.findIndex(h => alias[k].includes(h));
+    if(idx[k] < 0) idx[k] = n.findIndex(h => h && alias[k].some(a => h.includes(a)));
   }
-  out.push(cur); return out;
+  return idx;
 }
-function parseCsv(text){
-  const lines = text.split(/\r?\n/).filter(l=>l.trim().length);
-  if(lines.length<2) throw new Error("the file has no data rows");
-  const sep = (lines[0].split("\t").length > lines[0].split(";").length)
-    ? "\t" : (lines[0].split(";").length > lines[0].split(",").length ? ";" : ",");
-  const hdr = splitLine(lines[0], sep).map(norm);
-  const idx = {};
-  for(const key in ALIAS){
-    idx[key] = hdr.findIndex(h => ALIAS[key].includes(h));
-    if(idx[key] < 0) idx[key] = hdr.findIndex(h => ALIAS[key].some(a=>h.includes(a)));
+function looksRaw(hdr){
+  const i = resolveCols(hdr, RAW_ALIAS);
+  return i.rid >= 0 && i.code >= 0 && i.hours >= 0;
+}
+function looksPrecomputed(hdr){
+  const n = hdr.map(norm);
+  return n.some(h => h && (h.includes("effectiveprojects") || h.includes("mainprojectshare")));
+}
+function monthKey(v){
+  if(v instanceof Date && !isNaN(v)) return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");
+  const s = String(v ?? "");
+  const m = s.match(/(\d{4})[-/](\d{1,2})/);
+  if(m) return m[1]+"-"+String(+m[2]).padStart(2,"0");
+  const d = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if(d) return d[3]+"-"+String(+d[2]).padStart(2,"0");
+  return s.slice(0,7);
+}
+function rootOf(code){
+  const c = String(code ?? "");
+  const i = c.indexOf("-");
+  return i > 0 ? c.slice(0, i) : c;
+}
+// Some catalogs book against a handful of shared bucket codes rather than real projects.
+// Keying those at root level would make a whole site look like one project, so they are
+// keyed at full code instead. Detected from the data, not hardcoded: a catalog qualifies
+// when it averages more than 2 full codes per root AND its busiest root is shared by at
+// least 15 percent of everyone in the file.
+const BUCKET_FULL_PER_ROOT = 2.0, BUCKET_PEOPLE_SHARE = 0.15;
+function detectBucketCatalogs(table, i){
+  const perCat = new Map(); const allPeople = new Set();
+  for(let r = 1; r < table.length; r++){
+    const row = table[r];
+    if(!row) continue;
+    const rid = row[i.rid];
+    if(rid === null || rid === undefined || rid === "") continue;
+    allPeople.add(String(rid));
+    const cat = i.cat >= 0 ? String(row[i.cat] ?? "") : "";
+    if(!cat) continue;
+    let d = perCat.get(cat);
+    if(!d){ d = {full:new Set(), roots:new Map()}; perCat.set(cat, d); }
+    const code = String(row[i.code] ?? ""), rt = rootOf(code);
+    d.full.add(code);
+    let e = d.roots.get(rt);
+    if(!e){ e = {codes:new Set(), ppl:new Set()}; d.roots.set(rt, e); }
+    e.codes.add(code); e.ppl.add(String(rid));
   }
-  const missing = ["site","dept","hours"].filter(k=>idx[k]<0);
-  if(missing.length) throw new Error("could not find a column for: " + missing.join(", "));
-  const num = v => { if(v==null) return null; const s=String(v).replace(/\s/g,"").replace("%","").replace(",","."); if(s==="") return null; const n=+s; return isNaN(n)? null : n; };
-  return lines.slice(1).map(l=>{
-    const c = splitLine(l, sep);
+  const total = allPeople.size || 1, picked = [];
+  perCat.forEach((d, cat) => {
+    const fpr = d.full.size / (d.roots.size || 1);
+    let maxPpl = 0;
+    d.roots.forEach(e => { if(e.ppl.size > maxPpl) maxPpl = e.ppl.size; });
+    if(fpr >= BUCKET_FULL_PER_ROOT && maxPpl / total >= BUCKET_PEOPLE_SHARE) picked.push(cat);
+  });
+  return new Set(picked);
+}
+function projectKey(code, catalog, buckets){
+  return buckets && buckets.has(String(catalog ?? "")) ? String(code ?? "") : rootOf(code);
+}
+function dedicationClass(eff){
+  if(eff == null) return "";
+  if(eff < 1.6) return "1 Dedicated (one main project)";
+  if(eff < 3)   return "2 Focused (2-3 projects)";
+  if(eff < 6)   return "3 Multitasker (3-6)";
+  return "4 Heavy multitasker (>6)";
+}
+function topKey(counter){
+  let best = null, bv = -1;
+  for(const k in counter) if(counter[k] > bv){ bv = counter[k]; best = k; }
+  return best;
+}
+
+// A booking system often carries supplier or team pools alongside real employees.
+// Here they show up as a separate, much lower band of resource identifiers. Detected by
+// looking for a single large multiplicative gap in the sorted ids, with both sides
+// populated. Nothing is assumed about any particular numbering scheme.
+const POOL_ID_GAP = 20;
+function detectPools(rows){
+  const nums = rows.map(p => Number(p.rid)).filter(n => isFinite(n) && n > 0).sort((a,b)=>a-b);
+  const out = new Set();
+  if(nums.length < 12) return out;
+  let bestRatio = 0, cut = null;
+  for(let k = 4; k < nums.length - 4; k++){
+    const r = nums[k+1] / nums[k];
+    if(r > bestRatio){ bestRatio = r; cut = nums[k]; }
+  }
+  if(bestRatio < POOL_ID_GAP || cut === null) return out;
+  rows.forEach(p => { const n = Number(p.rid); if(isFinite(n) && n <= cut) out.add(p.rid); });
+  return out;
+}
+
+function aggregateRaw(table){
+  const hdr = table[0], i = resolveCols(hdr, RAW_ALIAS);
+  const miss = ["rid","code","hours"].filter(k => i[k] < 0);
+  if(miss.length) throw new Error("missing column for: " + miss.join(", "));
+  const buckets = detectBucketCatalogs(table, i);
+  const per = new Map();
+  let used = 0, skipped = 0;
+  for(let r = 1; r < table.length; r++){
+    const row = table[r];
+    if(!row) { skipped++; continue; }
+    const rid = row[i.rid];
+    if(rid === null || rid === undefined || rid === "") { skipped++; continue; }
+    const key = String(rid);
+    let p = per.get(key);
+    if(!p){
+      p = {rid:key, name:"", dept:"", grp:"", mgr:"",
+           hours:0, proj:Object.create(null), cat:Object.create(null),
+           typ:Object.create(null), months:Object.create(null)};
+      per.set(key, p);
+    }
+    const h = Number(row[i.hours]);
+    const hrs = isFinite(h) ? h : 0;
+    const cat = i.cat >= 0 ? String(row[i.cat] ?? "") : "";
+    const pk = projectKey(row[i.code], cat, buckets);
+    p.hours += hrs;
+    p.proj[pk] = (p.proj[pk] || 0) + hrs;
+    if(cat) p.cat[cat] = (p.cat[cat] || 0) + hrs;
+    if(i.typ >= 0){
+      const t = String(row[i.typ] ?? "");
+      if(t && t !== "None") p.typ[t] = (p.typ[t] || 0) + hrs;
+    }
+    if(i.date >= 0){
+      const mk = monthKey(row[i.date]);
+      if(mk){
+        const m = p.months[mk] || (p.months[mk] = Object.create(null));
+        m[pk] = (m[pk] || 0) + hrs;
+      }
+    }
+    if(!p.name && i.name >= 0) p.name = String(row[i.name] ?? "");
+    if(!p.dept && i.dept >= 0) p.dept = String(row[i.dept] ?? "");
+    if(!p.grp  && i.grp  >= 0) p.grp  = String(row[i.grp]  ?? "");
+    if(!p.mgr  && i.mgr  >= 0) p.mgr  = String(row[i.mgr]  ?? "");
+    used++;
+  }
+  const out = [];
+  per.forEach(p => {
+    const tot = p.hours;
+    let eff = null, main = null, nproj = 0, sumsq = 0, mx = 0;
+    for(const k in p.proj){
+      nproj++;
+      const s = tot > 0 ? p.proj[k] / tot : 0;
+      sumsq += s * s;
+      if(p.proj[k] > mx) mx = p.proj[k];
+    }
+    if(tot > 0 && sumsq > 0){ eff = 1 / sumsq; main = mx / tot; }
+    const counts = [];
+    for(const mk in p.months){
+      let c = 0;
+      const m = p.months[mk];
+      for(const k in m) if(m[k] >= PPM_MIN_HOURS) c++;
+      if(c > 0) counts.push(c);
+    }
+    const ppm = counts.length ? counts.reduce((a,b)=>a+b,0) / counts.length : null;
+    const catTop = topKey(p.cat);
+    const typTop = topKey(p.typ);
+    out.push({
+      rid: p.rid,
+      name: p.name || "(unnamed)",
+      site: siteOf(p.dept),
+      group: p.grp,
+      dept: p.dept,
+      mgr: p.mgr,
+      hours: Math.round(tot * 100) / 100,
+      projects: nproj,
+      eff: eff == null ? null : Math.round(eff * 100) / 100,
+      main: main == null ? null : Math.round(main * 10000) / 10000,
+      ppm: ppm == null ? null : Math.round(ppm * 100) / 100,
+      cls: dedicationClass(eff),
+      ws: catTop || "(not recorded)",
+      plat: typTop || "(none)"
+    });
+  });
+  const pools = detectPools(out);
+  out.forEach(p => { p.pool = pools.has(p.rid); });
+  return {rows: out, used, skipped, people: out.length, buckets: [...buckets],
+          pools: out.filter(p=>p.pool).length};
+}
+
+function pickSheet(wb){
+  const names = wb.SheetNames;
+  const scored = names.map(nm => {
+    const ws = wb.Sheets[nm];
+    const hdr = XLSX.utils.sheet_to_json(ws, {header:1, range:0, defval:null})[0] || [];
+    const ref = ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]) : null;
+    const rows = ref ? ref.e.r - ref.s.r : 0;
+    return {nm, hdr, rows, raw: looksRaw(hdr), pre: looksPrecomputed(hdr)};
+  });
+  const raw = scored.filter(s => s.raw).sort((a,b) => b.rows - a.rows);
+  if(raw.length) return raw[0];
+  const pre = scored.filter(s => s.pre).sort((a,b) => b.rows - a.rows);
+  if(pre.length) return pre[0];
+  return scored.sort((a,b) => b.rows - a.rows)[0];
+}
+
+
+function sniffSep(text){
+  const first = text.slice(0, 5000).split(/\r?\n/)[0] || "";
+  const t = first.split("\t").length, sc = first.split(";").length, cm = first.split(",").length;
+  if(t >= sc && t >= cm) return "\t";
+  return sc >= cm ? ";" : ",";
+}
+// Full CSV state machine: a quoted field may contain the separator, quotes and newlines.
+function csvToTable(text){
+  const sep = sniffSep(text);
+  const rows = []; let row = []; let cur = ""; let q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){
+        if(text[i+1] === '"'){ cur += '"'; i++; }
+        else q = false;
+      } else cur += c;
+      continue;
+    }
+    if(c === '"'){ q = true; continue; }
+    if(c === sep){ row.push(cur); cur = ""; continue; }
+    if(c === "\r"){ continue; }
+    if(c === "\n"){ row.push(cur); cur = ""; rows.push(row); row = []; continue; }
+    cur += c;
+  }
+  if(cur.length || row.length){ row.push(cur); rows.push(row); }
+  const out = rows.filter(r => r.some(v => String(v).trim() !== ""));
+  if(out.length < 2) throw new Error("the file has no data rows");
+  return out;
+}
+const numOf = v => {
+  if(v===null||v===undefined) return null;
+  if(typeof v === "number") return isFinite(v)? v : null;
+  const s=String(v).replace(/\s/g,"").replace("%","").replace(",",".");
+  if(s==="") return null;
+  const n=+s; return isNaN(n)? null : n;
+};
+function tableToPrecomputed(table){
+  const hdr = table[0], idx = resolveCols(hdr, ALIAS);
+  const miss = ["site","dept","hours"].filter(k=>idx[k]<0);
+  if(miss.length) throw new Error("could not find a column for: " + miss.join(", "));
+  const out=[];
+  for(let r=1;r<table.length;r++){
+    const c=table[r]; if(!c) continue;
     const g = k => idx[k]>=0 ? c[idx[k]] : null;
-    return { name:g("name")||"(unnamed)", site:g("site"), group:g("group")||"", dept:g("dept"),
-      mgr:g("mgr")||"", hours:num(g("hours"))||0, projects:num(g("projects")),
-      eff:num(g("eff")), main:num(g("main")), ppm:num(g("ppm")),
-      cls:g("cls")||"", ws:g("ws")||"", plat:g("plat")||"" };
-  }).filter(r=>r.site && r.dept);
+    const row = { name:String(g("name") ?? "(unnamed)"), site:g("site")==null?null:String(g("site")),
+      group:String(g("group") ?? ""), dept:g("dept")==null?null:String(g("dept")),
+      mgr:String(g("mgr") ?? ""), hours:numOf(g("hours"))||0, projects:numOf(g("projects")),
+      eff:numOf(g("eff")), main:numOf(g("main")), ppm:numOf(g("ppm")),
+      cls:String(g("cls") ?? ""), ws:String(g("ws") ?? ""), plat:String(g("plat") ?? "") };
+    if(row.site && row.dept) out.push(row);
+  }
+  return out;
 }
 function loadRows(rows, label){
   if(!rows.length) throw new Error("no usable rows after parsing");
-  const withMetrics = rows.filter(r=>r.eff!=null||r.ppm!=null||r.main!=null).length;
   PEOPLE = rows; FTE_H = +document.getElementById("fte").value; prep();
-  VINTAGE = label; openKey = null; renderAll();
-  return {n:rows.length, withMetrics};
+  VINTAGE = label; openKey = null; WS_ON = new Set(); renderAll();
+  return {n:rows.length};
 }
 function say(txt, ok){
   const m = document.getElementById("msg");
   m.className = "msg " + (ok? "ok":"err"); m.innerHTML = txt;
 }
+function setProv(txt){ document.getElementById("prov").innerHTML = txt; }
+
+function handleTable(table, label, sheetName){
+  if(!table || !table.length) throw new Error("that sheet is empty");
+  const hdr = table[0];
+  const where = sheetName ? ` from sheet <b>${sheetName}</b>` : "";
+  if(looksRaw(hdr)){
+    const r = aggregateRaw(table);
+    loadRows(r.rows, label);
+    say(`Aggregated <b>${r.used.toLocaleString()}</b> booking rows${where} into <b>${r.people}</b> people.`, true);
+    setProv(`Mode: raw booking extract. Effective projects, main project share, parallel per month and dedication class were computed in this browser. `
+      + `Project identity is the root of the project code, except for ${r.buckets.length ? "<b>"+r.buckets.join("</b>, <b>")+"</b>, whose roots were detected as shared buckets and keyed at full code" : "none, since no catalog looked like a shared bucket"}. `
+      + `A project counts toward parallel-per-month in a month with at least ${PPM_MIN_HOURS} booked hours. `
+      + `${r.pools ? "<b>"+r.pools+"</b> resource identifiers sit in a much lower number band than the rest and are treated as supplier or team pools, excluded by default: use the tick box above to put them back. " : ""}`
+      + `${r.skipped ? r.skipped.toLocaleString()+" rows were skipped for having no resource id. " : ""}`
+      + `Totals: ${PEOPLE.length} people, ${PEOPLE.reduce((a,p)=>a+(p.hours||0),0).toLocaleString(undefined,{maximumFractionDigits:0})} hours.`);
+    return;
+  }
+  if(looksPrecomputed(hdr)){
+    const rows = tableToPrecomputed(table);
+    const res = loadRows(rows, label);
+    say(`Loaded <b>${res.n}</b> people${where}, using the metrics already in the file.`, true);
+    setProv("Mode: pre-computed per-person file. Metrics were taken as supplied, not recalculated.");
+    return;
+  }
+  throw new Error("that sheet has neither booking columns (Resource, Project Code, Total Hours) nor pre-computed metrics (Effective projects, Main project share)");
+}
+
+function readWorkbook(file, label){
+  if(typeof XLSX === "undefined"){
+    say("The spreadsheet reader did not load, so .xlsx cannot be opened here. Save the sheet as CSV and try again.", false);
+    return;
+  }
+  const fr = new FileReader();
+  fr.onload = () => {
+    say("Parsing the workbook. A large extract can take a few seconds.", true);
+    setTimeout(() => {
+      try{
+        const wb = XLSX.read(new Uint8Array(fr.result), {type:"array", cellDates:true});
+        const pick = pickSheet(wb);
+        const table = XLSX.utils.sheet_to_json(wb.Sheets[pick.nm], {header:1, raw:true, defval:null});
+        handleTable(table, label, pick.nm);
+      }catch(e){
+        say("Could not read that workbook: " + e.message + ". Nothing was loaded.", false);
+      }
+    }, 40);
+  };
+  fr.onerror = () => say("The browser could not read that file.", false);
+  fr.readAsArrayBuffer(file);
+}
+
 document.getElementById("file").addEventListener("change", ev=>{
   const f = ev.target.files && ev.target.files[0];
   if(!f) return;
-  const r = new FileReader();
-  r.onload = () => {
+  const label = f.name.replace(/\.[^.]+$/,"");
+  const low = f.name.toLowerCase();
+  if(low.endsWith(".xlsx") || low.endsWith(".xlsm") || low.endsWith(".xls")){
+    readWorkbook(f, label); return;
+  }
+  const fr = new FileReader();
+  fr.onload = () => {
     try{
-      let rows;
-      const txt = String(r.result).trim();
-      if(f.name.toLowerCase().endsWith(".json") || txt.startsWith("[")){
-        const j = JSON.parse(txt);
-        rows = Array.isArray(j[0])
-          ? j.map(a=>Object.fromEntries(COLS.map((c,i)=>[c,a[i]])))
-          : j.map(o=>{ const out={}; for(const key in ALIAS){
-              const hit = Object.keys(o).find(k=>ALIAS[key].includes(norm(k)));
-              out[key] = hit!=null ? o[hit] : (key==="hours"?0:null); } return out; });
+      const txt = String(fr.result).trim();
+      if(low.endsWith(".json") || txt.startsWith("[")){
+        const jj = JSON.parse(txt);
+        let rows;
+        if(Array.isArray(jj[0])){
+          rows = jj.map(a=>Object.fromEntries(COLS.map((c,i)=>[c, a[i]])));
+        } else {
+          rows = jj.map(o=>{ const out={}; for(const key in ALIAS){
+            const hit = Object.keys(o).find(k=>ALIAS[key].includes(norm(k)));
+            out[key] = hit!=null ? o[hit] : (key==="hours"?0:null); } return out; });
+        }
+        rows.forEach(r=>{ r.hours = numOf(r.hours)||0; ["projects","eff","main","ppm"].forEach(k=>r[k]=numOf(r[k])); });
+        const res = loadRows(rows.filter(r=>r.site&&r.dept), label);
+        say(`Loaded <b>${res.n}</b> people from <b>${f.name}</b>.`, true);
+        setProv("Mode: pre-computed per-person file. Metrics were taken as supplied, not recalculated.");
       } else {
-        rows = parseCsv(txt);
+        handleTable(csvToTable(txt), label, null);
       }
-      const res = loadRows(rows, f.name.replace(/\.[^.]+$/,""));
-      say(`Loaded <b>${res.n}</b> people from <b>${f.name}</b>. ${res.withMetrics} carry at least one multitasking metric. Everything above has been recomputed.`, true);
     }catch(e){
-      say(`Could not read that file: ${e.message}. The November extract is still loaded.`, false);
+      say("Could not read that file: " + e.message + ". Nothing was loaded.", false);
     }
   };
-  r.onerror = () => say("The browser could not read that file.", false);
-  r.readAsText(f);
+  fr.onerror = () => say("The browser could not read that file.", false);
+  fr.readAsText(f);
 });
 document.getElementById("reset").onclick = ()=>{
   PEOPLE = []; FTE_H = 1270; document.getElementById("fte").value = "1270";
-  VINTAGE = BASE_VINTAGE; openKey = null; renderAll();
+  VINTAGE = BASE_VINTAGE; openKey = null; WS_ON = new Set(); renderAll();
   say("Cleared. Nothing is held in the page any more.", true);
+  setProv("");
   document.getElementById("file").value = "";
 };
 document.getElementById("fte").onchange = ()=>{
   FTE_H = +document.getElementById("fte").value; prep(); renderAll();
 };
+const pc = document.getElementById("pools");
+if(pc) pc.addEventListener("change", ()=>{ EXCL_POOLS = pc.checked; openKey=null; WS_ON=new Set(); renderAll(); });
 ["grp","met","minn","names"].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(id==="minn"?"input":"change", ()=>{ openKey=null; renderAll(); });

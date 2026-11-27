@@ -17,6 +17,35 @@ Give it a per-person hours extract and it computes, in the browser:
   to parallel projects per month, crediting only the loss above a work-in-progress cap of two
 - a filter over the workstreams present in the file, so flow work can be taken out of the view
 
+## Input
+
+Two kinds of file are accepted, and the page works out which one it has from the column
+headers. Column order does not matter and names are matched loosely.
+
+**A raw booking extract** (.xlsx straight from the hours system), one row per booking. Needs
+`Resource`, `Project Code` and `Total Hours`, and uses `Resource Description`, `Department`,
+`Department Group`, `Manager`, `Catalog`, `Typology` and the clock-in date when present. The page
+then derives everything itself: one row per person, effective projects, main project share,
+parallel projects per month and dedication class.
+
+Two things are decided from the data rather than hardcoded, and both are reported on screen:
+
+- *Bucket catalogs.* Some catalogs book against a few shared codes rather than real projects.
+  Keying those at root level would make a whole site look like one project, so a catalog is keyed
+  at full code when it averages more than 2 codes per root and its busiest root is shared by at
+  least 15 percent of everyone in the file.
+- *Resource pools.* Supplier and team pools usually sit in a much lower band of resource
+  identifiers than employees. When a single large gap separates the ids into two populated
+  clusters, the lower one is treated as pools and excluded by default, with a tick box to put it
+  back.
+
+**A per-person file** (.xlsx, .csv, .tsv or .json) that already carries the metrics: `Name`,
+`Site`, `Department group`, `Department`, `Manager`, `Hours YTD`, `Projects`,
+`Effective projects`, `Main project share`, `Projects per month`, `Dedication class`,
+`Main workstream`, `Main platform`. These are used as supplied, not recalculated.
+
+`Main project share` may be a fraction or a percentage.
+
 ## Data
 
 **This page ships with no data in it.** Nothing is embedded, nothing is fetched.
@@ -25,19 +54,12 @@ A file you pick with the file input is read with `FileReader` and held in memory
 browser tab only. It is not uploaded, not cached, not written to `localStorage` or
 `IndexedDB`, and not sent to any server. Closing the tab discards it.
 
-Expected columns, matched loosely so header order does not matter:
-
-`Name`, `Site`, `Department group`, `Department`, `Manager`, `Hours YTD`, `Projects`,
-`Effective projects`, `Main project share`, `Projects per month`, `Dedication class`,
-`Main workstream`, `Main platform`
-
-CSV, TSV, semicolon-separated and JSON are all accepted. `Main project share` may be a
-fraction or a percentage.
-
 ## Use
 
-Open `index.html` in any modern browser, locally or over GitHub Pages. No build step,
-no dependencies, no network calls.
+Open `index.html` in any modern browser, locally or over GitHub Pages. No build step.
+
+The only external resource is the SheetJS reader, loaded from cdnjs, and it is needed only to
+open .xlsx files. If that CDN is blocked, the page says so and CSV still works.
 
 ## Caveats the tool will not catch for you
 
