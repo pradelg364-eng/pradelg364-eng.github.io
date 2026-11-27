@@ -16,6 +16,13 @@ Give it a per-person hours extract and it computes, in the browser:
 - **FTE at stake**, applying the Weinberg switching table (0, 20, 40, 60, 75 percent)
   to parallel projects per month, crediting only the loss above a work-in-progress cap of two
 - a filter over the workstreams present in the file, so flow work can be taken out of the view
+- **dedication by work type**: where each person's hours actually go across PDAL, order
+  fulfilment, product development, techno development and services, as a mix by site and by
+  department, a count of how many work types each person carries, and a per-person table.
+  Someone spread over three work types carries a switching cost that a project count alone
+  does not show, because the stakeholders, the urgency and the process differ. The work-type
+  split is computed only from a raw booking extract, since a pre-computed people file carries
+  one dominant type per person but not the hours behind it
 
 ## Input
 

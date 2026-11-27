@@ -11,6 +11,8 @@
   --orange:#e64b00; --navy:#003382; --blue:#3399ff;
   --h1:#fde8da; --h2:#fac6a4; --h3:#f3996a; --h4:#e3661f; --h5:#a83500;
   --h1t:#1a1a1a; --h2t:#1a1a1a; --h3t:#1a1a1a; --h4t:#1a1a1a; --h5t:#ffffff;
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac;
+  --clab:#1a1a1a;
   --radius:6px;
 }
 @media (prefers-color-scheme: dark){
@@ -19,7 +21,8 @@
     --ink:#f2f2f3; --ink-2:#b4b4ba; --ink-3:#85858d;
     --orange:#ff7a3d; --blue:#6cb6ff;
     --h1:#3d2112; --h2:#6e350f; --h3:#a84a08; --h4:#db7324; --h5:#fba463;
-    --h1t:#ffffff; --h2t:#ffffff; --h3t:#ffffff; --h4t:#1a1a1a; --h5t:#1a1a1a;
+    --h1t:#ffffff; --h2t:#ffffff; --h3t:#ffffff; --h4t:#1a1a1a; --h5t:#1a1a1a;  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b;
+    --clab:#1a1a1a;
   }
 }
 *{box-sizing:border-box}
@@ -101,6 +104,25 @@ button{font:inherit;font-size:12.5px;padding:6px 11px;border:1px solid var(--lin
   border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--orange);color:var(--orange)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dedcats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 2px}
+.dedcat{border:1px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--surface-2)}
+.dedcat .k{font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.4px}
+.dedcat .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.dedcat .s{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.sw{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
+.dedhead{margin:14px 0 2px;padding:10px 12px;border-left:3px solid var(--orange);
+  background:var(--surface-2);font-size:13.5px;color:var(--ink)}
+.cleg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 6px;font-size:11.5px;color:var(--ink-2)}
+.cleg i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.stk{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.stk .nm{width:150px;font-size:12.5px;color:var(--ink);text-align:right;flex:none}
+.stk .tr{display:flex;height:19px;flex:1;min-width:110px;border-radius:2px;overflow:hidden}
+.stk .sg{height:19px;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:650;color:var(--clab);overflow:hidden;
+  box-shadow:2px 0 0 0 var(--surface);font-variant-numeric:tabular-nums}
+.stk .sg:last-child{box-shadow:none}
+.stk .tot{font-size:11.5px;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.dedcats{grid-template-columns:repeat(2,1fr)}.stk .nm{width:96px}}
 @media(max-width:860px){.cols{grid-template-columns:1fr}.bar .nm{width:140px}}
 .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
   font-size:11.5px;color:var(--ink-3);line-height:1.6}
@@ -198,6 +220,29 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   </div>
 </div>
 
+<h2 class="sec">Dedication by work type</h2>
+<div class="secnote">Where each person's booked hours actually go across PDAL, order fulfilment, product development, techno development and services. Someone spread over three of these carries a switching cost that a project count alone does not show, because the stakeholders, the urgency and the process differ.</div>
+<div class="panel" id="dedneeds" style="display:none;border-left:3px solid var(--orange);margin-bottom:14px"></div>
+<div id="dedwrap">
+  <div class="dedcats" id="dedcats"></div>
+  <div class="dedhead" id="dedhead"></div>
+  <div class="cleg" id="dedleg"></div>
+  <div class="cols" style="margin-top:14px">
+    <div><h2 class="sec" style="margin-top:0">Mix by site</h2>
+      <div class="secnote">Share of booked hours. Each bar is one site, labelled where the segment is wide enough to read; the table below carries every value.</div>
+      <div class="bars" id="dedsite"></div>
+      <h2 class="sec">How many work types each person carries</h2>
+      <div class="secnote">A work type counts when it takes at least 5 percent of that person's hours and at least 8 hours in total, so a stray booking does not count as a second job.</div>
+      <div class="bars" id="dedspread"></div></div>
+    <div><h2 class="sec" style="margin-top:0">Mix by department</h2>
+      <div class="secnote">Same split one level down. Ordered by the PDAL share, highest first.</div>
+      <div class="bars" id="deddept"></div></div>
+  </div>
+  <h2 class="sec" id="dedtabtitle">People by work-type split</h2>
+  <div class="secnote">Most split first. Spread runs 0 for one work type to 100 for an even split across all five, computed the same way as effective projects.</div>
+  <div class="scroller"><table id="dedtab"><thead></thead><tbody></tbody></table></div>
+</div>
+
 <div id="defs">
 <h2 class="sec">How each number is calculated</h2>
 <div class="secnote">Every figure on this page is derived from booked hours. Nothing is estimated or modelled.</div>
@@ -281,7 +326,7 @@ A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer
 <script>const PEOPLE_RAW=[];</script>
 <script>
 /* ---------- model ---------------------------------------------------- */
-const COLS = ["name","site","group","dept","mgr","hours","projects","eff","main","ppm","cls","ws","plat"];
+const COLS = ["name","site","group","dept","mgr","hours","projects","eff","main","ppm","cls","ws","plat","cPDAL","cOF","cPD","cTD","cSV"];
 const BASE_VINTAGE = "No extract loaded";
 let FTE_H = 1270;
 let PEOPLE = PEOPLE_RAW.map(r => Object.fromEntries(COLS.map((c,i)=>[c, r[i]])));
@@ -295,6 +340,19 @@ function mi(p){
   const c=[sA(p.eff),sB(p.main),sC(p.ppm)].filter(x=>x!=null);
   return c.length? c.reduce((a,b)=>a+b,0)/c.length : null;
 }
+const CATS = [
+  {k:"PDAL", lab:"PDAL",    v:"c1", full:"PDAL (product care and range)"},
+  {k:"OF",   lab:"OF",      v:"c2", full:"Order fulfilment (New Equipment)"},
+  {k:"PD",   lab:"PD",      v:"c3", full:"Product Development"},
+  {k:"TD",   lab:"TD",      v:"c4", full:"Techno Development"},
+  {k:"SV",   lab:"Service", v:"c5", full:"Services (line improvement, conversion, out of warranty)"}
+];
+const CAT_BUCKET = {
+  "pdal":"PDAL", "new equipment":"OF", "product development":"PD", "techno development":"TD",
+  "line improvement":"SV", "line conversion":"SV", "out of warranty":"SV"
+};
+const CAT_MIN_SHARE = 0.05, CAT_MIN_HOURS = 8;
+function catBucket(c){ return CAT_BUCKET[String(c||"").trim().toLowerCase()] || null; }
 const WTAB={1:0,2:.20,3:.40,4:.60,5:.75};
 function wloss(n){
   if(n==null) return 0;
@@ -312,6 +370,27 @@ function prep(rows){
     p._ded = String(p.cls||"").trim().startsWith("1");
     const dp = String(p.dept||""); const u = dp.indexOf("_");
     p._skey = u > 0 ? dp.slice(0, u) : String(p.site || "(unknown)");
+    const cv = CATS.map(c => Number(p["c"+c.k]));
+    p._hasCat = cv.every(v => isFinite(v));
+    if(p._hasCat){
+      const t = cv.reduce((a,b)=>a+b,0);
+      p._cv = cv; p._catT = t;
+      if(t > 0){
+        const sh = cv.map(v => v/t);
+        p._cs = sh;
+        const ss = sh.reduce((a,x)=>a+x*x, 0);
+        p._effcat = ss > 0 ? 1/ss : null;
+        let bi = 0; for(let i=1;i<cv.length;i++) if(cv[i] > cv[bi]) bi = i;
+        p._topc = CATS[bi].k; p._tops = sh[bi]*100;
+        p._ncat = cv.filter((v,i) => sh[i] >= CAT_MIN_SHARE && v >= CAT_MIN_HOURS).length;
+        p._spread = p._effcat == null ? null
+          : clampn((p._effcat - 1)/(CATS.length - 1)*100, 0, 100);
+      } else {
+        p._cs = cv.map(()=>0); p._effcat = null; p._topc = null;
+        p._tops = null; p._ncat = 0; p._spread = null;
+      }
+    } else { p._cv = null; p._cs = null; p._effcat = null; p._topc = null;
+             p._tops = null; p._ncat = null; p._spread = null; }
   });
 }
 prep();
@@ -355,7 +434,8 @@ function baselinePool(){
   return base.filter(p=>WS_ON.has(String(p.ws||"(not recorded)")));
 }
 // +1 means a rise is an improvement, -1 means a rise is a worsening, 0 means neither
-const TREND_DIR = {MI:-1, eff:-1, main:+1, ppm:-1, heavy:-1, ded:+1, rec:-1, n:0, fte:0};
+const TREND_DIR = {MI:-1, eff:-1, main:+1, ppm:-1, heavy:-1, ded:+1, rec:-1, n:0, fte:0,
+  spread:-1, split3:-1, PDAL:0, OF:0, PD:0, TD:0, SV:0};
 function deltaMark(key, now, was, dec, suffix){
   if(now == null || was == null) return "";
   const d = now - was;
@@ -369,6 +449,12 @@ function deltaMark(key, now, was, dec, suffix){
 }
 
 let EXCL_POOLS = true;
+// The dedication view deliberately ignores the workstream filter: that filter selects by
+// a person's DOMINANT work type, so applying it here would bias the very split being measured.
+function baselineBase(){
+  if(!BASELINE) return null;
+  return EXCL_POOLS ? BASELINE.rows.filter(p=>!p.pool) : BASELINE.rows;
+}
 function basePeople(){
   return (EXCL_POOLS ? PEOPLE.filter(p=>!p.pool) : PEOPLE);
 }
@@ -669,6 +755,155 @@ function renderDrill(){
   });
 }
 
+
+/* ---------- dedication by work type ---------------------------------- */
+function catAgg(list){
+  const withCat = list.filter(p => p._hasCat && p._catT > 0);
+  const cv = CATS.map(() => 0);
+  withCat.forEach(p => p._cv.forEach((v,i) => { cv[i] += v; }));
+  const tot = cv.reduce((a,b)=>a+b,0);
+  const hist = {1:0,2:0,3:0,4:0,5:0};
+  withCat.forEach(p => { if(p._ncat >= 1 && p._ncat <= 5) hist[p._ncat]++; });
+  const sp = withCat.map(p=>p._spread).filter(v=>v!=null);
+  const split3 = withCat.filter(p => p._ncat >= 3);
+  return {
+    n: withCat.length, cv, tot, hist,
+    share: CATS.map((c,i) => tot > 0 ? cv[i]/tot*100 : null),
+    spread: sp.length ? sp.reduce((a,b)=>a+b,0)/sp.length : null,
+    split3: withCat.length ? 100*split3.length/withCat.length : null,
+    split3n: split3.length,
+    split3fte: split3.reduce((a,p)=>a+(p.hours||0),0)/FTE_H,
+    list: withCat
+  };
+}
+function stackRow(label, cv, note){
+  const t = cv.reduce((a,b)=>a+b,0);
+  if(t <= 0) return "";
+  const segs = CATS.map((c,i) => {
+    const pct = cv[i]/t*100;
+    if(pct <= 0.05) return "";
+    const lab = pct >= 8 ? pct.toFixed(0)+"%" : "";
+    return `<span class="sg" style="width:${pct.toFixed(2)}%;background:var(--${c.v})"`
+      + ` title="${c.full}: ${pct.toFixed(1)}%, ${cv[i].toFixed(0)} h">${lab}</span>`;
+  }).join("");
+  return `<div class="stk"><span class="nm">${label}</span><span class="tr">${segs}</span>`
+    + `<span class="tot">${note}</span></div>`;
+}
+function miniStack(cv){
+  const t = cv.reduce((a,b)=>a+b,0);
+  if(t <= 0) return "";
+  return `<span class="tr" style="display:inline-flex;width:86px;height:12px;border-radius:2px;overflow:hidden;vertical-align:middle">`
+    + CATS.map((c,i) => {
+        const pct = cv[i]/t*100;
+        return pct <= 0.05 ? "" : `<span style="width:${pct.toFixed(2)}%;background:var(--${c.v})"></span>`;
+      }).join("")
+    + `</span>`;
+}
+function renderDedication(){
+  const needs = document.getElementById("dedneeds");
+  const wrap  = document.getElementById("dedwrap");
+  const list  = basePeople();
+  const a = catAgg(list);
+  if(!a.n){
+    wrap.style.display = "none";
+    needs.style.display = "block";
+    needs.innerHTML = "<b>This view needs a raw booking extract.</b> The file you loaded carries one"
+      + " dominant work type per person (shown under Main workstream above) but not the hours behind it,"
+      + " so the real split cannot be computed. Load an extract with a <code>Catalog</code> column and"
+      + " this section fills in. Nothing else on the page is affected.";
+    return;
+  }
+  needs.style.display = UNKNOWN_CATS.size ? "block" : "none";
+  if(UNKNOWN_CATS.size) needs.innerHTML = "<b>Unrecognised catalog values, counted nowhere:</b> "
+    + [...UNKNOWN_CATS].map(c=>`<code>${c}</code>`).join(", ")
+    + ". They are left out of the five work types rather than folded into Services, so the shares below"
+    + " cover only the hours this page can classify.";
+  wrap.style.display = "";
+
+  const bl = baselineBase();
+  const ba = bl ? catAgg(bl) : null;
+  const d = (k, now, was, dec, suf) => {
+    const m = (ba && was != null) ? deltaMark(k, now, was, dec, suf) : "";
+    return m ? `<div class="s trend ${m.cls}">${m.txt}${m.txt==="no change"?"":" vs base"}</div>` : "";
+  };
+  document.getElementById("dedcats").innerHTML = CATS.map((c,i) => {
+    const sh = a.share[i], fte = a.cv[i]/FTE_H;
+    return `<div class="dedcat"><div class="k"><span class="sw" style="background:var(--${c.v})"></span>${c.lab}</div>`
+      + `<div class="v">${sh==null?"n/a":sh.toFixed(1)+"%"}</div>`
+      + `<div class="s">${fte.toFixed(1)} FTE, ${Math.round(a.cv[i]).toLocaleString()} h</div>`
+      + d(c.k, sh, ba ? ba.share[i] : null, 1, "pt") + `</div>`;
+  }).join("");
+
+  const pdal = a.cv[0], dev = a.cv[2] + a.cv[3];
+  const ratio = dev > 0 ? pdal/dev : null;
+  document.getElementById("dedhead").innerHTML =
+    `For every hour of product and techno development this perimeter books <b>`
+    + (ratio == null ? "n/a" : ratio.toFixed(2)) + ` hours of PDAL</b> `
+    + `(${Math.round(pdal).toLocaleString()} h against ${Math.round(dev).toLocaleString()} h). `
+    + `Techno development alone is <b>${a.share[3]==null?"n/a":a.share[3].toFixed(1)+"%"}</b> of booked hours, `
+    + `about ${(a.cv[3]/FTE_H).toFixed(1)} FTE. `
+    + `<b>${a.split3n} of ${a.n} people</b> carry three or more work types at once, `
+    + `${a.split3fte.toFixed(1)} FTE of the perimeter.`;
+
+  document.getElementById("dedleg").innerHTML = CATS.map(c =>
+    `<i><span class="sw" style="background:var(--${c.v})"></span>${c.full}</i>`).join("");
+
+  const slab = {};
+  a.list.forEach(p => { if(!slab[p._skey]) slab[p._skey] = String(p.site || p._skey); });
+  const bySite = groupBy(a.list, p => slab[p._skey] || p._skey);
+  const siteRows = [...bySite.entries()].map(([k,v]) => ({k, a:catAgg(v)}))
+    .sort((x,y) => y.a.tot - x.a.tot);
+  document.getElementById("dedsite").innerHTML = siteRows
+    .map(r => stackRow(r.k, r.a.cv, `${(r.a.tot/FTE_H).toFixed(0)} FTE`)).join("");
+
+  const byDept = groupBy(a.list, p => String(p.dept || "(no department)").replace(/_/g," "));
+  const deptRows = [...byDept.entries()].map(([k,v]) => ({k, a:catAgg(v)}))
+    .filter(r => r.a.n >= Number(document.getElementById("minn").value))
+    .sort((x,y) => (y.a.share[0] ?? -1) - (x.a.share[0] ?? -1));
+  document.getElementById("deddept").innerHTML = deptRows.length
+    ? deptRows.map(r => stackRow(r.k, r.a.cv, `${(r.a.tot/FTE_H).toFixed(0)} FTE`)).join("")
+    : `<div class="secnote">No department reaches the minimum people setting.</div>`;
+
+  const smax = Math.max(...Object.values(a.hist), 1);
+  const css = getComputedStyle(document.documentElement);
+  document.getElementById("dedspread").innerHTML = [1,2,3,4,5].map(n => {
+    const c = a.hist[n];
+    const f = a.list.filter(p=>p._ncat===n).reduce((x,p)=>x+(p.hours||0),0)/FTE_H;
+    const st = STEP[clampn(n,1,4)];
+    return `<div class="bar"><span class="nm">${n} work type${n===1?"":"s"}</span>`
+      + `<span class="tk" style="width:${(c/smax*210).toFixed(0)}px;background:${css.getPropertyValue("--"+st).trim()}"></span>`
+      + `<span class="vl">${c}</span>`
+      + `<span class="ex">${(100*c/(a.n||1)).toFixed(0)}% of people, ${f.toFixed(1)} FTE</span></div>`;
+  }).join("");
+
+  const showNames = document.getElementById("names").checked;
+  const seen = Object.create(null);
+  const rows = a.list.slice().sort((x,y) => (y._spread ?? -1) - (x._spread ?? -1)
+    || (y.hours||0) - (x.hours||0));
+  const head = ["Person","Department","Hours","FTE"].concat(CATS.map(c=>c.lab))
+    .concat(["Split","Types","Spread","Index"]);
+  document.getElementById("dedtab").querySelector("thead").innerHTML =
+    "<tr>" + head.map((h,i) => `<th class="${i<2?"l":""}">${h}</th>`).join("") + "</tr>";
+  document.getElementById("dedtab").querySelector("tbody").innerHTML = rows.map(p => {
+    const sk = p._skey || "?";
+    seen[sk] = (seen[sk] || 0) + 1;
+    const who = showNames ? p.name : `${sk} · person ${seen[sk]}`;
+    const dept = String(p.dept || "(no department)").replace(/_/g," ");
+    return `<tr><td class="l">${who}</td><td class="l">${dept}</td>`
+      + `<td>${(p.hours||0).toFixed(0)}</td><td>${((p.hours||0)/FTE_H).toFixed(2)}</td>`
+      + p._cs.map((x,i) => {
+          const pc = x*100;
+          const txt = pc <= 0 ? "" : (pc < 0.5 ? "&lt;1%" : pc.toFixed(0)+"%");
+          return `<td${p._topc===CATS[i].k?' style="font-weight:650"':''}>${txt}</td>`;
+        }).join("")
+      + `<td>${miniStack(p._cv)}</td><td>${p._ncat}</td>`
+      + `<td>${p._spread==null?"":p._spread.toFixed(0)}</td>`
+      + `<td>${p._mi==null?"":p._mi.toFixed(1)}</td></tr>`;
+  }).join("");
+  document.getElementById("dedtabtitle").textContent =
+    `People by work-type split (${rows.length})`;
+}
+
 function renderBars(){
   const list = pool();
   const css = getComputedStyle(document.documentElement);
@@ -743,10 +978,15 @@ function renderAll(){
     document.getElementById("drill").innerHTML = "";
     document.getElementById("classes").innerHTML = "";
     document.getElementById("wstreams").innerHTML = "";
+    ["dedcats","dedhead","dedleg","dedsite","deddept","dedspread"]
+      .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ""; });
+    const dt = document.getElementById("dedtab");
+    if(dt){ dt.querySelector("thead").innerHTML = ""; dt.querySelector("tbody").innerHTML = ""; }
+    const dn = document.getElementById("dedneeds"); if(dn) dn.style.display = "none";
     renderFoot();
     return;
   }
-  renderKpis(); renderMatrix(); renderRank(); renderDrill(); renderBars(); renderFoot();
+  renderKpis(); renderMatrix(); renderRank(); renderDrill(); renderBars(); renderDedication(); renderFoot();
 }
 
 /* ---------- refresh ---------------------------------------------------- */
@@ -889,7 +1129,9 @@ function detectPools(rows){
   return out;
 }
 
+let UNKNOWN_CATS = new Set();
 function aggregateRaw(table){
+  UNKNOWN_CATS = new Set();
   const hdr = table[0], i = resolveCols(hdr, RAW_ALIAS);
   const miss = ["rid","code","hours"].filter(k => i[k] < 0);
   if(miss.length) throw new Error("missing column for: " + miss.join(", "));
@@ -954,6 +1196,11 @@ function aggregateRaw(table){
     const ppm = counts.length ? counts.reduce((a,b)=>a+b,0) / counts.length : null;
     const catTop = topKey(p.cat);
     const typTop = topKey(p.typ);
+    const cb = {PDAL:0, OF:0, PD:0, TD:0, SV:0};
+    for(const c in p.cat){
+      const b = catBucket(c);
+      if(b) cb[b] += p.cat[c]; else UNKNOWN_CATS.add(c);
+    }
     out.push({
       rid: p.rid,
       name: p.name || "(unnamed)",
@@ -968,13 +1215,16 @@ function aggregateRaw(table){
       ppm: ppm == null ? null : Math.round(ppm * 100) / 100,
       cls: dedicationClass(eff),
       ws: catTop || "(not recorded)",
-      plat: typTop || "(none)"
+      plat: typTop || "(none)",
+      cPDAL: Math.round(cb.PDAL*100)/100, cOF: Math.round(cb.OF*100)/100,
+      cPD: Math.round(cb.PD*100)/100, cTD: Math.round(cb.TD*100)/100,
+      cSV: Math.round(cb.SV*100)/100
     });
   });
   const pools = detectPools(out);
   out.forEach(p => { p.pool = pools.has(p.rid); });
   return {rows: out, used, skipped, people: out.length, buckets: [...buckets],
-          pools: out.filter(p=>p.pool).length};
+          pools: out.filter(p=>p.pool).length, unknownCats: [...UNKNOWN_CATS]};
 }
 
 function pickSheet(wb){
