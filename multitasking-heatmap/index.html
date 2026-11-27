@@ -134,7 +134,7 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 .dz.good{color:#1d7a4a}.dz.bad{color:#b23c00}.dz.flat{color:var(--ink-3)}
 .dz.neutral{color:var(--ink-2)}
 .mx.dedon{outline:2px solid var(--orange);outline-offset:-2px}
-.dedrow:hover{text-decoration:underline}
+.dedrow:hover,.deddept:hover{text-decoration:underline}
 @media (prefers-color-scheme: dark){.dz.good{color:#5fcf93}.dz.bad{color:#ff8f4d}}
 .mx .dz.good,.mx .dz.bad,.mx .dz.flat,.mx .dz.neutral{color:inherit}
 .baseline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;
@@ -243,25 +243,10 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   <div class="legend" id="dedsgleg"></div>
   <div class="legnote" id="dedsglegnote"></div>
 
-  <h2 class="sec">Work type by site and department</h2>
-  <div class="secnote">The same heat map, read across the work types instead of the department groups. Each cell is the share of that row's booked hours, so a row reads left to right as where that team's year actually went. Site rows are bold, with the departments inside each site under them.</div>
-  <div class="matrix" id="dedmx"></div>
-  <div class="legend" id="dedleg"></div>
-  <div class="legnote" id="dedlegnote"></div>
   <div id="deddrill"></div>
   <h2 class="sec">How many work types each person carries</h2>
   <div class="secnote">A work type counts when it takes at least 5 percent of that person's hours and at least 8 hours in total, so a stray booking does not count as a second job.</div>
   <div class="bars" id="dedspread"></div>
-  <h2 class="sec" id="dedtabtitle">People by work-type split</h2>
-  <div class="secnote">Most split first. Spread runs 0 for one work type to 100 for an even split across all five, computed the same way as effective projects.</div>
-  <div class="controls" style="margin:10px 0 8px">
-    <div class="ctl" style="flex:1;min-width:230px"><label for="dedq">Find a person, department or manager</label>
-      <input type="text" id="dedq" placeholder="type a name" autocomplete="off"></div>
-    <label class="chk"><input type="checkbox" id="names2" checked> Show names</label>
-    <div class="ctl"><label>&nbsp;</label><span class="sub" id="dedcount"></span></div>
-  </div>
-  <div class="secnote" style="margin-top:0">Names and managers are shown. Untick <b>Show names</b> before putting this on a screen in a room.</div>
-  <div class="scroller"><table id="dedtab"><thead></thead><tbody></tbody></table></div>
 </div>
 
 <div id="defs">
@@ -854,6 +839,25 @@ function renderDedDrill(list, slab){
     + ` &middot; order fulfilment ${pc(a.sOF)} &middot; services ${pc(a.sSV)}`
     + ` &middot; multitasking index ${fmt(a.MI,"MI")} &middot; ${Math.round(a.catHours).toLocaleString()} h booked</div>`;
 
+  // the departments inside this cell, so the department level survives the trimmed page
+  const byDept = [...groupBy(members, p => String(p.dept || "(no department)")).entries()]
+    .map(([k,v]) => ({k, a: agg(v)})).sort((x,y) => (y.a[dm] ?? -1) - (x.a[dm] ?? -1));
+  if(byDept.length > 1){
+    h += `<div class="dsub" style="margin-top:10px">Departments in this cell, click one to narrow to it</div>`
+      + `<table><thead><tr><th class="l">Department</th><th>People</th><th>FTE</th>`
+      + CATS.map(c => `<th>${c.lab}</th>`).join("")
+      + `<th>PD+TD</th><th>Index</th></tr></thead><tbody>`;
+    byDept.forEach(r => {
+      h += `<tr><td class="l deddept" data-dept="${encodeURIComponent(r.k)}" title="Click to narrow to this department"`
+        + ` style="cursor:pointer">${r.k.replace(/_/g," ")}</td>`
+        + `<td>${r.a.n}</td><td>${r.a.fte.toFixed(1)}</td>`
+        + CATS.map(c => `<td><span class="cell dc" data-v="${r.a["s"+c.k] ?? ""}" data-m="s${c.k}">${pc(r.a["s"+c.k])}</span></td>`).join("")
+        + `<td><span class="cell dc" data-v="${r.a.sDEV ?? ""}" data-m="sDEV">${pc(r.a.sDEV)}</span></td>`
+        + `<td>${fmt(r.a.MI,"MI")}</td></tr>`;
+    });
+    h += `</tbody></table>`;
+  }
+  h += `<div class="dsub" style="margin-top:12px">Managers</div>`;
   const byMgr = [...groupBy(members, p => (p.mgr && String(p.mgr).trim()) ? String(p.mgr).trim() : "no manager in file").entries()]
     .map(([k,v]) => ({k, a: agg(v)})).sort((x,y) => (y.a[dm] ?? -1) - (x.a[dm] ?? -1));
   let mi = 0; const mcode = {};
@@ -895,6 +899,10 @@ function renderDedDrill(list, slab){
   box.innerHTML = h;
   box.querySelectorAll(".dc").forEach(el =>
     paint(el, el.dataset.v === "" ? null : +el.dataset.v, el.dataset.m));
+  box.querySelectorAll(".deddept").forEach(el => {
+    el.onclick = () => { DED_OPEN = {kind:"dept", dept: decodeURIComponent(el.dataset.dept)};
+                         renderDedication(); };
+  });
   const cb = document.getElementById("dedclose");
   if(cb) cb.onclick = () => { DED_OPEN = null; renderDedication(); };
 }
@@ -992,54 +1000,7 @@ function renderDedication(){
   document.getElementById("dedsglegnote").textContent =
     MET[dm].note + ". Click a cell to open the team under it, with its managers and, where names are on, its people.";
 
-  // ---- work-type heat map, same grammar as the main matrix -------------
-  const minN = Number(document.getElementById("minn").value);
-  const SM = CATS.map(c => "s" + c.k);
-  const rowHtml = (label, lst, isSite, blsub, key) => {
-    const g = agg(lst);
-    const on = DED_OPEN && ((isSite && DED_OPEN.kind === "site" && DED_OPEN.site === key)
-                         || (!isSite && DED_OPEN.kind === "dept" && DED_OPEN.dept === key));
-    let r = `<tr class="${on ? "open" : ""}"><td class="l dedrow" data-kind="${isSite ? "site" : "dept"}"`
-      + ` data-site="${isSite ? key : ""}" data-dept="${isSite ? "" : encodeURIComponent(key)}"`
-      + ` title="Click to open this team"`
-      + ` style="cursor:pointer;${isSite ? "font-weight:600" : "padding-left:20px;color:var(--ink-2)"}">${label}</td>`;
-    CATS.forEach((c,i) => {
-      const m = SM[i], v = g[m];
-      const bd = (blsub && blsub.length) ? deltaMark(m, v, agg(blsub)[m], MET[m].dec) : null;
-      r += `<td class="hc"><span class="mx" data-v="${v==null?"":v}" data-m="${m}"`
-         + ` title="${label}, ${c.full}: ${v==null?"n/a":v.toFixed(1)+"%"}, ${Math.round(g["h"+c.k]||0).toLocaleString()} h">`
-         + `${fmt(v,m)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
-         + `<small>${Math.round(g["h"+c.k]||0).toLocaleString()} h</small></span></td>`;
-    });
-    r += `<td class="hc empty">${g.n}</td><td class="hc empty">${g.fte.toFixed(1)}</td></tr>`;
-    return r;
-  };
-  let hm = "<table><thead><tr><th class='l'>Site and department</th>";
-  CATS.forEach(c => { hm += `<th>${c.lab}</th>`; });
-  hm += "<th>People</th><th>FTE</th></tr></thead><tbody>";
-  const siteRows = [...new Set(a.list.map(p=>p._skey))]
-    .map(sk => ({sk, lst: a.list.filter(p=>p._skey===sk)}))
-    .map(o => ({...o, a: agg(o.lst)}))
-    .sort((x,y) => (y.a.sPDAL ?? -1) - (x.a.sPDAL ?? -1));
-  siteRows.forEach(sr => {
-    hm += rowHtml(slab[sr.sk] || sr.sk, sr.lst, true,
-                  bl ? bl.filter(q => q._skey === sr.sk) : null, sr.sk);
-    const byDept = groupBy(sr.lst, p => String(p.dept || "(no department)"));
-    [...byDept.entries()]
-      .map(([k,v]) => ({k, v, a: agg(v)}))
-      .filter(r => r.v.length >= minN)
-      .sort((x,y) => (y.a.sPDAL ?? -1) - (x.a.sPDAL ?? -1))
-      .forEach(r => {
-        hm += rowHtml(r.k.replace(/_/g," "), r.v, false,
-                      bl ? bl.filter(q => String(q.dept||"(no department)") === r.k) : null, r.k);
-      });
-  });
-  hm += "</tbody></table>";
-  const mxbox = document.getElementById("dedmx");
-  mxbox.innerHTML = hm;
-  mxbox.querySelectorAll(".mx").forEach(el => {
-    paint(el, el.dataset.v === "" ? null : +el.dataset.v, el.dataset.m);
-  });
+  // clicking a cell in the grid above opens the team underneath
   const openFrom = (kind, site, group, dept) => {
     const same = DED_OPEN && DED_OPEN.kind === kind && DED_OPEN.site === site
       && DED_OPEN.group === group && DED_OPEN.dept === dept;
@@ -1053,23 +1014,7 @@ function renderDedication(){
     el.onclick = () => openFrom(el.dataset.kind, el.dataset.site,
                                 decodeURIComponent(el.dataset.group || ""), undefined);
   });
-  mxbox.querySelectorAll(".dedrow").forEach(el => {
-    el.onclick = () => el.dataset.kind === "site"
-      ? openFrom("site", el.dataset.site, "", undefined)
-      : openFrom("dept", undefined, undefined, decodeURIComponent(el.dataset.dept));
-  });
   renderDedDrill(a.list, slab);
-  // one legend serves all five, they share the 0 to 100 percent scale
-  const edges = [];
-  for(let i=0;i<=5;i++) edges.push(i*20);
-  const css2 = getComputedStyle(document.documentElement);
-  document.getElementById("dedleg").innerHTML = STEP.map((st,i) =>
-    `<div style="background:${css2.getPropertyValue("--"+st).trim()};color:${css2.getPropertyValue("--"+st+"t").trim()}">`
-    + `${edges[i]} to ${edges[i+1]}%</div>`).join("");
-  document.getElementById("dedlegnote").textContent =
-    "Share of the row's booked hours on that work type. Every row sums to 100 percent across the five columns, "
-    + "so a dark PDAL cell and a pale development cell are the same statement read twice. "
-    + "Departments below the minimum people setting are not shown.";
 
   const smax = Math.max(...Object.values(a.hist), 1);
   const css = getComputedStyle(document.documentElement);
@@ -1083,49 +1028,6 @@ function renderDedication(){
       + `<span class="ex">${(100*c/(a.n||1)).toFixed(0)}% of people, ${f.toFixed(1)} FTE</span></div>`;
   }).join("");
 
-  const showNames = document.getElementById("names").checked;
-  const n2 = document.getElementById("names2");
-  if(n2 && n2.checked !== showNames) n2.checked = showNames;
-  const q = (document.getElementById("dedq").value || "").trim().toLowerCase();
-  const seen = Object.create(null), mseen = Object.create(null);
-  let rows = a.list.slice().sort((x,y) => (y._spread ?? -1) - (x._spread ?? -1)
-    || (y.hours||0) - (x.hours||0));
-  if(q) rows = rows.filter(p => [p.name, p.dept, p.mgr]
-    .some(v => String(v||"").toLowerCase().includes(q)));
-  const head = ["Person","Manager","Department","Hours","FTE"].concat(CATS.map(c=>c.lab))
-    .concat(["Types","Spread","Index"]);
-  document.getElementById("dedtab").querySelector("thead").innerHTML =
-    "<tr>" + head.map((h,i) => `<th class="${i<2?"l":""}">${h}</th>`).join("") + "</tr>";
-  document.getElementById("dedtab").querySelector("tbody").innerHTML = rows.map(p => {
-    const sk = p._skey || "?";
-    seen[sk] = (seen[sk] || 0) + 1;
-    const who = showNames ? (p.name || "(unnamed)") : `${sk} · person ${seen[sk]}`;
-    const mgrRaw = String(p.mgr || "").trim();
-    let mgr;
-    if(showNames) mgr = mgrRaw || "not recorded";
-    else if(!mgrRaw) mgr = "not recorded";
-    else { if(!mseen[mgrRaw]) mseen[mgrRaw] = `${sk} · manager ${Object.keys(mseen).length + 1}`;
-           mgr = mseen[mgrRaw]; }
-    const dept = String(p.dept || "(no department)").replace(/_/g," ");
-    return `<tr><td class="l">${who}</td><td class="l">${mgr}</td><td class="l">${dept}</td>`
-      + `<td>${(p.hours||0).toFixed(0)}</td><td>${((p.hours||0)/FTE_H).toFixed(2)}</td>`
-      + p._cs.map((x,i) => {
-          const pc = x*100;
-          const txt = pc <= 0 ? "" : (pc < 0.5 ? "&lt;1%" : pc.toFixed(0)+"%");
-          return `<td class="hc"><span class="mx" data-v="${pc}" data-m="s${CATS[i].k}"`
-            + ` title="${CATS[i].full}: ${pc.toFixed(1)}%, ${Math.round(p._cv[i]).toLocaleString()} h">${txt}</span></td>`;
-        }).join("")
-      + `<td>${p._ncat}</td>`
-      + `<td>${p._spread==null?"":p._spread.toFixed(0)}</td>`
-      + `<td>${p._mi==null?"":p._mi.toFixed(1)}</td></tr>`;
-  }).join("");
-  document.getElementById("dedtab").querySelectorAll("tbody .mx").forEach(el => {
-    paint(el, el.dataset.v === "" ? null : +el.dataset.v, el.dataset.m);
-  });
-  document.getElementById("dedtabtitle").textContent = "People by work-type split";
-  document.getElementById("dedcount").textContent = q
-    ? `${rows.length} of ${a.list.length} people match "${q}"`
-    : `${rows.length} people`;
 }
 
 function renderBars(){
@@ -1202,10 +1104,8 @@ function renderAll(){
     document.getElementById("drill").innerHTML = "";
     document.getElementById("classes").innerHTML = "";
     document.getElementById("wstreams").innerHTML = "";
-    ["dedcats","dedhead","dedsg","dedsgleg","dedsglegnote","dedmx","dedleg","dedlegnote","deddrill","dedspread"]
+    ["dedcats","dedhead","dedsg","dedsgleg","dedsglegnote","deddrill","dedspread"]
       .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ""; });
-    const dt = document.getElementById("dedtab");
-    if(dt){ dt.querySelector("thead").innerHTML = ""; dt.querySelector("tbody").innerHTML = ""; }
     const dn = document.getElementById("dedneeds"); if(dn) dn.style.display = "none";
     renderFoot();
     return;
@@ -1642,13 +1542,8 @@ const cb = document.getElementById("clrbl");
 if(cb) cb.onclick = ()=>{ BASELINE = null; renderAll(); say("Baseline cleared.", true); };
 const pc = document.getElementById("pools");
 if(pc) pc.addEventListener("change", ()=>{ EXCL_POOLS = pc.checked; openKey=null; DED_OPEN=null; WS_ON=new Set(); renderAll(); });
-const n2el = document.getElementById("names2");
-if(n2el) n2el.addEventListener("change", ()=>{
-  document.getElementById("names").checked = n2el.checked; openKey=null; DED_OPEN=null; renderAll(); });
 const dmsel = document.getElementById("dedmet");
 if(dmsel) dmsel.addEventListener("change", ()=>{ renderDedication(); });
-const dq = document.getElementById("dedq");
-if(dq) dq.addEventListener("input", ()=>{ renderDedication(); });
 ["grp","met","minn","names"].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(id==="minn"?"input":"change", ()=>{ openKey=null; DED_OPEN=null; renderAll(); });
