@@ -113,6 +113,20 @@ button:hover{border-color:var(--orange);color:var(--orange)}
 #defs th,#defs td{white-space:normal;vertical-align:top;line-height:1.5;padding:9px 12px}
 #defs td.l{text-align:left}
 #defs col.c1{width:20%}#defs col.c2{width:40%}#defs col.c3{width:40%}
+.trend{font-size:11.5px;font-weight:600;margin-top:4px;display:block}
+.trend.good{color:#1d7a4a}.trend.bad{color:#b23c00}.trend.flat{color:var(--ink-3)}
+@media (prefers-color-scheme: dark){.trend.good{color:#5fcf93}.trend.bad{color:#ff8f4d}}
+.mx .dz{display:block;font-size:10.5px;font-weight:600;margin-top:1px;opacity:.95}
+td .dz{font-size:11px;font-weight:600;margin-left:6px}
+.dz.good{color:#1d7a4a}.dz.bad{color:#b23c00}.dz.flat{color:var(--ink-3)}
+@media (prefers-color-scheme: dark){.dz.good{color:#5fcf93}.dz.bad{color:#ff8f4d}}
+.mx .dz.good,.mx .dz.bad,.mx .dz.flat{color:inherit}
+.baseline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;
+  padding:9px 12px;background:var(--surface-2);border:1px solid var(--line);
+  border-left:3px solid var(--navy);border-radius:0 var(--radius) var(--radius) 0;font-size:12.5px}
+@media (prefers-color-scheme: dark){.baseline{border-left-color:var(--blue)}}
+.baseline .bl{color:var(--ink-2)}
+.baseline b{color:var(--ink)}
 </style>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
@@ -124,6 +138,11 @@ button:hover{border-color:var(--orange);color:var(--orange)}
 </header>
 
 <div class="kpis" id="kpis"></div>
+<div class="baseline" id="blbar" style="display:none">
+  <span class="bl" id="bltext"></span>
+  <button id="setbl">Set current as baseline</button>
+  <button id="clrbl">Clear baseline</button>
+</div>
 <div class="panel" id="emptystate" style="margin-top:18px;border-left:3px solid var(--orange)">
   <h3>Nothing loaded yet</h3>
   <p>This page ships with no data in it. Pick your per-person hours file in the panel at the bottom and the whole heat map, the rankings and the manager drill-down are computed here, in this browser tab.</p>
@@ -282,8 +301,8 @@ function wloss(n){
   n=clampn(n,1,5); const lo=Math.floor(n), hi=Math.min(5,lo+1);
   return lo===hi? WTAB[lo] : WTAB[lo]+(WTAB[hi]-WTAB[lo])*(n-lo);
 }
-function prep(){
-  PEOPLE.forEach(p=>{
+function prep(rows){
+  (rows||PEOPLE).forEach(p=>{
     if(p.main!=null && p.main>1.5) p.main = p.main/100;   // percentage form
     p._mi = mi(p);
     p._fte = (p.hours||0)/FTE_H;
@@ -291,6 +310,8 @@ function prep(){
     
     p._heavy = String(p.cls||"").trim().startsWith("4");
     p._ded = String(p.cls||"").trim().startsWith("1");
+    const dp = String(p.dept||""); const u = dp.indexOf("_");
+    p._skey = u > 0 ? dp.slice(0, u) : String(p.site || "(unknown)");
   });
 }
 prep();
@@ -311,6 +332,42 @@ function buildWsBox(){
     };
   });
 }
+let BASELINE = null;          // {rows, label}
+function setBaseline(rows, label){
+  BASELINE = rows && rows.length ? {rows: rows.map(p=>Object.assign({}, p)), label: label || "baseline"} : null;
+  if(BASELINE) prep(BASELINE.rows);
+}
+function baselinePool(){
+  if(!BASELINE) return null;
+  const base = EXCL_POOLS ? BASELINE.rows.filter(p=>!p.pool) : BASELINE.rows;
+  if(!WS_ON.size) return base;
+  // Two extracts can name workstreams differently. Filter the baseline only when its
+  // whole vocabulary is one the current filter can speak, otherwise a partial overlap
+  // would silently cut the baseline down to the handful of labels that happen to match.
+  const mine = new Set(base.map(p=>String(p.ws||"(not recorded)")));
+  const theirs = new Set(basePeople().map(p=>String(p.ws||"(not recorded)")));
+  let sameVocab = true;
+  mine.forEach(w=>{ if(!theirs.has(w)) sameVocab = false; });
+  if(!sameVocab) return base;
+  let allOn = true;
+  theirs.forEach(w=>{ if(!WS_ON.has(w)) allOn = false; });
+  if(allOn) return base;
+  return base.filter(p=>WS_ON.has(String(p.ws||"(not recorded)")));
+}
+// +1 means a rise is an improvement, -1 means a rise is a worsening, 0 means neither
+const TREND_DIR = {MI:-1, eff:-1, main:+1, ppm:-1, heavy:-1, ded:+1, rec:-1, n:0, fte:0};
+function deltaMark(key, now, was, dec, suffix){
+  if(now == null || was == null) return "";
+  const d = now - was;
+  const dir = TREND_DIR[key] ?? 0;
+  const eps = Math.pow(10, -(dec ?? 1)) / 2;
+  let cls = "flat";
+  if(Math.abs(d) >= eps) cls = dir === 0 ? "flat" : ((d > 0) === (dir > 0) ? "good" : "bad");
+  if(cls === "flat") return {cls, txt: "no change"};
+  const sign = d > 0 ? "+" : "\u2212";
+  return {cls, txt: sign + Math.abs(d).toFixed(dec ?? 1) + (suffix || "")};
+}
+
 let EXCL_POOLS = true;
 function basePeople(){
   return (EXCL_POOLS ? PEOPLE.filter(p=>!p.pool) : PEOPLE);
@@ -342,9 +399,9 @@ function groupBy(list, keyf){
   return m;
 }
 const KEYF = {
-  dept: p=>p.site+" │ "+String(p.dept||"").replace(/_/g," "),
-  mgr:  p=>(p.mgr&&String(p.mgr).trim()? p.mgr : "no manager in file")+" │ "+p.site,
-  group:p=>p.site+" │ "+titleGroup(p.group),
+  dept: p=>String(p.dept||"(no department)").replace(/_/g," "),
+  mgr:  p=>(p.mgr&&String(p.mgr).trim()? p.mgr : "no manager in file")+" │ "+p._skey,
+  group:p=>p._skey+" │ "+titleGroup(p.group),
   plat: p=>String(p.plat||"(none)")
 };
 function titleGroup(g){
@@ -405,44 +462,75 @@ function tipHtml(label, a){
 
 /* ---------- renderers -------------------------------------------------- */
 function renderKpis(){
-  const a = agg(pool()), all = agg(PEOPLE);
+  const a = agg(pool());
+  const bp = baselinePool();
+  const b = bp ? agg(bp) : null;
   const k = [
-    {n:fmt(a.MI,"MI"), l:"Multitasking index for the selected workstreams, hours weighted"},
-    {n:a.n, l:`people, ${a.fte.toFixed(1)} FTE of booked hours`, q:1},
-    {n:fmt(a.heavy,"heavy"), l:"run more than six projects in the year"},
-    {n:a.ded.toFixed(0)+"%", l:"work on a single main project", q:1},
-    {n:a.rec.toFixed(1), l:`FTE of switching loss, ${(a.rec/2).toFixed(1)} at half Weinberg`}
+    {key:"MI",   n:fmt(a.MI,"MI"), l:"Multitasking index for the selected workstreams, hours weighted", now:a.MI, was:b&&b.MI, dec:1},
+    {key:"n",    n:a.n, l:`people, ${a.fte.toFixed(1)} FTE of booked hours`, q:1, now:a.n, was:b&&b.n, dec:0},
+    {key:"heavy",n:fmt(a.heavy,"heavy"), l:"run more than six projects in the year", now:a.heavy, was:b&&b.heavy, dec:0, sfx:"pts"},
+    {key:"ded",  n:a.ded.toFixed(0)+"%", l:"work on a single main project", q:1, now:a.ded, was:b&&b.ded, dec:0, sfx:"pts"},
+    {key:"rec",  n:a.rec.toFixed(1), l:`FTE of switching loss, ${(a.rec/2).toFixed(1)} at half Weinberg`, now:a.rec, was:b&&b.rec, dec:1}
   ];
-  document.getElementById("kpis").innerHTML = k.map(x=>
-    `<div class="kpi ${x.q?"q":""}"><div class="n">${x.n}</div><div class="l">${x.l}</div></div>`).join("");
+  document.getElementById("kpis").innerHTML = k.map(x=>{
+    const d = b ? deltaMark(x.key, x.now, x.was, x.dec, x.sfx ? " " + x.sfx : "") : "";
+    const tr = d ? `<span class="trend ${d.cls}">${d.txt} vs baseline</span>` : "";
+    return `<div class="kpi ${x.q?"q":""}"><div class="n">${x.n}</div><div class="l">${x.l}</div>${tr}</div>`;
+  }).join("");
+  const bar = document.getElementById("blbar");
+  if(bar){
+    bar.style.display = PEOPLE.length ? "flex" : "none";
+    let msg;
+    if(BASELINE){
+      const g = document.getElementById("grp").value;
+      const nowK = new Set(pool().map(KEYF[g]));
+      const basK = new Set((baselinePool()||[]).map(KEYF[g]));
+      let hit = 0; nowK.forEach(k=>{ if(basK.has(k)) hit++; });
+      const share = nowK.size ? hit / nowK.size : 0;
+      msg = `Comparing against <b>${BASELINE.label}</b>, ${BASELINE.rows.length} people. Trends are the change from it.`;
+      if(share < 0.5) msg += ` <b>Only ${hit} of ${nowK.size} cells match by name</b>, so cell level trends are mostly blank. The two extracts name things differently.`;
+    } else {
+      msg = "No baseline set. Load a second extract, or press the button to make what is loaded now the baseline.";
+    }
+    document.getElementById("bltext").innerHTML = msg;
+  }
 }
 
 function renderMatrix(){
   const m = document.getElementById("met").value;
   const list = pool();
-  const sites = [...new Set(PEOPLE.map(p=>p.site))].sort();
-  const groups = [...new Set(PEOPLE.map(p=>titleGroup(p.group)))].sort();
-  const cells = groupBy(list, p=>p.site+"\u0000"+titleGroup(p.group));
+  const sites = [...new Set(list.map(p=>p._skey))].sort();
+  const siteLabel = {};
+  list.forEach(p=>{ if(!siteLabel[p._skey]) siteLabel[p._skey] = String(p.site || p._skey); });
+  const groups = [...new Set(list.map(p=>titleGroup(p.group)))].sort();
+  const cells = groupBy(list, p=>p._skey+"\u0000"+titleGroup(p.group));
+  const bl = baselinePool();
   let h = "<table><thead><tr><th class='l'>Site</th>";
   groups.forEach(g=> h += `<th>${g}</th>`);
   h += "<th>Site total</th></tr></thead><tbody>";
   const rows=[];
   sites.forEach(s=>{
-    const srow = list.filter(p=>p.site===s);
+    const srow = list.filter(p=>p._skey===s);
     rows.push({s, a:agg(srow), v:agg(srow)[m]});
   });
   rows.sort((x,y)=> (y.v??-1e9) - (x.v??-1e9));
   rows.forEach(r=>{
-    h += `<tr><td class="l" style="font-weight:600">${r.s}</td>`;
+    h += `<tr><td class="l" style="font-weight:600">${siteLabel[r.s]||r.s}</td>`;
     groups.forEach(g=>{
       const c = cells.get(r.s+"\u0000"+g);
       if(!c){ h += `<td class="hc empty">&middot;</td>`; return; }
       const a = agg(c);
-      h += `<td class="hc"><span class="mx" data-v="${a[m]??""}" data-m="${m}" data-k="${r.s} │ ${g}">`
-         + `${fmt(a[m],m)}<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE</small></span></td>`;
+      const bsub = bl ? bl.filter(q => (q._skey+"\u0000"+titleGroup(q.group))===(r.s+"\u0000"+g)) : null;
+      const bd = bsub && bsub.length ? deltaMark(m, a[m], agg(bsub)[m], MET[m].dec) : null;
+      h += `<td class="hc"><span class="mx" data-v="${a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s} │ ${g}">`
+         + `${fmt(a[m],m)}${bd?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
+         + `<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE</small></span></td>`;
     });
-    h += `<td class="hc"><span class="mx" data-v="${r.a[m]??""}" data-m="${m}" data-k="${r.s}, all groups">`
-       + `${fmt(r.a[m],m)}<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE</small></span></td></tr>`;
+    const brow = bl ? bl.filter(p=>p._skey===r.s) : null;
+    const bdr = brow && brow.length ? deltaMark(m, r.a[m], agg(brow)[m], MET[m].dec) : "";
+    h += `<td class="hc"><span class="mx" data-v="${r.a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s}, all groups">`
+       + `${fmt(r.a[m],m)}${bdr?`<span class="dz ${bdr.cls}">${bdr.txt} vs base</span>`:""}`
+       + `<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE</small></span></td></tr>`;
   });
   h += "</tbody></table>";
   const box = document.getElementById("matrix");
@@ -452,8 +540,8 @@ function renderMatrix(){
     paint(el, v, m);
     const key = el.dataset.k;
     const sub = key.endsWith(", all groups")
-      ? list.filter(p=>p.site===key.split(",")[0])
-      : list.filter(p=> (p.site+" │ "+titleGroup(p.group))===key);
+      ? list.filter(p=>(siteLabel[p._skey]||p._skey)===key.split(",")[0])
+      : list.filter(p=> ((siteLabel[p._skey]||p._skey)+" │ "+titleGroup(p.group))===key);
     bindTip(el, tipHtml(key, agg(sub)));
   });
   renderLegend(m);
@@ -491,6 +579,8 @@ function renderRank(){
   const m = document.getElementById("met").value;
   const minn = +document.getElementById("minn").value;
   const map = groupBy(pool(), KEYF[g]);
+  const blp = baselinePool();
+  const bmap = blp ? groupBy(blp, KEYF[g]) : null;
   let rows = [...map.entries()].map(([k,v])=>({k, a:agg(v)})).filter(r=>r.a.n>=minn);
   const sk = sortKey==="key" ? null : sortKey;
   rows.sort((x,y)=>{
@@ -507,7 +597,12 @@ function renderRank(){
   t.querySelector("tbody").innerHTML = rows.map(r=>{
     const tds = RANKCOLS.map((c,i)=>{
       const val = c.k==="key"? r.k : c.f(r.a, r.k);
-      if(c.heat) return `<td><span class="cell" data-v="${r.a[m]??""}">${fmt(r.a[m],m)}</span></td>`;
+      if(c.heat){
+        const bv = bmap && bmap.has(r.k) ? agg(bmap.get(r.k))[m] : null;
+        const d = bv!=null ? deltaMark(m, r.a[m], bv, MET[m].dec) : "";
+        return `<td><span class="cell" data-v="${r.a[m]??""}">${fmt(r.a[m],m)}</span>`
+             + `${d?`<span class="dz ${d.cls}">${d.txt}</span>`:""}</td>`;
+      }
       return `<td class="${c.l?"l":""}">${val}</td>`;
     }).join("");
     return `<tr data-k="${encodeURIComponent(r.k)}" class="${openKey===r.k?"open":""}">${tds}</tr>`;
@@ -955,9 +1050,12 @@ function tableToPrecomputed(table){
 }
 function loadRows(rows, label){
   if(!rows.length) throw new Error("no usable rows after parsing");
+  const first = !BASELINE;
   PEOPLE = rows; FTE_H = +document.getElementById("fte").value; prep();
-  VINTAGE = label; openKey = null; WS_ON = new Set(); renderAll();
-  return {n:rows.length};
+  VINTAGE = label; openKey = null; WS_ON = new Set();
+  if(first) setBaseline(rows, label);
+  renderAll();
+  return {n:rows.length, becameBaseline:first};
 }
 function say(txt, ok){
   const m = document.getElementById("msg");
@@ -1051,21 +1149,30 @@ document.getElementById("file").addEventListener("change", ev=>{
   fr.readAsText(f);
 });
 document.getElementById("reset").onclick = ()=>{
-  PEOPLE = []; FTE_H = 1270; document.getElementById("fte").value = "1270";
+  PEOPLE = []; BASELINE = null; FTE_H = 1270; document.getElementById("fte").value = "1270";
   VINTAGE = BASE_VINTAGE; openKey = null; WS_ON = new Set(); renderAll();
   say("Cleared. Nothing is held in the page any more.", true);
   setProv("");
   document.getElementById("file").value = "";
 };
 document.getElementById("fte").onchange = ()=>{
-  FTE_H = +document.getElementById("fte").value; prep(); renderAll();
+  FTE_H = +document.getElementById("fte").value; prep();
+  if(BASELINE) prep(BASELINE.rows);
+  renderAll();
 };
+const sb = document.getElementById("setbl");
+if(sb) sb.onclick = ()=>{ if(!PEOPLE.length) return;
+  setBaseline(PEOPLE, VINTAGE && VINTAGE !== BASE_VINTAGE ? VINTAGE : `${PEOPLE.length} people loaded now`);
+  renderAll(); say("Baseline set to what is loaded now. Load another extract to see the movement.", true); };
+const cb = document.getElementById("clrbl");
+if(cb) cb.onclick = ()=>{ BASELINE = null; renderAll(); say("Baseline cleared.", true); };
 const pc = document.getElementById("pools");
 if(pc) pc.addEventListener("change", ()=>{ EXCL_POOLS = pc.checked; openKey=null; WS_ON=new Set(); renderAll(); });
 ["grp","met","minn","names"].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener(id==="minn"?"input":"change", ()=>{ openKey=null; renderAll(); });
 });
+if(PEOPLE.length && !BASELINE) setBaseline(PEOPLE, "the extract this page opened with");
 renderAll();
 </script>
 </body>
