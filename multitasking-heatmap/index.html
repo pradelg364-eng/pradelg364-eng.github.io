@@ -112,17 +112,7 @@ button:hover{border-color:var(--orange);color:var(--orange)}
 .sw{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
 .dedhead{margin:14px 0 2px;padding:10px 12px;border-left:3px solid var(--orange);
   background:var(--surface-2);font-size:13.5px;color:var(--ink)}
-.cleg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 6px;font-size:11.5px;color:var(--ink-2)}
-.cleg i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
-.stk{display:flex;align-items:center;gap:9px;margin-bottom:5px}
-.stk .nm{width:150px;font-size:12.5px;color:var(--ink);text-align:right;flex:none}
-.stk .tr{display:flex;height:19px;flex:1;min-width:110px;border-radius:2px;overflow:hidden}
-.stk .sg{height:19px;display:flex;align-items:center;justify-content:center;
-  font-size:10.5px;font-weight:650;color:var(--clab);overflow:hidden;
-  box-shadow:2px 0 0 0 var(--surface);font-variant-numeric:tabular-nums}
-.stk .sg:last-child{box-shadow:none}
-.stk .tot{font-size:11.5px;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums}
-@media(max-width:860px){.dedcats{grid-template-columns:repeat(2,1fr)}.stk .nm{width:96px}}
+@media(max-width:860px){.dedcats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){.cols{grid-template-columns:1fr}.bar .nm{width:140px}}
 .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
   font-size:11.5px;color:var(--ink-3);line-height:1.6}
@@ -136,13 +126,15 @@ button:hover{border-color:var(--orange);color:var(--orange)}
 #defs td.l{text-align:left}
 #defs col.c1{width:20%}#defs col.c2{width:40%}#defs col.c3{width:40%}
 .trend{font-size:11.5px;font-weight:600;margin-top:4px;display:block}
-.trend.good{color:#1d7a4a}.trend.bad{color:#b23c00}.trend.flat{color:var(--ink-3)}
+.trend.good{color:#1d7a4a}.trend.bad{color:#b23c00}.trend.flat{color:var(--ink-3)
+.trend.neutral{color:var(--ink-2)}
 @media (prefers-color-scheme: dark){.trend.good{color:#5fcf93}.trend.bad{color:#ff8f4d}}
 .mx .dz{display:block;font-size:10.5px;font-weight:600;margin-top:1px;opacity:.95}
 td .dz{font-size:11px;font-weight:600;margin-left:6px}
 .dz.good{color:#1d7a4a}.dz.bad{color:#b23c00}.dz.flat{color:var(--ink-3)}
+.dz.neutral{color:var(--ink-2)}
 @media (prefers-color-scheme: dark){.dz.good{color:#5fcf93}.dz.bad{color:#ff8f4d}}
-.mx .dz.good,.mx .dz.bad,.mx .dz.flat{color:inherit}
+.mx .dz.good,.mx .dz.bad,.mx .dz.flat,.mx .dz.neutral{color:inherit}
 .baseline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;
   padding:9px 12px;background:var(--surface-2);border:1px solid var(--line);
   border-left:3px solid var(--navy);border-radius:0 var(--radius) var(--radius) 0;font-size:12.5px}
@@ -189,6 +181,11 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
       <option value="ppm">Parallel projects per month</option>
       <option value="heavy">Heavy multitaskers, percent</option>
       <option value="rec">FTE at stake</option>
+      <option value="sPDAL">Share on PDAL, percent</option>
+      <option value="sOF">Share on order fulfilment, percent</option>
+      <option value="sPD">Share on product development, percent</option>
+      <option value="sTD">Share on techno development, percent</option>
+      <option value="sSV">Share on services, percent</option>
     </select></div>
   <div class="ctl"><label for="minn">Minimum people: <span id="minnv">1</span></label>
     <input type="range" id="minn" min="1" max="12" value="1"></div>
@@ -226,18 +223,14 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 <div id="dedwrap">
   <div class="dedcats" id="dedcats"></div>
   <div class="dedhead" id="dedhead"></div>
-  <div class="cleg" id="dedleg"></div>
-  <div class="cols" style="margin-top:14px">
-    <div><h2 class="sec" style="margin-top:0">Mix by site</h2>
-      <div class="secnote">Share of booked hours. Each bar is one site, labelled where the segment is wide enough to read; the table below carries every value.</div>
-      <div class="bars" id="dedsite"></div>
-      <h2 class="sec">How many work types each person carries</h2>
-      <div class="secnote">A work type counts when it takes at least 5 percent of that person's hours and at least 8 hours in total, so a stray booking does not count as a second job.</div>
-      <div class="bars" id="dedspread"></div></div>
-    <div><h2 class="sec" style="margin-top:0">Mix by department</h2>
-      <div class="secnote">Same split one level down. Ordered by the PDAL share, highest first.</div>
-      <div class="bars" id="deddept"></div></div>
-  </div>
+  <h2 class="sec">Work type by site and department</h2>
+  <div class="secnote">The same heat map, read across the work types instead of the department groups. Each cell is the share of that row's booked hours, so a row reads left to right as where that team's year actually went. Site rows are bold, with the departments inside each site under them.</div>
+  <div class="matrix" id="dedmx"></div>
+  <div class="legend" id="dedleg"></div>
+  <div class="legnote" id="dedlegnote"></div>
+  <h2 class="sec">How many work types each person carries</h2>
+  <div class="secnote">A work type counts when it takes at least 5 percent of that person's hours and at least 8 hours in total, so a stray booking does not count as a second job.</div>
+  <div class="bars" id="dedspread"></div>
   <h2 class="sec" id="dedtabtitle">People by work-type split</h2>
   <div class="secnote">Most split first. Spread runs 0 for one work type to 100 for an even split across all five, computed the same way as effective projects.</div>
   <div class="scroller"><table id="dedtab"><thead></thead><tbody></tbody></table></div>
@@ -441,11 +434,12 @@ function deltaMark(key, now, was, dec, suffix){
   const d = now - was;
   const dir = TREND_DIR[key] ?? 0;
   const eps = Math.pow(10, -(dec ?? 1)) / 2;
-  let cls = "flat";
-  if(Math.abs(d) >= eps) cls = dir === 0 ? "flat" : ((d > 0) === (dir > 0) ? "good" : "bad");
-  if(cls === "flat") return {cls, txt: "no change"};
+  // A measure with no good or bad direction still moves. Calling that movement
+  // "no change", as this did, reports a real shift as nothing.
+  if(Math.abs(d) < eps) return {cls: "flat", txt: "no change", moved: false};
+  const cls = dir === 0 ? "neutral" : ((d > 0) === (dir > 0) ? "good" : "bad");
   const sign = d > 0 ? "+" : "\u2212";
-  return {cls, txt: sign + Math.abs(d).toFixed(dec ?? 1) + (suffix || "")};
+  return {cls, txt: sign + Math.abs(d).toFixed(dec ?? 1) + (suffix || ""), moved: true};
 }
 
 let EXCL_POOLS = true;
@@ -468,7 +462,7 @@ function agg(list){
   const w = f => { let num=0,den=0; list.forEach(p=>{ const v=f(p); if(v!=null){num+=(p.hours||0)*v;den+=(p.hours||0);} }); return den? num/den : null; };
   const med = f => { const x=list.map(f).filter(v=>v!=null).sort((a,b)=>a-b);
     if(!x.length) return null; const m=x.length>>1; return x.length%2? x[m] : (x[m-1]+x[m])/2; };
-  return {
+  return catCols({
     n:list.length, fte:h/FTE_H, hours:h,
     MI:w(p=>p._mi),
     eff:med(p=>p.eff), main:med(p=>p.main!=null?p.main*100:null), ppm:med(p=>p.ppm),
@@ -477,7 +471,19 @@ function agg(list){
     ded:100*list.filter(p=>p._ded).length/(list.length||1),
     rec:list.reduce((a,p)=>a+p._rec,0),
     list
-  };
+  }, list);
+}
+function withCats(list){ return list.filter(p => p._hasCat && p._catT > 0); }
+function catCols(out, list){
+  const wc = withCats(list);
+  const ct = wc.reduce((a,p)=>a+p._catT, 0);
+  out.catHours = ct; out.catN = wc.length;
+  CATS.forEach((c,i) => {
+    const h = wc.reduce((a,p)=>a+p._cv[i], 0);
+    out["h"+c.k] = h;
+    out["s"+c.k] = ct > 0 ? 100*h/ct : null;
+  });
+  return out;
 }
 function groupBy(list, keyf){
   const m=new Map();
@@ -511,7 +517,17 @@ const MET = {
   heavy:{label:"Heavy multitaskers", dec:0, suffix:"%", hi:100, lo:0, dir:1,
          note:"Share of people running more than six projects in the year"},
   rec:  {label:"FTE at stake", dec:1, suffix:"", hi:7, lo:0, dir:1,
-         note:"Full Weinberg switching loss above a work in progress cap of two"}
+         note:"Full Weinberg switching loss above a work in progress cap of two"},
+  sPDAL:{label:"Share on PDAL", dec:0, suffix:"%", hi:100, lo:0, dir:1,
+         note:"Share of the cell's booked hours on PDAL, product care and range completion"},
+  sOF:  {label:"Share on order fulfilment", dec:0, suffix:"%", hi:100, lo:0, dir:1,
+         note:"Share of the cell's booked hours on order fulfilment, catalog New Equipment"},
+  sPD:  {label:"Share on product development", dec:0, suffix:"%", hi:100, lo:0, dir:1,
+         note:"Share of the cell's booked hours on product development"},
+  sTD:  {label:"Share on techno development", dec:0, suffix:"%", hi:100, lo:0, dir:1,
+         note:"Share of the cell's booked hours on techno development"},
+  sSV:  {label:"Share on services", dec:0, suffix:"%", hi:100, lo:0, dir:1,
+         note:"Share of the cell's booked hours on line improvement, conversion and out of warranty"}
 };
 function band(v, m){
   if(v==null) return 0;
@@ -609,13 +625,13 @@ function renderMatrix(){
       const bsub = bl ? bl.filter(q => (q._skey+"\u0000"+titleGroup(q.group))===(r.s+"\u0000"+g)) : null;
       const bd = bsub && bsub.length ? deltaMark(m, a[m], agg(bsub)[m], MET[m].dec) : null;
       h += `<td class="hc"><span class="mx" data-v="${a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s} │ ${g}">`
-         + `${fmt(a[m],m)}${bd?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
+         + `${fmt(a[m],m)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
          + `<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE</small></span></td>`;
     });
     const brow = bl ? bl.filter(p=>p._skey===r.s) : null;
     const bdr = brow && brow.length ? deltaMark(m, r.a[m], agg(brow)[m], MET[m].dec) : "";
     h += `<td class="hc"><span class="mx" data-v="${r.a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s}, all groups">`
-       + `${fmt(r.a[m],m)}${bdr?`<span class="dz ${bdr.cls}">${bdr.txt} vs base</span>`:""}`
+       + `${fmt(r.a[m],m)}${bdr&&bdr.moved?`<span class="dz ${bdr.cls}">${bdr.txt} vs base</span>`:""}`
        + `<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE</small></span></td></tr>`;
   });
   h += "</tbody></table>";
@@ -685,7 +701,8 @@ function renderRank(){
       const val = c.k==="key"? r.k : c.f(r.a, r.k);
       if(c.heat){
         const bv = bmap && bmap.has(r.k) ? agg(bmap.get(r.k))[m] : null;
-        const d = bv!=null ? deltaMark(m, r.a[m], bv, MET[m].dec) : "";
+        const d0 = bv!=null ? deltaMark(m, r.a[m], bv, MET[m].dec) : "";
+      const d = (d0 && d0.moved) ? d0 : "";
         return `<td><span class="cell" data-v="${r.a[m]??""}">${fmt(r.a[m],m)}</span>`
              + `${d?`<span class="dz ${d.cls}">${d.txt}</span>`:""}</td>`;
       }
@@ -776,29 +793,6 @@ function catAgg(list){
     list: withCat
   };
 }
-function stackRow(label, cv, note){
-  const t = cv.reduce((a,b)=>a+b,0);
-  if(t <= 0) return "";
-  const segs = CATS.map((c,i) => {
-    const pct = cv[i]/t*100;
-    if(pct <= 0.05) return "";
-    const lab = pct >= 8 ? pct.toFixed(0)+"%" : "";
-    return `<span class="sg" style="width:${pct.toFixed(2)}%;background:var(--${c.v})"`
-      + ` title="${c.full}: ${pct.toFixed(1)}%, ${cv[i].toFixed(0)} h">${lab}</span>`;
-  }).join("");
-  return `<div class="stk"><span class="nm">${label}</span><span class="tr">${segs}</span>`
-    + `<span class="tot">${note}</span></div>`;
-}
-function miniStack(cv){
-  const t = cv.reduce((a,b)=>a+b,0);
-  if(t <= 0) return "";
-  return `<span class="tr" style="display:inline-flex;width:86px;height:12px;border-radius:2px;overflow:hidden;vertical-align:middle">`
-    + CATS.map((c,i) => {
-        const pct = cv[i]/t*100;
-        return pct <= 0.05 ? "" : `<span style="width:${pct.toFixed(2)}%;background:var(--${c.v})"></span>`;
-      }).join("")
-    + `</span>`;
-}
 function renderDedication(){
   const needs = document.getElementById("dedneeds");
   const wrap  = document.getElementById("dedwrap");
@@ -828,7 +822,7 @@ function renderDedication(){
   };
   document.getElementById("dedcats").innerHTML = CATS.map((c,i) => {
     const sh = a.share[i], fte = a.cv[i]/FTE_H;
-    return `<div class="dedcat"><div class="k"><span class="sw" style="background:var(--${c.v})"></span>${c.lab}</div>`
+    return `<div class="dedcat"><div class="k">${c.lab}</div>`
       + `<div class="v">${sh==null?"n/a":sh.toFixed(1)+"%"}</div>`
       + `<div class="s">${fte.toFixed(1)} FTE, ${Math.round(a.cv[i]).toLocaleString()} h</div>`
       + d(c.k, sh, ba ? ba.share[i] : null, 1, "pt") + `</div>`;
@@ -845,24 +839,62 @@ function renderDedication(){
     + `<b>${a.split3n} of ${a.n} people</b> carry three or more work types at once, `
     + `${a.split3fte.toFixed(1)} FTE of the perimeter.`;
 
-  document.getElementById("dedleg").innerHTML = CATS.map(c =>
-    `<i><span class="sw" style="background:var(--${c.v})"></span>${c.full}</i>`).join("");
-
+  // ---- work-type heat map, same grammar as the main matrix -------------
   const slab = {};
   a.list.forEach(p => { if(!slab[p._skey]) slab[p._skey] = String(p.site || p._skey); });
-  const bySite = groupBy(a.list, p => slab[p._skey] || p._skey);
-  const siteRows = [...bySite.entries()].map(([k,v]) => ({k, a:catAgg(v)}))
-    .sort((x,y) => y.a.tot - x.a.tot);
-  document.getElementById("dedsite").innerHTML = siteRows
-    .map(r => stackRow(r.k, r.a.cv, `${(r.a.tot/FTE_H).toFixed(0)} FTE`)).join("");
-
-  const byDept = groupBy(a.list, p => String(p.dept || "(no department)").replace(/_/g," "));
-  const deptRows = [...byDept.entries()].map(([k,v]) => ({k, a:catAgg(v)}))
-    .filter(r => r.a.n >= Number(document.getElementById("minn").value))
-    .sort((x,y) => (y.a.share[0] ?? -1) - (x.a.share[0] ?? -1));
-  document.getElementById("deddept").innerHTML = deptRows.length
-    ? deptRows.map(r => stackRow(r.k, r.a.cv, `${(r.a.tot/FTE_H).toFixed(0)} FTE`)).join("")
-    : `<div class="secnote">No department reaches the minimum people setting.</div>`;
+  const minN = Number(document.getElementById("minn").value);
+  const SM = CATS.map(c => "s" + c.k);
+  const rowHtml = (label, lst, isSite, blsub) => {
+    const g = agg(lst);
+    let r = `<tr><td class="l" style="${isSite ? "font-weight:600" : "padding-left:20px;color:var(--ink-2)"}">${label}</td>`;
+    CATS.forEach((c,i) => {
+      const m = SM[i], v = g[m];
+      const bd = (blsub && blsub.length) ? deltaMark(m, v, agg(blsub)[m], MET[m].dec) : null;
+      r += `<td class="hc"><span class="mx" data-v="${v==null?"":v}" data-m="${m}"`
+         + ` title="${label}, ${c.full}: ${v==null?"n/a":v.toFixed(1)+"%"}, ${Math.round(g["h"+c.k]||0).toLocaleString()} h">`
+         + `${fmt(v,m)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
+         + `<small>${Math.round(g["h"+c.k]||0).toLocaleString()} h</small></span></td>`;
+    });
+    r += `<td class="hc empty">${g.n}</td><td class="hc empty">${g.fte.toFixed(1)}</td></tr>`;
+    return r;
+  };
+  let hm = "<table><thead><tr><th class='l'>Site and department</th>";
+  CATS.forEach(c => { hm += `<th>${c.lab}</th>`; });
+  hm += "<th>People</th><th>FTE</th></tr></thead><tbody>";
+  const siteRows = [...new Set(a.list.map(p=>p._skey))]
+    .map(sk => ({sk, lst: a.list.filter(p=>p._skey===sk)}))
+    .map(o => ({...o, a: agg(o.lst)}))
+    .sort((x,y) => (y.a.sPDAL ?? -1) - (x.a.sPDAL ?? -1));
+  siteRows.forEach(sr => {
+    hm += rowHtml(slab[sr.sk] || sr.sk, sr.lst, true,
+                  bl ? bl.filter(q => q._skey === sr.sk) : null);
+    const byDept = groupBy(sr.lst, p => String(p.dept || "(no department)"));
+    [...byDept.entries()]
+      .map(([k,v]) => ({k, v, a: agg(v)}))
+      .filter(r => r.v.length >= minN)
+      .sort((x,y) => (y.a.sPDAL ?? -1) - (x.a.sPDAL ?? -1))
+      .forEach(r => {
+        hm += rowHtml(r.k.replace(/_/g," "), r.v, false,
+                      bl ? bl.filter(q => String(q.dept||"(no department)") === r.k) : null);
+      });
+  });
+  hm += "</tbody></table>";
+  const mxbox = document.getElementById("dedmx");
+  mxbox.innerHTML = hm;
+  mxbox.querySelectorAll(".mx").forEach(el => {
+    paint(el, el.dataset.v === "" ? null : +el.dataset.v, el.dataset.m);
+  });
+  // one legend serves all five, they share the 0 to 100 percent scale
+  const edges = [];
+  for(let i=0;i<=5;i++) edges.push(i*20);
+  const css2 = getComputedStyle(document.documentElement);
+  document.getElementById("dedleg").innerHTML = STEP.map((st,i) =>
+    `<div style="background:${css2.getPropertyValue("--"+st).trim()};color:${css2.getPropertyValue("--"+st+"t").trim()}">`
+    + `${edges[i]} to ${edges[i+1]}%</div>`).join("");
+  document.getElementById("dedlegnote").textContent =
+    "Share of the row's booked hours on that work type. Every row sums to 100 percent across the five columns, "
+    + "so a dark PDAL cell and a pale development cell are the same statement read twice. "
+    + "Departments below the minimum people setting are not shown.";
 
   const smax = Math.max(...Object.values(a.hist), 1);
   const css = getComputedStyle(document.documentElement);
@@ -881,7 +913,7 @@ function renderDedication(){
   const rows = a.list.slice().sort((x,y) => (y._spread ?? -1) - (x._spread ?? -1)
     || (y.hours||0) - (x.hours||0));
   const head = ["Person","Department","Hours","FTE"].concat(CATS.map(c=>c.lab))
-    .concat(["Split","Types","Spread","Index"]);
+    .concat(["Types","Spread","Index"]);
   document.getElementById("dedtab").querySelector("thead").innerHTML =
     "<tr>" + head.map((h,i) => `<th class="${i<2?"l":""}">${h}</th>`).join("") + "</tr>";
   document.getElementById("dedtab").querySelector("tbody").innerHTML = rows.map(p => {
@@ -894,12 +926,16 @@ function renderDedication(){
       + p._cs.map((x,i) => {
           const pc = x*100;
           const txt = pc <= 0 ? "" : (pc < 0.5 ? "&lt;1%" : pc.toFixed(0)+"%");
-          return `<td${p._topc===CATS[i].k?' style="font-weight:650"':''}>${txt}</td>`;
+          return `<td class="hc"><span class="mx" data-v="${pc}" data-m="s${CATS[i].k}"`
+            + ` title="${CATS[i].full}: ${pc.toFixed(1)}%, ${Math.round(p._cv[i]).toLocaleString()} h">${txt}</span></td>`;
         }).join("")
-      + `<td>${miniStack(p._cv)}</td><td>${p._ncat}</td>`
+      + `<td>${p._ncat}</td>`
       + `<td>${p._spread==null?"":p._spread.toFixed(0)}</td>`
       + `<td>${p._mi==null?"":p._mi.toFixed(1)}</td></tr>`;
   }).join("");
+  document.getElementById("dedtab").querySelectorAll("tbody .mx").forEach(el => {
+    paint(el, el.dataset.v === "" ? null : +el.dataset.v, el.dataset.m);
+  });
   document.getElementById("dedtabtitle").textContent =
     `People by work-type split (${rows.length})`;
 }
@@ -978,7 +1014,7 @@ function renderAll(){
     document.getElementById("drill").innerHTML = "";
     document.getElementById("classes").innerHTML = "";
     document.getElementById("wstreams").innerHTML = "";
-    ["dedcats","dedhead","dedleg","dedsite","deddept","dedspread"]
+    ["dedcats","dedhead","dedmx","dedleg","dedlegnote","dedspread"]
       .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ""; });
     const dt = document.getElementById("dedtab");
     if(dt){ dt.querySelector("thead").innerHTML = ""; dt.querySelector("tbody").innerHTML = ""; }
