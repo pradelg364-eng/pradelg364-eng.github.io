@@ -109,6 +109,10 @@ button:hover{border-color:var(--orange);color:var(--orange)}
   opacity:0;transition:opacity .09s}
 .tip b{color:var(--surface)}
 .scroller{max-height:560px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius)}
+#defs table{table-layout:fixed;width:100%}
+#defs th,#defs td{white-space:normal;vertical-align:top;line-height:1.5;padding:9px 12px}
+#defs td.l{text-align:left}
+#defs col.c1{width:20%}#defs col.c2{width:40%}#defs col.c3{width:40%}
 </style>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
@@ -173,6 +177,63 @@ button:hover{border-color:var(--orange);color:var(--orange)}
     <div class="secnote">Untick a workstream above to take it out of every figure on this page. Flow work, where one person serves many orders, sits at a different level from project work.</div>
     <div class="bars" id="wstreams"></div>
   </div>
+</div>
+
+<div id="defs">
+<h2 class="sec">How each number is calculated</h2>
+<div class="secnote">Every figure on this page is derived from booked hours. Nothing is estimated or modelled.</div>
+<div class="panel" style="padding:0">
+<table style="font-size:12.5px">
+<colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+<thead><tr><th class="l">Measure</th><th class="l">Definition</th><th class="l">How to read it</th></tr></thead>
+<tbody>
+<tr><td class="l"><b>Multitasking index</b><br><span style="color:var(--ink-3)">0 to 100</span></td>
+<td class="l">Mean of three sub-scores, each scaled 0 to 100 and capped at both ends:<br>
+<b>A</b> effective projects, (eff &minus; 1) / 7 &times; 100<br>
+<b>B</b> main project share, (1 &minus; share) &times; 100<br>
+<b>C</b> parallel per month, (ppm &minus; 1) / 5 &times; 100<br>
+A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer counts more than a 300 hour one.</td>
+<td class="l">0 means one project all year. 100 means time spread thin over many. It is a reading aid: every cell also carries its raw figures, and those are what to quote.</td></tr>
+
+<tr><td class="l"><b>Effective projects</b></td>
+<td class="l">Inverse Herfindahl: 1 / &Sigma;(s<sub>i</sub>&sup2;), where s<sub>i</sub> is the share of the person's hours on project i.</td>
+<td class="l">Counts projects by weight, not by presence. Someone with 95 percent on one project and the rest spread over nine others scores about 1.1, not 10. This is the metric the dedication class is cut from.</td></tr>
+
+<tr><td class="l"><b>Main project share</b></td>
+<td class="l">Hours on the single largest project, divided by the person's total hours.</td>
+<td class="l">100 percent is full dedication. Below about 40 percent the person has no centre of gravity.</td></tr>
+
+<tr><td class="l"><b>Parallel projects per month</b></td>
+<td class="l">For each month, count the projects carrying at least 8 booked hours, one working day. Average those counts over the months with activity.</td>
+<td class="l">Measures concurrency rather than the annual total. A person can touch 40 projects across a year while only ever running 2 at a time, and only the second number costs switching time.</td></tr>
+
+<tr><td class="l"><b>Dedication class</b><br><span style="color:var(--ink-3)">and heavy percent</span></td>
+<td class="l">Cut from effective projects: under 1.6 Dedicated, 1.6 to 3 Focused, 3 to 6 Multitasker, 6 and over Heavy.</td>
+<td class="l">The heavy percent on each row is the share of that cell's people in the last class. Dedicated percent is the share in the first.</td></tr>
+
+<tr><td class="l"><b>FTE</b></td>
+<td class="l">Booked hours divided by the hours-per-FTE setting, 1,270 by default for a ten month year to date. Change it in the panel below if the baseline moves.</td>
+<td class="l">Use it to weigh a cell. A hot cell of 2 FTE is a workload shape, a warm cell of 30 FTE is where the money is.</td></tr>
+
+<tr><td class="l"><b>FTE at stake</b></td>
+<td class="l">Weinberg switching loss applied to parallel projects per month: 1 task 0 percent lost, 2 tasks 20, 3 tasks 40, 4 tasks 60, 5 or more 75, interpolated in between. Only the loss <b>above a work in progress cap of two</b> is credited.</td>
+<td class="l">What could be recovered by capping concurrency at two, not the total switching loss. Halving it gives the conservative case, which is the figure to use in a business discussion.</td></tr>
+
+<tr><td class="l"><b>Project identity</b></td>
+<td class="l">The root of the project code, except for catalogs detected as shared buckets, which are keyed at their full code instead. Detection and the catalogs picked are reported when a file loads.</td>
+<td class="l">Matters more than it sounds. Keying a bucket at root would make a whole site look like one project and halve the index.</td></tr>
+
+<tr><td class="l"><b>Resource pools</b></td>
+<td class="l">Supplier and team pools usually sit in a much lower band of resource identifiers than employees. When a single large gap splits the identifiers into two populated clusters, the lower one is treated as pools.</td>
+<td class="l">Excluded by default, since a pool booking several thousand hours is not a person and distorts every average. The tick box puts them back.</td></tr>
+
+<tr><td class="l"><b>Weighted or median</b></td>
+<td class="l">The index column is hours-weighted. The effective, main share and parallel columns show the <b>median</b> person in the cell.</td>
+<td class="l">So a cell's index and its raw columns answer slightly different questions: the index is what the cell's hours experience, the medians are what a typical person there experiences.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="secnote" style="margin-top:10px">Known limits: work that books against configuration items rather than projects reads hot by construction. Cells of one or two people describe a workload shape, not a department. Every measure reads what people booked, not what they did.</div>
 </div>
 
 <div id="refresh"><h2 class="sec">Load an extract</h2>
@@ -568,7 +629,7 @@ function renderAll(){
   }
   document.getElementById("emptystate").style.display = has ? "none" : "block";
   document.querySelectorAll(".sec, .secnote, .scroller, .controls, .cols, .bars, .legend, .legnote").forEach(el=>{
-    if(el.closest("#refresh")) return;
+    if(el.closest("#refresh") || el.closest("#defs")) return;
     el.style.display = has ? "" : "none";
   });
   document.getElementById("vintage").textContent = has
