@@ -1638,7 +1638,22 @@ function embedSummary(){
     namesAreCoded: /names coded/i.test(String(VINTAGE||"")),
     byDepartmentGroup: roll("group"), byDepartment: roll("dept"), bySite: roll("site"),
     bySkillBand: lvlRoll(), byDedicationClass: clsRoll(),
-    note: "Department and skill-level aggregates only. No individual, name or manager is included."
+    /* Skill band crossed with department. Without this cross, a host can see that there are
+       people in the lower bands and that a department is short, but cannot say which team to
+       train, which is the whole point of the question. */
+    bySkillBandAndDepartment: (() => {
+      const m = new Map();
+      live.forEach(p => { const k = String(p.dept || "(not given)") + " || " + lvlBand(p.lvl);
+        (m.get(k) || m.set(k, []).get(k)).push(p); });
+      return [...m.entries()].map(([k, a]) => {
+        const [dept, band] = k.split(" || ");
+        return {department: dept, departmentGroup: String(a[0].group || ""), site: String(a[0].site || ""),
+          band, people: a.length, fte: +(tot(a) / FTE_H).toFixed(2),
+          index: wmean(a, p => p._mi), fteAtStake: +a.reduce((x, p) => x + (p._rec || 0), 0).toFixed(2),
+          estimatedLevels: a.filter(p => p.lvlEst).length, externalPools: a.filter(p => p.pool).length};
+      }).filter(r => r.people > 0).sort((a, b) => b.fte - a.fte);
+    })(),
+    note: "Department and skill-level aggregates only, including the two crossed. No individual, name or manager is included."
   };
 }
 function embedPost(){
