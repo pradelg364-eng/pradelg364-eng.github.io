@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>100-Day Induction â SIDEL Â· Gilles Pradel</title>
+<title>100-Day Induction — SIDEL · Gilles Pradel</title>
 <style>
   :root {
     --midnight: #21295C;
@@ -25,7 +25,7 @@
   html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--off-white); color: var(--dark); height: 100%; }
   .font-serif { font-family: Georgia, serif; }
 
-  /* ââ LAYOUT ââ */
+  /* ── LAYOUT ── */
   .app-shell { display: flex; height: 100vh; }
   .sidebar {
     width: var(--sidebar-w); min-width: var(--sidebar-w); background: var(--midnight);
@@ -56,7 +56,7 @@
   .main-header h2 { font-family: Georgia, serif; font-size: 20px; color: var(--midnight); }
   .main-content { padding: 24px 28px; max-width: 1200px; }
 
-  /* ââ CARDS ââ */
+  /* ── CARDS ── */
   .card { background: white; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 16px; }
   .card-title { font-family: Georgia, serif; font-size: 16px; font-weight: 700; color: var(--midnight); margin-bottom: 12px; }
   .card-subtitle { font-size: 12px; color: var(--mid); margin-bottom: 12px; }
@@ -66,7 +66,7 @@
   .accent-purple { border-left: 4px solid var(--purple); }
   .accent-teal { border-left: 4px solid var(--teal); }
 
-  /* ââ BUTTONS ââ */
+  /* ── BUTTONS ── */
   .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; transition: 0.15s; }
   .btn-primary { background: var(--midnight); color: white; }
   .btn-primary:hover { background: var(--navy); }
@@ -76,7 +76,7 @@
   .btn-ghost { background: transparent; color: var(--mid); padding: 6px 12px; border-radius: 8px; font-size: 12px; border: none; cursor: pointer; }
   .btn-ghost:hover { background: var(--light); }
 
-  /* ââ FORMS ââ */
+  /* ── FORMS ── */
   .input { border: 1px solid var(--light); border-radius: 8px; padding: 8px 10px; width: 100%; font-size: 14px; background: white; font-family: inherit; }
   .input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 2px rgba(28,114,147,0.1); }
   textarea.input { min-height: 70px; resize: vertical; }
@@ -84,7 +84,7 @@
   .hint { font-size: 11px; color: var(--mid); font-style: italic; margin-bottom: 6px; }
   select.input { appearance: auto; }
 
-  /* ââ CHIPS ââ */
+  /* ── CHIPS ── */
   .chip {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
@@ -96,7 +96,7 @@
   .chip-purple { background: #EDE9FE; color: #6D28D9; }
   .chip button { background: transparent; border: none; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; }
 
-  /* ââ STATUS BADGES ââ */
+  /* ── STATUS BADGES ── */
   .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
   .badge-pending { background: #FEF3C7; color: #92400E; }
   .badge-inflight { background: #DBEAFE; color: #1E40AF; }
@@ -105,14 +105,14 @@
   .badge-tested { background: #DBEAFE; color: #1E40AF; }
   .badge-invalid { background: #FEE2E2; color: #991B1B; }
 
-  /* ââ PHASE BADGE ââ */
+  /* ── PHASE BADGE ── */
   .phase-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; }
 
-  /* ââ MOOD DOTS ââ */
+  /* ── MOOD DOTS ── */
   .mood-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; display: inline-block; margin-right: 4px; }
   .mood-dot.selected { border-color: var(--midnight); transform: scale(1.15); }
 
-  /* ââ GRID ââ */
+  /* ── GRID ── */
   .grid { display: grid; gap: 16px; }
   .grid-2 { grid-template-columns: 1fr 1fr; }
   .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -123,7 +123,7 @@
     .sidebar { display: none; }
   }
 
-  /* ââ STAKEHOLDER CARDS ââ */
+  /* ── STAKEHOLDER CARDS ── */
   .sk-card { border-radius: 10px; padding: 14px; position: relative; border: 1px solid var(--light); }
   .sk-ally { border-left: 4px solid #10B981; }
   .sk-build { border-left: 4px solid #3B82F6; }
@@ -136,30 +136,30 @@
   .sk-intel { font-size: 12px; color: var(--dark); margin-top: 8px; line-height: 1.5; }
   .sk-tag { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 6px; }
 
-  /* ââ TIMELINE ââ */
+  /* ── TIMELINE ── */
   .timeline-week { display: flex; align-items: stretch; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--light); }
   .timeline-label { min-width: 100px; font-size: 13px; font-weight: 700; color: var(--navy); padding-top: 2px; }
   .timeline-body { flex: 1; font-size: 13px; color: var(--dark); line-height: 1.6; }
   .timeline-current { background: #FEF3C7; border-radius: 8px; margin: -4px -8px; padding: 4px 8px; }
 
-  /* ââ TABS ââ */
+  /* ── TABS ── */
   .tab-bar { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
   .tab-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; transition: 0.15s; }
   .tab-active { background: var(--midnight); color: white; }
   .tab-inactive { background: white; color: var(--mid); border: 1px solid var(--light); }
 
-  /* ââ TABLES ââ */
+  /* ── TABLES ── */
   .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .data-table th { background: var(--midnight); color: white; padding: 8px; text-align: left; font-weight: 600; }
   .data-table td { padding: 8px; border-bottom: 1px solid var(--light); }
   .data-table tr:nth-child(even) { background: #F8FAFC; }
 
-  /* ââ MODAL ââ */
+  /* ── MODAL ── */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 100; }
   .modal-overlay.active { display: flex; }
   .modal { background: white; border-radius: 12px; padding: 24px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
 
-  /* ââ DROP ZONE ââ */
+  /* ── DROP ZONE ── */
   .drop-zone {
     border: 2px dashed var(--light); border-radius: 10px; padding: 24px; text-align: center;
     cursor: pointer; transition: 0.2s; background: #FAFBFC; margin-bottom: 12px;
@@ -169,7 +169,7 @@
   .drop-zone-text { font-size: 12px; color: var(--mid); }
   .drop-zone-text b { color: var(--teal); }
 
-  /* ââ VOICE BUTTON ââ */
+  /* ── VOICE BUTTON ── */
   .voice-btn {
     width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--light);
     background: white; cursor: pointer; font-size: 20px; display: flex; align-items: center;
@@ -179,18 +179,18 @@
   .voice-btn.recording { border-color: var(--red); background: #FEF2F2; animation: pulse-rec 1.5s infinite; }
   @keyframes pulse-rec { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
 
-  /* ââ QUICK ENTRY ââ */
+  /* ── QUICK ENTRY ── */
   .quick-entry-bar {
     display: flex; gap: 8px; align-items: flex-end; padding: 12px; background: white;
     border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px;
   }
   .quick-entry-bar textarea { flex: 1; min-height: 40px; max-height: 120px; resize: none; }
 
-  /* ââ OCR PREVIEW ââ */
+  /* ── OCR PREVIEW ── */
   .ocr-preview { max-width: 200px; max-height: 150px; border-radius: 8px; border: 1px solid var(--light); margin: 6px 0; }
   .ocr-status { font-size: 11px; color: var(--teal); font-style: italic; }
 
-  /* ââ AI ADVISOR CHAT ââ */
+  /* ── AI ADVISOR CHAT ── */
   .advisor-layout { display: flex; flex-direction: column; height: calc(100vh - 57px); }
   .advisor-settings { padding: 12px 20px; background: white; border-bottom: 1px solid var(--light); }
   .advisor-settings.collapsed .advisor-settings-body { display: none; }
@@ -259,17 +259,31 @@
   .space-y-lg > * + * { margin-top: 12px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style id="sitenav-css">
+.sitenav{display:flex;align-items:center;gap:2px;background:#003382;padding:0 14px;font-family:Arial,Helvetica,sans-serif;
+  font-size:13px;position:sticky;top:0;z-index:900;box-shadow:0 1px 6px rgba(0,0,0,.18);flex-wrap:wrap}
+.sitenav a{color:#C9D9F0;text-decoration:none;padding:10px 13px;display:inline-block;border-bottom:3px solid transparent;white-space:nowrap}
+.sitenav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.sitenav a[aria-current="page"]{color:#fff;font-weight:bold;border-bottom-color:#E64B00;background:rgba(255,255,255,.06)}
+.sitenav .brand{color:#fff;font-weight:bold;letter-spacing:.4px;border-right:1px solid rgba(255,255,255,.22);margin-right:8px;padding-right:16px}
+.sitenav .brand:hover{background:none}
+.sitenav .sp{flex:1 1 auto;min-width:10px}
+.sitenav .conf{color:#8FA8CC;font-size:11px;padding:10px 2px 10px 10px;white-space:nowrap}
+@media print{.sitenav{display:none}}
+@media(max-width:760px){.sitenav .conf{display:none}}
+</style>
 </head>
 <body>
+<nav class="sitenav"><a class="brand" href="./index.html">SIDEL Engineering</a><a href="index.html" aria-current="page">Induction home</a><a href="waterline/index.html">Engineering 2027 waterline</a><a href="multitasking-heatmap/index.html">Multitasking and skills</a><span class="sp"></span><span class="conf">Strictly Confidential - Sidel Property</span></nav>
 <div class="app-shell">
 
-<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<!-- ═══════════════════════════════════════════════════════ -->
 <!-- SIDEBAR                                                 -->
-<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<!-- ═══════════════════════════════════════════════════════ -->
 <aside class="sidebar">
   <div class="sidebar-brand">
     <h1>100-Day Induction</h1>
-    <p>Gilles Pradel Â· VP Engineering</p>
+    <p>Gilles Pradel · VP Engineering</p>
   </div>
   <nav class="sidebar-nav">
     <div class="nav-section">Command Center</div>
@@ -307,12 +321,12 @@
   </div>
 </aside>
 
-<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<!-- ═══════════════════════════════════════════════════════ -->
 <!-- MAIN CONTENT                                            -->
-<!-- âââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<!-- ═══════════════════════════════════════════════════════ -->
 <div class="main-area">
 
-<!-- âââ DASHBOARD âââ -->
+<!-- ═══ DASHBOARD ═══ -->
 <div id="view-dashboard" class="view-panel">
   <div class="main-header">
     <h2>Dashboard</h2>
@@ -366,7 +380,7 @@
   </div>
 </div>
 
-<!-- âââ DAILY BRIEFING âââ -->
+<!-- ═══ DAILY BRIEFING ═══ -->
 <div id="view-briefing" class="view-panel hidden">
   <div class="main-header"><h2>Daily Briefing</h2></div>
   <div class="main-content">
@@ -399,7 +413,7 @@
   </div>
 </div>
 
-<!-- âââ JOURNAL âââ -->
+<!-- ═══ JOURNAL ═══ -->
 <div id="view-journal" class="view-panel hidden">
   <div class="main-header">
     <h2>Daily Journal</h2>
@@ -409,14 +423,14 @@
   </div>
   <div class="main-content">
 
-    <!-- ââ QUICK ENTRY BAR ââ -->
+    <!-- ── QUICK ENTRY BAR ── -->
     <div class="quick-entry-bar hidden" id="quick-entry-bar">
       <div class="voice-btn" id="quick-voice-btn" onclick="toggleVoice('quick-text')" title="Voice to text">&#127908;</div>
       <textarea id="quick-text" class="input" style="min-height:40px" placeholder="Quick note... speak or type. Paste an image for OCR."></textarea>
       <button class="btn btn-primary btn-sm" onclick="saveQuickEntry()">Save</button>
     </div>
 
-    <!-- ââ DROP ZONE & OCR ââ -->
+    <!-- ── DROP ZONE & OCR ── -->
     <div class="card mb-4" id="drop-card">
       <div class="flex items-center justify-between mb-2">
         <div class="card-title" style="margin:0">New Entry</div>
@@ -542,7 +556,7 @@
   </div>
 </div>
 
-<!-- âââ STAKEHOLDER MAP âââ -->
+<!-- ═══ STAKEHOLDER MAP ═══ -->
 <div id="view-stakeholders" class="view-panel hidden">
   <div class="main-header">
     <h2>Stakeholder Map</h2>
@@ -571,7 +585,7 @@
   </div>
 </div>
 
-<!-- âââ POLITICAL PLAYBOOK âââ -->
+<!-- ═══ POLITICAL PLAYBOOK ═══ -->
 <div id="view-political" class="view-panel hidden">
   <div class="main-header"><h2>Political Playbook</h2></div>
   <div class="main-content">
@@ -587,7 +601,7 @@
   </div>
 </div>
 
-<!-- âââ ORGANIZATION âââ -->
+<!-- ═══ ORGANIZATION ═══ -->
 <div id="view-org" class="view-panel hidden">
   <div class="main-header"><h2>Organization</h2></div>
   <div class="main-content">
@@ -657,7 +671,7 @@
   </div>
 </div>
 
-<!-- âââ DECISIONS & HYPOTHESES âââ -->
+<!-- ═══ DECISIONS & HYPOTHESES ═══ -->
 <div id="view-decisions" class="view-panel hidden">
   <div class="main-header"><h2>Decisions & Hypotheses</h2></div>
   <div class="main-content">
@@ -711,7 +725,7 @@
   </div>
 </div>
 
-<!-- âââ PLATFORM PLAYBOOK âââ -->
+<!-- ═══ PLATFORM PLAYBOOK ═══ -->
 <div id="view-playbook" class="view-panel hidden">
   <div class="main-header"><h2>Platform Management Playbook v3</h2></div>
   <div class="main-content">
@@ -726,13 +740,13 @@
   </div>
 </div>
 
-<!-- âââ 100-DAY CALENDAR âââ -->
+<!-- ═══ 100-DAY CALENDAR ═══ -->
 <div id="view-calendar" class="view-panel hidden">
   <div class="main-header"><h2>100-Day Calendar</h2></div>
   <div class="main-content" id="calendar-content"></div>
 </div>
 
-<!-- âââ SYNTHESIS âââ -->
+<!-- ═══ SYNTHESIS ═══ -->
 <div id="view-synthesis" class="view-panel hidden">
   <div class="main-header"><h2>Synthesis & Report</h2></div>
   <div class="main-content">
@@ -779,7 +793,7 @@
   </div>
 </div>
 
-<!-- âââ AI ADVISOR âââ -->
+<!-- ═══ AI ADVISOR ═══ -->
 <div id="view-advisor" class="view-panel hidden">
   <div class="main-header">
     <h2>AI Strategic Advisor</h2>
@@ -855,7 +869,7 @@
 </div><!-- /main-area -->
 </div><!-- /app-shell -->
 
-<!-- âââ SETTINGS MODAL âââ -->
+<!-- ═══ SETTINGS MODAL ═══ -->
 <div class="modal-overlay" id="settings-modal">
   <div class="modal">
     <div class="card-title">Settings</div>
@@ -882,9 +896,9 @@
 </div>
 
 <script>
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // DATA MODEL
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 const STORAGE_KEY = 'sidel-induction-v2';
 const DEFAULTS = {
   settings: { startDate:'2026-05-18', name:'Gilles Pradel', role:'VP Engineering & Development', aiProvider:'anthropic', aiKey:'' },
@@ -904,9 +918,9 @@ function loadState() {
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // UTILITIES
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function daysBetween(d1, d2) { return Math.floor((new Date(d2) - new Date(d1)) / 864e5); }
 function currentDay() { return daysBetween(state.settings.startDate, new Date().toISOString().slice(0,10)) + 1; }
 function currentWeek() { return Math.ceil(currentDay() / 7); }
@@ -921,9 +935,9 @@ function uid() { return Math.random().toString(36).slice(2,10); }
 function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function fmtDate(d) { try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(e){return d;} }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // NAVIGATION
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 let currentView = 'dashboard';
 function showView(v) {
   currentView = v;
@@ -946,9 +960,9 @@ function showView(v) {
   if (v === 'advisor') renderAdvisor();
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // STAKEHOLDER DATA
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 const STAKEHOLDERS = {
   comex: [
     { name:'Pietro Cassani', role:'CEO (since Jul 2024)', type:'neutral', intel:'Engineer (Univ Bologna + MBA Bocconi). Ex-SACMI GM. Mandate = margin + cash + transformation. Italian network. Tests technical depth. First meeting May 21 Parma: 3 questions, no monologue.' },
@@ -1007,9 +1021,9 @@ function renderStakeholders() {
   });
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // POLITICAL PLAYBOOK TABS
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 const POL_CONTENT = {
   power: `
     <div class="card accent-left mb-3"><div class="card-title">Group Bloc - Tetra Laval Antennas</div>
@@ -1179,9 +1193,9 @@ function showPolTab(tab) {
   event.target.classList.add('tab-active'); event.target.classList.remove('tab-inactive');
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // PLATFORM PLAYBOOK TABS
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 const PB_CONTENT = {
   recs: `
     <div class="card-title mb-3">14 Recommendations (18-36 month programme)</div>
@@ -1275,16 +1289,16 @@ function showPbTab(tab) {
   if (event && event.target) { event.target.classList.add('tab-active'); event.target.classList.remove('tab-inactive'); }
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // 100-DAY CALENDAR
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 const CALENDAR = [
   { week:'Pre-arrival', dates:'Before May 18', phase:'pre', items:['PLM Lead shortlist - influence before May 8 (Ingrid has 1 ext + 1-2 int candidates)','Study org chart: 463 people, 9 sites, 6 disciplines','Prepare entry hypotheses (write BEFORE you arrive)','Review SIDEL Intel dashboard: 6 competitor profiles, IP alerts','Read all playbooks and briefing documents','Memorize the "7 universal questions" for every site'] },
   { week:'W1', dates:'May 18-22 (Parma)', phase:'p1', items:['Monday: Meet Ko Hoepman (2h) - 3 questions on expectations','Tuesday: Pietro Cassani first meeting - listen, 3 questions, no monologue','Wed: Mattia Cenci (14:00) - co-build Innovation>Engineering ritual','Thu-Fri: Roberto Germiniasi (Mech 41), Gabriele Gatti (Auto 60), Gu Zhimin (CTO 27)','Ingrid Chaume debrief: Competitive Engineering, PLM search, sensitivities','CI: EvoBLOW Laser FTO status vs SMI patent overlap'] },
   { week:'W2', dates:'May 25-29 (Octeville)', phase:'p1', items:['Monday 25 May: Pentecost holiday (confirm with SIDEL France)','Octeville deep-dive: 112 engineers, Building 6 reality check','Meet Stephane Lorange on modularization (24 people)','Wed 27 May (14:00): Prep Yousef Abuoun boundary discussion','Thu 28 May afternoon: Write ALL questions for Paolo handover','Friday 29 May: ENGINEERING MEETING WITH PAOLO (full day, Octeville)','CI: rPET & Predis deep-dive, PFAS-free certification status'] },
   { week:'W3', dates:'Jun 1-5 (Reichstett)', phase:'p1', items:['Reichstett site: 22 engineers (Mech 11, Auto 9, Modul 1, CTO 1)','Porcari/Lorange PLM titulariat decision prep','First formal debrief with Ko on W1-W2 observations','Update hypotheses: which are reinforced, which are cracking?','CI: Krones Ingeniq vs Evo-ON roadmap assessment'] },
   { week:'W4', dates:'Jun 8-12 (Pune)', phase:'p1', items:['MARKED VISIT: 135 people, 29% of function, 2.5yr avg seniority','Meet Vikram Shiralkar: execution center or engineering hub?','Assess quality/autonomy level, supervision model','Your Somfy China experience is directly transposable here','Use "scaling the bench" narrative - never "replacing the bench"','CI: Map win/loss patterns at each site'] },
-  { week:'W5', dates:'Jun 15-19 (Cholet)', phase:'p1', items:['EOL/Cholet site visit (Saint-Laurent-sur-SÃ¨vre, 3 people)','Close out Phase 1 checklist: 50+ people met, 20+ journal entries','Day 30 snapshot: generate first surprise report','PLM Lead hiring process status check','Feedback session Ko + Ingrid: share early synthesis'] },
+  { week:'W5', dates:'Jun 15-19 (Cholet)', phase:'p1', items:['EOL/Cholet site visit (Saint-Laurent-sur-Sèvre, 3 people)','Close out Phase 1 checklist: 50+ people met, 20+ journal entries','Day 30 snapshot: generate first surprise report','PLM Lead hiring process status check','Feedback session Ko + Ingrid: share early synthesis'] },
   { week:'W6-W7', dates:'Jun 22 - Jul 3', phase:'p2', items:['Phase 2 begins: Hypotheses & Blueprint','Fill PRMO role (your direct report)','Formalize Porcari reporting line (titular confirmation at D60)','Launch Italy/France > Pune knowledge transfer program','Define Innovation>Engineering ritual with Cenci (written, signed)','1-page EPM Excellence vs Engineering PMO boundary, signed by Ko','First cost-down per modular line analysis'] },
   { week:'W8', dates:'Jul 6-11 (Porto)', phase:'p2', items:['EP&I Meeting in Porto/Santa Maria','Present initial Engineering observations to EP&I peers','Test hypotheses with broader audience','Network building across EP&I functions'] },
   { week:'W9-W12', dates:'Jul 13 - Aug 14', phase:'p2', items:['Engineering Blueprint development: PLM roadmap, Pune operating model, Octeville B6 action plan, modularization mandate review','Workforce strategy: Verona/Mantova knowledge transfer risk, Pune quality model, Octeville management gap','All hypotheses must have explicit status by Day 60','Build the Fact Pack for Phase 3 decisions','CI: Build competitive response matrix, assess GEA aluminium gap + Krones fibre hedge'] },
@@ -1308,9 +1322,9 @@ function renderCalendar() {
   }).join('');
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // DAILY BRIEFING
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function renderBriefing() {
   const day = currentDay();
   const phase = currentPhase(day);
@@ -1419,9 +1433,9 @@ function getPoliticalAlerts(day) {
   return alerts;
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // DASHBOARD
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function renderDashboard() {
   const day = currentDay();
   const phase = currentPhase(day);
@@ -1451,9 +1465,9 @@ function renderDashboard() {
     : recent.map(e => `<div class="text-xs" style="border-left:2px solid var(--light);padding-left:8px"><span class="font-bold">${esc(fmtDate(e.date))}</span> <span style="color:var(--mid)">${esc(e.site||'-')}</span><br><span style="color:var(--dark)">${esc((e.surprises||e.free||'').slice(0,80))}</span></div>`).join('');
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // ORGANIZATION
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function renderOrg() {
   const sites = [
     {name:'Verona',yrs:20.6,color:'var(--red)',pct:100},
@@ -1469,9 +1483,9 @@ function renderOrg() {
   ).join('');
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // JOURNAL
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 let jPeople=[], jTags=[], jMood=0;
 
 function setupJournal() {
@@ -1553,9 +1567,9 @@ function renderJournalList() {
 
 window.deleteEntry = id => { if(!confirm('Delete this entry?'))return; state.journal=state.journal.filter(e=>e.id!==id); saveState(); renderJournalList(); };
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // DECISIONS & HYPOTHESES
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function saveDecision() {
   const topic=document.getElementById('d-topic').value.trim();
   const decision=document.getElementById('d-decision').value.trim();
@@ -1611,9 +1625,9 @@ function renderHypotheses() {
 }
 window.deleteHypothesis = id => {if(!confirm('Delete?'))return;state.hypotheses=state.hypotheses.filter(h=>h.id!==id);saveState();renderHypotheses();};
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // SYNTHESIS
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function renderSynthesis() {
   const day = currentDay();
   document.getElementById('j30-status').textContent = day >= 30 ? 'Reached' : `In ${30-day} days`;
@@ -1651,9 +1665,9 @@ function renderSynthesis() {
   }).join('');
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // EXPORT
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function exportRapport(milestone) {
   const ej=state.journal.filter(e=>(e.day||0)<=milestone);
   const ed=state.decisions.filter(d=>(d.day||0)<=milestone);
@@ -1689,9 +1703,9 @@ function handleImport(e) {
   r.readAsText(f);
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // SETTINGS
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function openSettings() {
   document.getElementById('s-start-date').value=state.settings.startDate;
   document.getElementById('s-name').value=state.settings.name;
@@ -1714,9 +1728,9 @@ function resetAllData() {
   state=structuredClone(DEFAULTS);saveState();closeSettings();renderDashboard();
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // VOICE RECOGNITION (Web Speech API)
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 let activeRecognition = null;
 let activeTargetId = null;
 
@@ -1789,9 +1803,9 @@ function updateVoiceButtons() {
   }
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // OCR & FILE HANDLING
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 function setupDropZone() {
   const dz = document.getElementById('drop-zone');
   if (!dz) return;
@@ -1897,9 +1911,9 @@ function clearOCR() {
   document.getElementById('ocr-status').textContent = '';
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // QUICK ENTRY MODE
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 let quickMode = false;
 function toggleQuickMode() {
   quickMode = !quickMode;
@@ -1923,9 +1937,9 @@ function saveQuickEntry() {
   alert('Quick entry saved.');
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // AI ADVISOR
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 let advisorBusy = false;
 
 function renderAdvisor() {
@@ -2288,9 +2302,9 @@ function clearChat() {
   renderChatMessages();
 }
 
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 // INIT
-// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// ═══════════════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('j-date').value = new Date().toISOString().slice(0,10);
   setupJournal();

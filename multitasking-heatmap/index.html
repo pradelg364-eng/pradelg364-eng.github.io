@@ -157,8 +157,22 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 .lvlest{border-bottom:1px dotted var(--ink-3);cursor:help}
 .empty{color:var(--ink-3)}
 </style>
+<style id="sitenav-css">
+.sitenav{display:flex;align-items:center;gap:2px;background:#003382;padding:0 14px;font-family:Arial,Helvetica,sans-serif;
+  font-size:13px;position:sticky;top:0;z-index:900;box-shadow:0 1px 6px rgba(0,0,0,.18);flex-wrap:wrap}
+.sitenav a{color:#C9D9F0;text-decoration:none;padding:10px 13px;display:inline-block;border-bottom:3px solid transparent;white-space:nowrap}
+.sitenav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.sitenav a[aria-current="page"]{color:#fff;font-weight:bold;border-bottom-color:#E64B00;background:rgba(255,255,255,.06)}
+.sitenav .brand{color:#fff;font-weight:bold;letter-spacing:.4px;border-right:1px solid rgba(255,255,255,.22);margin-right:8px;padding-right:16px}
+.sitenav .brand:hover{background:none}
+.sitenav .sp{flex:1 1 auto;min-width:10px}
+.sitenav .conf{color:#8FA8CC;font-size:11px;padding:10px 2px 10px 10px;white-space:nowrap}
+@media print{.sitenav{display:none}}
+@media(max-width:760px){.sitenav .conf{display:none}}
+</style>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
+<nav class="sitenav"><a class="brand" href="../index.html">SIDEL Engineering</a><a href="../index.html">Induction home</a><a href="../waterline/index.html">Engineering 2027 waterline</a><a href="../multitasking-heatmap/index.html" aria-current="page">Multitasking and skills</a><span class="sp"></span><span class="conf">Strictly Confidential - Sidel Property</span></nav>
 <div class="wrap">
 <header>
   <h1>Multitasking heat map</h1>
