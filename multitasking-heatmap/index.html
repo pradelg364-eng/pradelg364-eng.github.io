@@ -349,6 +349,7 @@ A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer
 <div class="secnote">The page recomputes the whole heat map in your browser. The file you pick is read locally and is never uploaded, stored or sent anywhere.</div>
 <div class="panel">
   <h3>Load a people file</h3>
+  <p>One workbook can carry both: if the file also holds a resource-master tab, it is read in the same pass and the join is done before the first chart draws, so the panel below is only needed when the two arrive as separate files.</p>
   <p>Accepts the <b>raw booking extract</b> as an .xlsx straight from the hours system, or a per-person file as .xlsx, .csv or .json. The page works out which one it is from the column headers. Column names are matched loosely, so header order does not matter. Required columns:
   <code>Name</code>, <code>Site</code>, <code>Department group</code>, <code>Department</code>, <code>Manager</code>, <code>Hours YTD</code>, <code>Projects</code>, <code>Effective projects</code>, <code>Main project share</code>, <code>Projects per month</code>, <code>Dedication class</code>, <code>Main workstream</code>, <code>Main platform</code>.</p>
   <p>For a <b>raw booking extract</b> it needs instead: <code>Resource</code>, <code>Project Code</code>, <code>Total Hours</code>, and ideally <code>Resource Description</code>, <code>Department</code>, <code>Department Group</code>, <code>Manager</code>, <code>Catalog</code>, <code>Typology</code> and the clock-in date. It then derives every metric itself: one row per person, effective projects, main project share, parallel projects per month and dedication class.</p>
@@ -1849,7 +1850,23 @@ async function readWorkbook(file, label){
     const wb = await readXlsxLocal(await file.arrayBuffer());
     const pick = pickSheet(wb);
     if(!pick) throw new Error("no readable sheet found");
+    // One workbook may carry both: the bookings on one tab and the resource master on
+    // another. Read the master first, so the people load straight into the join.
+    const rs = pickResourceSheet(wb);
+    let resNote = "";
+    if(rs && rs.nm !== pick.nm){
+      const r = parseResourceTable(rs.aoa, label + " / " + rs.nm.trim());
+      resNote = ` <b>${r.n.toLocaleString()}</b> resources read from sheet <b>${rs.nm.trim()}</b> in the same file, `
+              + `<b>${r.ext}</b> external across <b>${r.sups.length}</b> suppliers.`;
+    }
     handleTable(wb.data[pick.nm], label, pick.nm);
+    if(resNote){
+      const st = RES_STATS;
+      sayRes(resNote
+        + (st ? ` Joined: <b>${st.matched}</b> people by resource id, <b>${st.est}</b> external pooled accounts by supplier`
+              + (st.none ? `, <b>${st.none}</b> left without a level (${Math.round(st.noneHours).toLocaleString()} hours).` : ".")
+            : ""), true);
+    }
   }catch(e){
     say("Could not read that workbook: " + e.message + ". Nothing was loaded.", false);
   }
