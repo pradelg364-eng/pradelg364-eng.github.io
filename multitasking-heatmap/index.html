@@ -11,6 +11,8 @@
   --orange:#e64b00; --navy:#003382; --blue:#3399ff;
   --h1:#fde8da; --h2:#fac6a4; --h3:#f3996a; --h4:#e3661f; --h5:#a83500;
   --h1t:#1a1a1a; --h2t:#1a1a1a; --h3t:#1a1a1a; --h4t:#1a1a1a; --h5t:#ffffff;
+  --b1:#e3eefb; --b2:#bcd8f5; --b3:#7fb4ea; --b4:#3d85d6; --b5:#13519e;
+  --b1t:#1a1a1a; --b2t:#1a1a1a; --b3t:#1a1a1a; --b4t:#ffffff; --b5t:#ffffff;
   --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac;
   --clab:#1a1a1a;
   --radius:6px;
@@ -21,6 +23,8 @@
     --ink:#f2f2f3; --ink-2:#b4b4ba; --ink-3:#85858d;
     --orange:#ff7a3d; --blue:#6cb6ff;
     --h1:#3d2112; --h2:#6e350f; --h3:#a84a08; --h4:#db7324; --h5:#fba463;
+    --b1:#122236; --b2:#16375e; --b3:#1d5493; --b4:#2f7fc8; --b5:#74b4ef;
+    --b1t:#ffffff; --b2t:#ffffff; --b3t:#ffffff; --b4t:#ffffff; --b5t:#1a1a1a;
     --h1t:#ffffff; --h2t:#ffffff; --h3t:#ffffff; --h4t:#1a1a1a; --h5t:#1a1a1a;  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b;
     --clab:#1a1a1a;
   }
@@ -126,7 +130,7 @@ button:hover{border-color:var(--orange);color:var(--orange)}
 #defs td.l{text-align:left}
 #defs col.c1{width:20%}#defs col.c2{width:40%}#defs col.c3{width:40%}
 .trend{font-size:11.5px;font-weight:600;margin-top:4px;display:block}
-.trend.good{color:#1d7a4a}.trend.bad{color:#b23c00}.trend.flat{color:var(--ink-3)
+.trend.good{color:#1d7a4a}.trend.bad{color:#b23c00}.trend.flat{color:var(--ink-3)}
 .trend.neutral{color:var(--ink-2)}
 @media (prefers-color-scheme: dark){.trend.good{color:#5fcf93}.trend.bad{color:#ff8f4d}}
 .mx .dz{display:block;font-size:10.5px;font-weight:600;margin-top:1px;opacity:.95}
@@ -143,6 +147,13 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 @media (prefers-color-scheme: dark){.baseline{border-left-color:var(--blue)}}
 .baseline .bl{color:var(--ink-2)}
 .baseline b{color:var(--ink)}
+.lv{display:inline-block;min-width:34px;padding:2px 6px;border-radius:var(--radius);font-weight:600;text-align:center;line-height:1.35}
+.lv.est{font-style:italic}
+.lvchip{display:inline-block;padding:0 5px;border-radius:9px;font-weight:600;font-size:10.5px;line-height:15px}
+.lvleg{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:8px 0 0;font-size:11.5px;color:var(--ink-2)}
+.lvleg i{font-style:normal;display:inline-block;padding:3px 9px;font-weight:600}
+.lvleg i:first-of-type{border-radius:var(--radius) 0 0 var(--radius)}
+.lvleg i:last-of-type{border-radius:0 var(--radius) var(--radius) 0}
 .lvlest{border-bottom:1px dotted var(--ink-3);cursor:help}
 .empty{color:var(--ink-3)}
 </style>
@@ -215,6 +226,7 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 <h2 class="sec" id="rankTitle">Ranked cells</h2>
 <div class="secnote">Click any row to open the teams and, where allowed, the people inside it. Click a column heading to sort.</div>
 <div class="scroller"><table id="rank"><thead></thead><tbody></tbody></table></div>
+<div id="ranklvleg"></div>
 <div id="drill"></div>
 
 <div class="cols" style="margin-top:30px">
@@ -263,6 +275,7 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   <h2 class="sec">Dedication by skill level</h2>
   <div class="secnote" id="levnote"></div>
   <div class="scroller"><div id="levels"></div></div>
+  <div id="levlvleg"></div>
   <div class="legnote" id="levfoot"></div>
 </div>
 
@@ -774,14 +787,37 @@ function bindTip(el, html){
   });
   el.addEventListener("mouseleave", ()=>{ tip.style.opacity=0; });
 }
+// Skill level gets its own five-step scale in blue, so that level and multitasking never
+// read as the same measure on the same screen. Five equal steps across the 1 to 5 scale.
+const LVL_STEP = ["b1","b2","b3","b4","b5"];
+function lvlStep(v){
+  if(v == null) return null;
+  return Math.min(5, Math.max(1, Math.ceil((v - 1) / 0.8))) - 1;
+}
+function paintLvl(el){
+  const v = el.dataset.l === "" || el.dataset.l == null ? null : +el.dataset.l;
+  const i = lvlStep(v);
+  if(i == null) return;
+  const cs = getComputedStyle(document.documentElement);
+  el.style.background = cs.getPropertyValue("--" + LVL_STEP[i]).trim();
+  el.style.color = cs.getPropertyValue("--" + LVL_STEP[i] + "t").trim();
+}
+function paintLvlIn(root){ if(root) root.querySelectorAll(".lv,.lvchip").forEach(paintLvl); }
+const LVL_LEG = [["1 to 1.8",1.4],["1.8 to 2.6",2.2],["2.6 to 3.4",3.0],["3.4 to 4.2",3.8],["4.2 to 5",4.6]];
+function lvlLegend(){
+  if(!RES) return "";
+  return '<div class="lvleg"><span style="margin-right:8px">Skill level</span>'
+    + LVL_LEG.map(([t,v]) => `<i class="lv" data-l="${v}" style="min-width:0">${t}</i>`).join("")
+    + '<span style="margin-left:10px">A level in italic with a tilde is a supplier average on a pooled account, not a person\'s own level.</span></div>';
+}
 // A level is a fact for a named person and an estimate for a pooled account, so the two
 // are never printed the same way: an estimate carries a tilde and says so on hover.
 function lvlTxt(v, est){
   if(v == null) return '<span class="empty">n/a</span>';
   const t = v.toFixed(1);
-  return est
-    ? `<span class="lvlest" title="Supplier average, not this account's own level">~${t}</span>`
-    : t;
+  return `<span class="lv${est?" est":""}" data-l="${v}"`
+    + (est ? ' title="Supplier average, not this account\'s own level"' : "")
+    + `>${est?"~":""}${t}</span>`;
 }
 function lvlCellTeam(a){
   if(!RES || a.lvl == null) return '<span class="empty">n/a</span>';
@@ -791,7 +827,7 @@ function lvlCellTeam(a){
   const ttl = est
     ? `Hours-weighted mean. ${Math.round(100*a.lvlEstShare)}% of these hours are a supplier average${cov}`
     : `Hours-weighted mean${cov}`;
-  return `<span class="${est?"lvlest":""}" title="${ttl}">${est?"~":""}${txt}</span>`;
+  return `<span class="lv${est?" est":""}" data-l="${a.lvl}" title="${ttl}">${est?"~":""}${txt}</span>`;
 }
 function tipHtml(label, a){
   return `<b>${label}</b><br>${a.n} people, ${a.fte.toFixed(1)} FTE<br>`
@@ -882,17 +918,18 @@ function renderMatrix(){
       const bd = bsub && bsub.length ? deltaMark(m, a[m], agg(bsub)[m], MET[m].dec) : null;
       h += `<td class="hc"><span class="mx" data-v="${a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s} │ ${g}">`
          + `${fmt(a[m],m)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
-         + `<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE${RES && a.lvl!=null ? " &middot; L" + (a.lvlEstShare>0?"~":"") + a.lvl.toFixed(1) : ""}</small></span></td>`;
+         + `<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE${RES && a.lvl!=null ? ` &middot; <span class="lvchip" data-l="${a.lvl}">L${a.lvlEstShare>0?"~":""}${a.lvl.toFixed(1)}</span>` : ""}</small></span></td>`;
     });
     const brow = bl ? bl.filter(p=>p._skey===r.s) : null;
     const bdr = brow && brow.length ? deltaMark(m, r.a[m], agg(brow)[m], MET[m].dec) : "";
     h += `<td class="hc"><span class="mx" data-v="${r.a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s}, all groups">`
        + `${fmt(r.a[m],m)}${bdr&&bdr.moved?`<span class="dz ${bdr.cls}">${bdr.txt} vs base</span>`:""}`
-       + `<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE${RES && r.a.lvl!=null ? " &middot; L" + (r.a.lvlEstShare>0?"~":"") + r.a.lvl.toFixed(1) : ""}</small></span></td></tr>`;
+       + `<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE${RES && r.a.lvl!=null ? ` &middot; <span class="lvchip" data-l="${r.a.lvl}">L${r.a.lvlEstShare>0?"~":""}${r.a.lvl.toFixed(1)}</span>` : ""}</small></span></td></tr>`;
   });
   h += "</tbody></table>";
   const box = document.getElementById("matrix");
   box.innerHTML = h;
+  paintLvlIn(box);
   box.querySelectorAll(".mx").forEach(el=>{
     const v = el.dataset.v===""? null : +el.dataset.v;
     paint(el, v, m);
@@ -972,6 +1009,10 @@ function renderRank(){
   t.querySelectorAll("tbody .cell").forEach(el=>{
     const v = el.dataset.v===""? null : +el.dataset.v; paint(el, v, m);
   });
+  paintLvlIn(t);
+  const rl = document.getElementById("ranklvleg");
+  if(rl) rl.innerHTML = lvlLegend();
+  paintLvlIn(rl);
   t.querySelectorAll("tbody tr[data-k]").forEach(tr=>{
     tr.onclick = ()=>{ const k=decodeURIComponent(tr.dataset.k);
       openKey = (openKey===k? null : k); renderRank(); renderDrill(); };
@@ -989,6 +1030,7 @@ function renderRank(){
 function renderDrill(){
   const box = document.getElementById("drill");
   if(!openKey){ box.innerHTML=""; return; }
+  const paintDrill = () => paintLvlIn(box);
   const g = document.getElementById("grp").value;
   const m = document.getElementById("met").value;
   const members = pool().filter(p=>KEYF[g](p)===openKey);
@@ -1027,6 +1069,7 @@ function renderDrill(){
   }
   h += `</div>`;
   box.innerHTML = h;
+  paintDrill();
   box.querySelectorAll(".dc").forEach(el=>{
     const v = el.dataset.v===""? null : +el.dataset.v;
     paint(el, v, showNames && el.closest("table") && el.closest("table").querySelector("th").textContent==="Name" ? "MI" : m);
@@ -1140,6 +1183,7 @@ function renderDedDrill(list, slab){
   }
   h += `</div>`;
   box.innerHTML = h;
+  paintLvlIn(box);
   box.querySelectorAll(".dc").forEach(el =>
     paint(el, el.dataset.v === "" ? null : +el.dataset.v, el.dataset.m));
   box.querySelectorAll(".deddept").forEach(el => {
@@ -1211,7 +1255,7 @@ function renderDedication(){
       + ` data-kind="${kind}" data-site="${site}" data-group="${encodeURIComponent(group||"")}"`
       + ` title="Click to open this team">`
       + `${fmt(ag[dm],dm)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
-      + `<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE${ag.lvl!=null ? " &middot; L" + ag.lvl.toFixed(1) : ""}</small></span></td>`;
+      + `<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE${ag.lvl!=null ? ` &middot; <span class="lvchip" data-l="${ag.lvl}">L${ag.lvl.toFixed(1)}</span>` : ""}</small></span></td>`;
   };
   let sg = "<table><thead><tr><th class='l'>Site</th>";
   groups.forEach(g => { sg += `<th>${g}</th>`; });
@@ -1305,14 +1349,17 @@ function renderLevels(){
       if(!c){ h += `<td class="hc empty">&middot;</td>`; return; }
       const ag = agg(c);
       h += `<td class="hc"><span class="mx" data-v="${ag[m]??""}" data-m="${m}" data-k="${bn} │ ${g}">`
-         + `${fmt(ag[m],m)}<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE${ag.lvl!=null ? " &middot; L" + ag.lvl.toFixed(1) : ""}</small></span></td>`;
+         + `${fmt(ag[m],m)}<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE${ag.lvl!=null ? ` &middot; <span class="lvchip" data-l="${ag.lvl}">L${ag.lvl.toFixed(1)}</span>` : ""}</small></span></td>`;
     });
     const ab = agg(brow);
     h += `<td class="hc"><span class="mx" data-v="${ab[m]??""}" data-m="${m}" data-k="${bn}, all groups">`
-       + `${fmt(ab[m],m)}<small>${ab.n} people &middot; ${ab.fte.toFixed(1)} FTE${ab.lvl!=null ? " &middot; L" + ab.lvl.toFixed(1) : ""}</small></span></td></tr>`;
+       + `${fmt(ab[m],m)}<small>${ab.n} people &middot; ${ab.fte.toFixed(1)} FTE${ab.lvl!=null ? ` &middot; <span class="lvchip" data-l="${ab.lvl}">L${ab.lvl.toFixed(1)}</span>` : ""}</small></span></td></tr>`;
   });
   h += "</tbody></table>";
   box.innerHTML = h;
+  paintLvlIn(box);
+  const ll = document.getElementById("levlvleg");
+  if(ll){ ll.innerHTML = lvlLegend(); paintLvlIn(ll); }
   box.querySelectorAll(".mx").forEach(el => {
     const v = el.dataset.v === "" ? null : +el.dataset.v;
     paint(el, v, m);
@@ -1427,7 +1474,7 @@ function renderAll(){
     document.getElementById("drill").innerHTML = "";
     document.getElementById("classes").innerHTML = "";
     document.getElementById("wstreams").innerHTML = "";
-    ["dedcats","dedhead","dedsg","dedsgleg","dedsglegnote","deddrill","dedspread","levels","levfoot"]
+    ["dedcats","dedhead","dedsg","dedsgleg","dedsglegnote","deddrill","dedspread","levels","levfoot","ranklvleg","levlvleg"]
       .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ""; });
     const ln = document.getElementById("levnote"); if(ln) ln.textContent = "";
     const dn = document.getElementById("dedneeds"); if(dn) dn.style.display = "none";
