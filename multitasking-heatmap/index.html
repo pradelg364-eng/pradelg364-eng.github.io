@@ -174,6 +174,9 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
       <option value="mgr">Manager</option>
       <option value="group">Site and department group</option>
       <option value="plat">Main platform</option>
+      <option value="lvl">Skill level band</option>
+      <option value="skill">Skill</option>
+      <option value="ie">Internal or external</option>
     </select></div>
   <div class="ctl"><label for="met">Colour cells by</label>
     <select id="met">
@@ -192,7 +195,12 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
     </select></div>
   <div class="ctl"><label for="minn">Minimum people: <span id="minnv">1</span></label>
     <input type="range" id="minn" min="1" max="12" value="1"></div>
-  <label class="chk" id="poolwrap" style="display:none"><input type="checkbox" id="pools" checked> <span id="poollabel">Exclude resource pools</span></label>
+  <div class="ctl" id="poolwrap" style="display:none"><label for="who">People included</label>
+    <select id="who">
+      <option value="int">Internal people only</option>
+      <option value="all">Internal and external pools</option>
+      <option value="ext">External pools only</option>
+    </select></div>
   <label class="chk"><input type="checkbox" id="names" checked> Show individual names</label>
 </div>
 
@@ -249,14 +257,30 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   <div class="bars" id="dedspread"></div>
 </div>
 
+<div id="levelsec">
+  <h2 class="sec">Dedication by skill level</h2>
+  <div class="secnote" id="levnote"></div>
+  <div class="scroller"><div id="levels"></div></div>
+  <div class="legnote" id="levfoot"></div>
+</div>
+
 <div id="defs">
 <h2 class="sec">How each number is calculated</h2>
-<div class="secnote">Every figure on this page is derived from booked hours. Nothing is estimated or modelled.</div>
+<div class="secnote">Every figure on this page is derived from booked hours, with one exception that is marked wherever it appears: the skill level of an external pooled account is the mean level of that supplier's people in the resource master, because a pooled account has no individual behind it. Everything else is measured, not modelled.</div>
 <div class="panel" style="padding:0">
 <table style="font-size:12.5px">
 <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
 <thead><tr><th class="l">Measure</th><th class="l">Definition</th><th class="l">How to read it</th></tr></thead>
 <tbody>
+<tr><td class="l"><b>Internal or external</b></td>
+<td class="l">Taken from the resource master when the person matches on resource id. An account the master does not list, whose identifier sits in the low number band the page detects on its own, is an external pool.</td>
+<td class="l">A pool books for several people under one identifier, so its project count is the pool's and not a person's. Pools are kept out of every per-person measure and summarised separately.</td></tr>
+<tr><td class="l"><b>Skill level</b><br><span style="color:var(--ink-3)">1 to 5</span></td>
+<td class="l">The level recorded against that person in the resource master, carried through unchanged, half steps included. For an external pooled account it is the mean level of that supplier's people in the master, matched from the supplier name inside the account name.</td>
+<td class="l">An individual's level is a fact from the master. A pool's level is an estimate and is labelled as one everywhere. An account whose supplier is not in the master gets no level at all rather than a guess.</td></tr>
+<tr><td class="l"><b>Skill level band</b></td>
+<td class="l">L1-2 developing below 2.5, L3 proficient from 2.5, L4 advanced from 3.5, L5 expert from 4.5.</td>
+<td class="l">Bands exist so that an individual's whole level and a supplier's fractional mean can sit in the same row.</td></tr>
 <tr><td class="l"><b>Multitasking index</b><br><span style="color:var(--ink-3)">0 to 100</span></td>
 <td class="l">Mean of three sub-scores, each scaled 0 to 100 and capped at both ends:<br>
 <b>A</b> effective projects, (eff &minus; 1) / 7 &times; 100<br>
@@ -324,13 +348,177 @@ A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer
   <div id="prov" style="font-size:11.5px;color:var(--ink-3);margin-top:8px"></div>
 </div>
 
+<div class="panel">
+  <h3>Load the resource master, optional</h3>
+  <p>Adds <b>internal or external</b> and <b>skill level</b> to every person, and with them the skill level views. The file needs <code>Resource ID</code>, <code>Internal/External</code> and <code>Skill Level</code>, and uses <code>SKILL</code>, <code>Equipment</code>, <code>Location</code> and <code>Supplier</code> when they are there. Load it in any order: the join runs whenever either file changes.</p>
+  <p>An external pooled account books under one identifier for several people, so it carries no individual and no individual level. The page reads the supplier out of the account name, matches it to the master and uses that supplier's mean level, marked as an estimate everywhere it appears. Accounts it cannot match are listed rather than guessed.</p>
+  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
+    <div class="ctl"><label for="resfile">Resource master</label><input type="file" id="resfile" accept=".xlsx,.xlsm,.csv,.tsv,.txt"></div>
+    <div class="ctl"><label>&nbsp;</label><button id="resclear">Clear resource master</button></div>
+  </div>
+  <div class="msg" id="resmsg"></div>
+</div>
+
 </div>
 <div class="foot" id="foot"></div>
 </div>
 <div class="tip" id="tip"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>const PEOPLE_RAW=[];</script>
 <script>
+/* Minimal .xlsx reader: zip + XML, no external library. Returns {SheetNames, data:{name:aoa}, hidden:{name:bool}} */
+async function readXlsxLocal(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("Not an .xlsx file (zip directory not found). Save it as .xlsx first.");
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const entries = {};
+  const td = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl));
+    entries[name] = {method, csize, off};
+    p += 46 + nl + el + cl;
+  }
+  async function file(name) {
+    const e = entries[name] || entries[name.replace(/^\//, "")];
+    if (!e) return null;
+    const ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true);
+    const data = u8.subarray(e.off + 30 + ln + le, e.off + 30 + ln + le + e.csize);
+    if (e.method === 0) return td.decode(data);
+    const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(ds).text();
+  }
+  const parse = s => new DOMParser().parseFromString(s, "application/xml");
+  const tags = (node, t) => node.getElementsByTagNameNS("*", t);
+  const sst = [];
+  const ss = await file("xl/sharedStrings.xml");
+  if (ss) for (const si of tags(parse(ss), "si")) sst.push([...tags(si, "t")].map(t => t.textContent).join(""));
+  const wb = parse(await file("xl/workbook.xml"));
+  const rels = parse(await file("xl/_rels/workbook.xml.rels"));
+  const relMap = {};
+  for (const r of tags(rels, "Relationship")) relMap[r.getAttribute("Id")] = r.getAttribute("Target");
+  const out = {SheetNames: [], data: {}, hidden: {}};
+  const colIdx = ref => { let c = 0; for (const ch of ref.replace(/[0-9]/g, "")) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  for (const sh of tags(wb, "sheet")) {
+    const name = sh.getAttribute("name");
+    const rid = sh.getAttribute("r:id") || [...sh.attributes].find(a => a.localName === "id")?.value;
+    let target = relMap[rid] || "";
+    target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
+    const xml = await file(target);
+    out.SheetNames.push(name);
+    out.hidden[name] = (sh.getAttribute("state") || "visible") !== "visible";
+    const aoa = [];
+    if (xml) {
+      for (const row of tags(parse(xml), "row")) {
+        const ri = parseInt(row.getAttribute("r")) - 1;
+        const arr = aoa[ri] = aoa[ri] || [];
+        for (const c of tags(row, "c")) {
+          const ref = c.getAttribute("r"), t = c.getAttribute("t");
+          const v = tags(c, "v")[0];
+          let val = null;
+          if (t === "s") val = v ? sst[parseInt(v.textContent)] : null;
+          else if (t === "inlineStr") val = [...tags(c, "t")].map(x => x.textContent).join("");
+          else if (t === "str" || t === "e") val = v ? v.textContent : null;
+          else if (t === "b") val = v ? v.textContent === "1" : null;
+          else val = v ? parseFloat(v.textContent) : null;
+          arr[colIdx(ref)] = val;
+        }
+      }
+    }
+    for (let i = 0; i < aoa.length; i++) if (!aoa[i]) aoa[i] = [];
+    out.data[name] = aoa;
+  }
+  return out;
+}
+
+/* ---------- resource master: internal/external and skill level --------- */
+const RES_ALIAS = {
+  rid:["resourceid"], name:["resourcename"], ie:["internalexternal"],
+  lvl:["skilllevel"], skill:["skill"], equip:["equipment"], loc:["location"], sup:["supplier"]
+};
+let RES = null;      // {map, supMean, sups, label, n, ext}
+function looksResource(hdr){
+  const i = resolveCols(hdr, RES_ALIAS);
+  return i.rid >= 0 && i.ie >= 0 && i.lvl >= 0;
+}
+function parseResourceTable(table, label){
+  const i = resolveCols(table[0], RES_ALIAS);
+  const map = Object.create(null), bySup = Object.create(null);
+  let n = 0, ext = 0;
+  for(let r = 1; r < table.length; r++){
+    const row = table[r];
+    if(!row) continue;
+    const rid = row[i.rid];
+    if(rid === null || rid === undefined || rid === "") continue;
+    const lv = Number(row[i.lvl]);
+    const rec = {
+      ie:    String(row[i.ie] ?? "").trim(),
+      lvl:   isFinite(lv) && lv > 0 ? lv : null,
+      skill: i.skill >= 0 ? String(row[i.skill] ?? "").trim() : "",
+      equip: i.equip >= 0 ? String(row[i.equip] ?? "").trim() : "",
+      loc:   i.loc   >= 0 ? String(row[i.loc]   ?? "").trim() : "",
+      sup:   i.sup   >= 0 ? String(row[i.sup]   ?? "").trim().toUpperCase() : ""
+    };
+    map[String(rid).trim()] = rec; n++;
+    if(/^ext/i.test(rec.ie)){
+      ext++;
+      if(rec.sup && rec.lvl != null) (bySup[rec.sup] || (bySup[rec.sup] = [])).push(rec.lvl);
+    }
+  }
+  const supMean = Object.create(null);
+  for(const k in bySup){ const a = bySup[k]; supMean[k] = a.reduce((x,y)=>x+y,0) / a.length; }
+  RES = {map, supMean, sups:Object.keys(supMean).sort(), label, n, ext};
+  return RES;
+}
+// A pooled account carries its supplier in its own name. Match it to the master's supplier
+// list on a whole word first, then on a four-letter stem. Nothing is hardcoded: whatever the
+// master lists is what can match, and what does not match is reported rather than guessed.
+function supplierFor(name){
+  if(!RES) return null;
+  const toks = String(name || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").split(" ").filter(Boolean);
+  for(const t of toks) for(const sp of RES.sups) if(sp.split(" ").includes(t)) return sp;
+  for(const t of toks){
+    if(t.length < 4) continue;
+    for(const sp of RES.sups) for(const w of sp.split(" "))
+      if(w.length >= 4 && w.slice(0,4) === t.slice(0,4)) return sp;
+  }
+  return null;
+}
+const LVL_BANDS = ["L1-2 developing","L3 proficient","L4 advanced","L5 expert","level not known"];
+function lvlBand(v){
+  if(v == null) return "level not known";
+  if(v < 2.5) return "L1-2 developing";
+  if(v < 3.5) return "L3 proficient";
+  if(v < 4.5) return "L4 advanced";
+  return "L5 expert";
+}
+let RES_STATS = null;   // {matched, est, none, noneHours, unmatched:[{name,hours}]}
+function enrichPeople(rows){
+  const st = {matched:0, est:0, none:0, noneHours:0, unmatched:[]};
+  rows.forEach(p => {
+    p.ie = null; p.lvl = null; p.lvlEst = false; p.skill = ""; p.equip = ""; p.sup = "";
+    if(!RES) return;
+    const m = RES.map[String(p.rid)];
+    if(m){
+      p.ie = /^ext/i.test(m.ie) ? "External" : "Internal";
+      p.lvl = m.lvl; p.skill = m.skill; p.equip = m.equip; p.sup = m.sup;
+      st.matched++; return;
+    }
+    if(p.pool){
+      p.ie = "External";
+      const sp = supplierFor(p.name);
+      if(sp){ p.sup = sp; p.lvl = RES.supMean[sp]; p.lvlEst = true; st.est++; return; }
+    }
+    st.none++; st.noneHours += (p.hours || 0);
+    st.unmatched.push({name:p.name, hours:p.hours || 0, pool:!!p.pool});
+  });
+  st.unmatched.sort((a,b)=>b.hours-a.hours);
+  RES_STATS = st;
+  return st;
+}
+
 /* ---------- model ---------------------------------------------------- */
 const COLS = ["name","site","group","dept","mgr","hours","projects","eff","main","ppm","cls","ws","plat","cPDAL","cOF","cPD","cTD","cSV"];
 const BASE_VINTAGE = "No extract loaded";
@@ -424,7 +612,7 @@ function setBaseline(rows, label){
 }
 function baselinePool(){
   if(!BASELINE) return null;
-  const base = EXCL_POOLS ? BASELINE.rows.filter(p=>!p.pool) : BASELINE.rows;
+  const base = filterWho(BASELINE.rows);
   if(!WS_ON.size) return base;
   // Two extracts can name workstreams differently. Filter the baseline only when its
   // whole vocabulary is one the current filter can speak, otherwise a partial overlap
@@ -455,15 +643,20 @@ function deltaMark(key, now, was, dec, suffix){
   return {cls, txt: sign + Math.abs(d).toFixed(dec ?? 1) + (suffix || ""), moved: true};
 }
 
-let EXCL_POOLS = true;
+let WHO = "int";   // int | all | ext
+function filterWho(list){
+  if(WHO === "ext") return list.filter(p => p.pool);
+  if(WHO === "all") return list;
+  return list.filter(p => !p.pool);
+}
 // The dedication view deliberately ignores the workstream filter: that filter selects by
 // a person's DOMINANT work type, so applying it here would bias the very split being measured.
 function baselineBase(){
   if(!BASELINE) return null;
-  return EXCL_POOLS ? BASELINE.rows.filter(p=>!p.pool) : BASELINE.rows;
+  return filterWho(BASELINE.rows);
 }
 function basePeople(){
-  return (EXCL_POOLS ? PEOPLE.filter(p=>!p.pool) : PEOPLE);
+  return filterWho(PEOPLE);
 }
 function pool(){
   const base = basePeople();
@@ -509,7 +702,10 @@ const KEYF = {
   dept: p=>String(p.dept||"(no department)").replace(/_/g," "),
   mgr:  p=>(p.mgr&&String(p.mgr).trim()? p.mgr : "no manager in file")+" │ "+p._skey,
   group:p=>p._skey+" │ "+titleGroup(p.group),
-  plat: p=>String(p.plat||"(none)")
+  plat: p=>String(p.plat||"(none)"),
+  lvl:  p=>lvlBand(p.lvl) + (p.lvlEst ? " (supplier estimate)" : ""),
+  skill:p=>String(p.skill||"(skill not known)"),
+  ie:   p=>String(p.ie||"(not known)") + (p.pool ? " pool" : "")
 };
 function titleGroup(g){
   g=String(g||"");
@@ -591,6 +787,21 @@ function renderKpis(){
     {key:"ded",  n:a.ded.toFixed(0)+"%", l:"work on a single main project", q:1, now:a.ded, was:b&&b.ded, dec:0, sfx:"pts"},
     {key:"rec",  n:a.rec.toFixed(1), l:`FTE of switching loss, ${(a.rec/2).toFixed(1)} at half Weinberg`, now:a.rec, was:b&&b.rec, dec:1}
   ];
+  if(RES){
+    const all = filterWho(PEOPLE).length ? PEOPLE : [];
+    const hAll = all.reduce((x,p)=>x+(p.hours||0),0);
+    const hExt = all.filter(p=>p.ie==="External").reduce((x,p)=>x+(p.hours||0),0);
+    const lv = a.list.filter(p=>p.lvl!=null);
+    const lvH = lv.reduce((x,p)=>x+(p.hours||0),0);
+    const mean = lvH ? lv.reduce((x,p)=>x+(p.hours||0)*p.lvl,0)/lvH : null;
+    const top = a.list.filter(p=>p.lvl!=null && p.lvl>=4.5).reduce((x,p)=>x+(p.hours||0),0);
+    k.push({key:"n", n: mean==null ? "n/a" : mean.toFixed(2),
+            l:"mean skill level of the hours shown, hours weighted", q:1, dec:2});
+    k.push({key:"n", n: a.hours ? Math.round(100*top/a.hours)+"%" : "n/a",
+            l:"of the hours shown are booked by level 5 experts", q:1, dec:0});
+    k.push({key:"n", n: hAll ? Math.round(100*hExt/hAll)+"%" : "n/a",
+            l:"of all booked hours sit on external accounts", q:1, dec:0});
+  }
   document.getElementById("kpis").innerHTML = k.map(x=>{
     const d = b ? deltaMark(x.key, x.now, x.was, x.dec, x.sfx ? " " + x.sfx : "") : "";
     const tr = d ? `<span class="trend ${d.cls}">${d.txt} vs baseline</span>` : "";
@@ -1030,6 +1241,80 @@ function renderDedication(){
 
 }
 
+function renderLevels(){
+  const box = document.getElementById("levels");
+  const note = document.getElementById("levnote");
+  const foot = document.getElementById("levfoot");
+  const sec = document.getElementById("levelsec");
+  if(!box) return;
+  if(!RES){
+    sec.style.display = PEOPLE.length ? "" : "none";
+    box.innerHTML = "";
+    note.innerHTML = "Load the resource master in the panel at the bottom and this section fills in: the same heat map, "
+      + "read by skill level instead of by site.";
+    foot.innerHTML = "";
+    return;
+  }
+  sec.style.display = "";
+  const m = document.getElementById("met").value;
+  const list = PEOPLE.filter(p => !p.pool);          // individuals only: a pool is not a person
+  const pools = PEOPLE.filter(p => p.pool);
+  const groups = [...new Set(list.map(p=>titleGroup(p.group)))].sort();
+  const bands = LVL_BANDS.filter(bn => list.some(p => lvlBand(p.lvl) === bn));
+  const cells = groupBy(list, p => lvlBand(p.lvl) + "\u0000" + titleGroup(p.group));
+  let h = "<table><thead><tr><th class='l'>Skill level</th>";
+  groups.forEach(g => h += `<th>${g}</th>`);
+  h += "<th>All groups</th></tr></thead><tbody>";
+  bands.forEach(bn => {
+    const brow = list.filter(p => lvlBand(p.lvl) === bn);
+    h += `<tr><td class="l" style="font-weight:600">${bn}</td>`;
+    groups.forEach(g => {
+      const c = cells.get(bn + "\u0000" + g);
+      if(!c){ h += `<td class="hc empty">&middot;</td>`; return; }
+      const ag = agg(c);
+      h += `<td class="hc"><span class="mx" data-v="${ag[m]??""}" data-m="${m}" data-k="${bn} │ ${g}">`
+         + `${fmt(ag[m],m)}<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE</small></span></td>`;
+    });
+    const ab = agg(brow);
+    h += `<td class="hc"><span class="mx" data-v="${ab[m]??""}" data-m="${m}" data-k="${bn}, all groups">`
+       + `${fmt(ab[m],m)}<small>${ab.n} people &middot; ${ab.fte.toFixed(1)} FTE</small></span></td></tr>`;
+  });
+  h += "</tbody></table>";
+  box.innerHTML = h;
+  box.querySelectorAll(".mx").forEach(el => {
+    const v = el.dataset.v === "" ? null : +el.dataset.v;
+    paint(el, v, m);
+    const key = el.dataset.k;
+    const sub = key.endsWith(", all groups")
+      ? list.filter(p => lvlBand(p.lvl) === key.replace(", all groups",""))
+      : list.filter(p => (lvlBand(p.lvl) + " │ " + titleGroup(p.group)) === key);
+    bindTip(el, tipHtml(key, agg(sub)));
+  });
+  const lv = list.filter(p => p.lvl != null);
+  const lvH = lv.reduce((x,p)=>x+(p.hours||0),0);
+  const mean = lvH ? lv.reduce((x,p)=>x+(p.hours||0)*p.lvl,0)/lvH : null;
+  const poolH = pools.reduce((x,p)=>x+(p.hours||0),0);
+  const poolLv = pools.filter(p => p.lvl != null);
+  const poolLvH = poolLv.reduce((x,p)=>x+(p.hours||0),0);
+  const poolMean = poolLvH ? poolLv.reduce((x,p)=>x+(p.hours||0)*p.lvl,0)/poolLvH : null;
+  note.innerHTML = `Named individuals only, coloured by <b>${MET[m].label.toLowerCase()}</b>, whatever is selected above. `
+    + `A pooled external account books for several people at once, so its project count is the pool's and not a person's: `
+    + `putting it in this grid would read as one very fragmented person. The ${pools.length} pooled accounts are summarised under the table instead.`;
+  foot.innerHTML =
+    `<b>Individuals.</b> ${list.length} people, ${Math.round(lvH).toLocaleString()} booked hours carry a level, `
+    + `mean ${mean == null ? "n/a" : mean.toFixed(2)} weighted by hours. `
+    + (pools.length
+        ? `<br><b>External pools.</b> ${pools.length} accounts, ${Math.round(poolH).toLocaleString()} hours, `
+          + `mean level ${poolMean == null ? "not known" : poolMean.toFixed(2)}, every one of them a supplier average rather than a person's own level.`
+        : "")
+    + (RES_STATS && RES_STATS.none
+        ? `<br><b>Without a level.</b> ${RES_STATS.none} accounts, ${Math.round(RES_STATS.noneHours).toLocaleString()} hours: `
+          + RES_STATS.unmatched.slice(0,6).map(u=>`${u.name} (${Math.round(u.hours).toLocaleString()} h)`).join(", ")
+          + (RES_STATS.unmatched.length > 6 ? ` and ${RES_STATS.unmatched.length-6} more` : "")
+          + ". Either the person is missing from the master, or the account name carries a supplier the master does not list."
+        : "");
+}
+
 function renderBars(){
   const list = pool();
   const css = getComputedStyle(document.documentElement);
@@ -1080,8 +1365,14 @@ function renderAll(){
   const pw = document.getElementById("poolwrap");
   if(pw){
     pw.style.display = (has && nPools) ? "flex" : "none";
-    const lbl = document.getElementById("poollabel");
-    if(lbl) lbl.textContent = `Exclude ${nPools} resource pools`;
+    const sel = document.getElementById("who");
+    if(sel){
+      const ext = sel.querySelector('option[value="ext"]');
+      const all = sel.querySelector('option[value="all"]');
+      const word = RES ? "external supplier pools" : "resource pools";
+      if(ext) ext.textContent = `${nPools} ${word} only`;
+      if(all) all.textContent = `Internal people and the ${nPools} ${word}`;
+    }
   }
   document.getElementById("emptystate").style.display = has ? "none" : "block";
   document.querySelectorAll(".sec, .secnote, .scroller, .controls, .cols, .bars, .legend, .legnote").forEach(el=>{
@@ -1104,13 +1395,14 @@ function renderAll(){
     document.getElementById("drill").innerHTML = "";
     document.getElementById("classes").innerHTML = "";
     document.getElementById("wstreams").innerHTML = "";
-    ["dedcats","dedhead","dedsg","dedsgleg","dedsglegnote","deddrill","dedspread"]
+    ["dedcats","dedhead","dedsg","dedsgleg","dedsglegnote","deddrill","dedspread","levels","levfoot"]
       .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ""; });
+    const ln = document.getElementById("levnote"); if(ln) ln.textContent = "";
     const dn = document.getElementById("dedneeds"); if(dn) dn.style.display = "none";
     renderFoot();
     return;
   }
-  renderKpis(); renderMatrix(); renderRank(); renderDrill(); renderBars(); renderDedication(); renderFoot();
+  renderKpis(); renderMatrix(); renderRank(); renderDrill(); renderBars(); renderDedication(); renderLevels(); renderFoot();
 }
 
 /* ---------- refresh ---------------------------------------------------- */
@@ -1352,21 +1644,30 @@ function aggregateRaw(table){
 }
 
 function pickSheet(wb){
-  const names = wb.SheetNames;
-  const scored = names.map(nm => {
-    const ws = wb.Sheets[nm];
-    const hdr = XLSX.utils.sheet_to_json(ws, {header:1, range:0, defval:null})[0] || [];
-    const ref = ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]) : null;
-    const rows = ref ? ref.e.r - ref.s.r : 0;
-    return {nm, hdr, rows, raw: looksRaw(hdr), pre: looksPrecomputed(hdr)};
+  const scored = wb.SheetNames.map(nm => {
+    const aoa = wb.data[nm] || [];
+    const hdr = aoa[0] || [];
+    return {nm, hdr, rows: aoa.length, hidden: !!wb.hidden[nm],
+            raw: looksRaw(hdr), pre: looksPrecomputed(hdr), res: looksResource(hdr)};
   });
-  const raw = scored.filter(s => s.raw).sort((a,b) => b.rows - a.rows);
-  if(raw.length) return raw[0];
-  const pre = scored.filter(s => s.pre).sort((a,b) => b.rows - a.rows);
-  if(pre.length) return pre[0];
-  return scored.sort((a,b) => b.rows - a.rows)[0];
+  const pickOf = flag => {
+    const vis = scored.filter(x => x[flag] && !x.hidden).sort((a,b)=>b.rows-a.rows);
+    if(vis.length) return vis[0];
+    const any = scored.filter(x => x[flag]).sort((a,b)=>b.rows-a.rows);
+    return any.length ? any[0] : null;
+  };
+  return pickOf("raw") || pickOf("pre") || pickOf("res")
+      || scored.slice().sort((a,b)=>b.rows-a.rows)[0];
 }
-
+function pickResourceSheet(wb){
+  const scored = wb.SheetNames.map(nm => {
+    const aoa = wb.data[nm] || [];
+    return {nm, aoa, rows: aoa.length, hidden: !!wb.hidden[nm], res: looksResource(aoa[0] || [])};
+  }).filter(x => x.res);
+  if(!scored.length) return null;
+  const vis = scored.filter(x => !x.hidden).sort((a,b)=>b.rows-a.rows);
+  return (vis.length ? vis : scored.sort((a,b)=>b.rows-a.rows))[0];
+}
 
 function sniffSep(text){
   const first = text.slice(0, 5000).split(/\r?\n/)[0] || "";
@@ -1425,7 +1726,7 @@ function tableToPrecomputed(table){
 function loadRows(rows, label){
   if(!rows.length) throw new Error("no usable rows after parsing");
   const first = !BASELINE;
-  PEOPLE = rows; FTE_H = +document.getElementById("fte").value; prep();
+  PEOPLE = rows; FTE_H = +document.getElementById("fte").value; enrichPeople(PEOPLE); prep();
   VINTAGE = label; openKey = null; DED_OPEN = null; WS_ON = new Set();
   if(first) setBaseline(rows, label);
   renderAll();
@@ -1463,29 +1764,57 @@ function handleTable(table, label, sheetName){
   throw new Error("that sheet has neither booking columns (Resource, Project Code, Total Hours) nor pre-computed metrics (Effective projects, Main project share)");
 }
 
-function readWorkbook(file, label){
-  if(typeof XLSX === "undefined"){
-    say("The spreadsheet reader did not load, so .xlsx cannot be opened here. Save the sheet as CSV and try again.", false);
-    return;
+async function readWorkbook(file, label){
+  say("Parsing the workbook. A large extract can take a few seconds.", true);
+  try{
+    const wb = await readXlsxLocal(await file.arrayBuffer());
+    const pick = pickSheet(wb);
+    if(!pick) throw new Error("no readable sheet found");
+    handleTable(wb.data[pick.nm], label, pick.nm);
+  }catch(e){
+    say("Could not read that workbook: " + e.message + ". Nothing was loaded.", false);
   }
-  const fr = new FileReader();
-  fr.onload = () => {
-    say("Parsing the workbook. A large extract can take a few seconds.", true);
-    setTimeout(() => {
-      try{
-        const wb = XLSX.read(new Uint8Array(fr.result), {type:"array", cellDates:true});
-        const pick = pickSheet(wb);
-        const table = XLSX.utils.sheet_to_json(wb.Sheets[pick.nm], {header:1, raw:true, defval:null});
-        handleTable(table, label, pick.nm);
-      }catch(e){
-        say("Could not read that workbook: " + e.message + ". Nothing was loaded.", false);
-      }
-    }, 40);
-  };
-  fr.onerror = () => say("The browser could not read that file.", false);
-  fr.readAsArrayBuffer(file);
+}
+async function readResourceFile(file){
+  try{
+    let table;
+    const low = file.name.toLowerCase();
+    if(low.endsWith(".csv") || low.endsWith(".tsv") || low.endsWith(".txt")){
+      table = csvToTable(String(await file.text()));
+      if(!looksResource(table[0])) throw new Error("that file has no Resource ID, Internal/External and Skill Level columns");
+    } else {
+      const wb = await readXlsxLocal(await file.arrayBuffer());
+      const pick = pickResourceSheet(wb);
+      if(!pick) throw new Error("no sheet with Resource ID, Internal/External and Skill Level columns");
+      table = pick.aoa;
+    }
+    const r = parseResourceTable(table, file.name.replace(/\.[^.]+$/, ""));
+    const st = PEOPLE.length ? enrichPeople(PEOPLE) : null;
+    renderAll();
+    sayRes(`<b>${r.n.toLocaleString()}</b> resources read, <b>${r.ext}</b> external across <b>${r.sups.length}</b> suppliers.`
+      + (st ? ` Joined to the extract: <b>${st.matched}</b> people by resource id, <b>${st.est}</b> external pooled accounts by supplier`
+            + (st.none ? `, <b>${st.none}</b> left without a level (${Math.round(st.noneHours).toLocaleString()} hours).` : ".")
+          : " Load a people extract and the join runs automatically."), true);
+  }catch(e){
+    sayRes("Could not read that file: " + e.message + ". Nothing was loaded.", false);
+  }
+}
+function sayRes(txt, ok){
+  const m = document.getElementById("resmsg");
+  if(m){ m.className = "msg " + (ok ? "ok" : "err"); m.innerHTML = txt; }
 }
 
+document.getElementById("resfile").addEventListener("change", ev=>{
+  const f = ev.target.files && ev.target.files[0];
+  if(f) readResourceFile(f);
+  ev.target.value = "";
+});
+document.getElementById("resclear").addEventListener("click", ()=>{
+  RES = null; RES_STATS = null;
+  if(PEOPLE.length) enrichPeople(PEOPLE);
+  renderAll();
+  sayRes("Resource master cleared. Skill level and the internal or external split are no longer shown.", true);
+});
 document.getElementById("file").addEventListener("change", ev=>{
   const f = ev.target.files && ev.target.files[0];
   if(!f) return;
@@ -1540,8 +1869,8 @@ if(sb) sb.onclick = ()=>{ if(!PEOPLE.length) return;
   renderAll(); say("Baseline set to what is loaded now. Load another extract to see the movement.", true); };
 const cb = document.getElementById("clrbl");
 if(cb) cb.onclick = ()=>{ BASELINE = null; renderAll(); say("Baseline cleared.", true); };
-const pc = document.getElementById("pools");
-if(pc) pc.addEventListener("change", ()=>{ EXCL_POOLS = pc.checked; openKey=null; DED_OPEN=null; WS_ON=new Set(); renderAll(); });
+const pc = document.getElementById("who");
+if(pc) pc.addEventListener("change", ()=>{ WHO = pc.value; openKey=null; DED_OPEN=null; WS_ON=new Set(); renderAll(); });
 const dmsel = document.getElementById("dedmet");
 if(dmsel) dmsel.addEventListener("change", ()=>{ renderDedication(); });
 ["grp","met","minn","names"].forEach(id=>{
