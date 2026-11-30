@@ -104,6 +104,46 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
 .sitenav .conf{color:#8FA8CC;font-size:11px;padding:10px 2px 10px 10px;white-space:nowrap}
 @media print{.sitenav{display:none}}
 @media(max-width:760px){.sitenav .conf{display:none}}
+/* ---- phones and small tablets -------------------------------------------
+   The page is built around wide tables. On a narrow screen a table whose
+   min-content width exceeds the viewport drags the whole document sideways,
+   so the reader scrolls the page to read a row and loses the headings. Below
+   820px every table becomes its own horizontally scrollable block: the page
+   itself never scrolls sideways, each table does. Controls stack, padding
+   comes in, and nothing is left under 11px or under a 36px tap target.     */
+@media(max-width:820px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .wrap,main,section{min-width:0}
+  section{padding:12px 12px;border-radius:5px}
+  h1{font-size:19px}h2{font-size:15px}
+  table{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    white-space:nowrap;font-size:12px}
+  table thead,table tbody,table tr{white-space:nowrap}
+  .scroll{max-height:none;overflow:visible;border:0;border-radius:0}
+  .scroll table{border:1px solid var(--line);border-radius:4px}
+  th,td{padding:5px 7px}
+  .grid,.g2,.g3,.g4{grid-template-columns:1fr!important}
+  .row{gap:6px}
+  .row>*{min-width:0}
+  label.f{font-size:11px}
+  input,select,button,.btn{min-height:36px;font-size:13px}
+  input[type=range]{min-height:28px}
+  .kpi .v{font-size:19px}.kpi .l{font-size:11px}
+  .note,.secnote{font-size:11.5px}
+  svg{max-width:100%;height:auto}
+  #advLog{max-height:420px}
+  .advlog .you{margin-left:8%}
+  #pop{max-width:min(340px,92vw)}
+  #gloss{padding:10px}#gloss .box{padding:14px}
+  .sz,.pc,.chip{font-size:10.5px}
+  /* The help markers are a tap target on a phone, not a hover target. */
+  .info{width:20px;height:20px;font-size:11.5px;margin-left:6px;vertical-align:-2px}
+}
+@media(max-width:820px){
+  /* A sideways-scrollable table needs to say so, or it reads as cut off. */
+  .scroll::after,.swipe::after{content:"Swipe sideways to see the rest of the table";
+    display:block;font-size:10.5px;color:var(--muted);margin:3px 0 10px}
+}
 </style>
 </head>
 <body>
@@ -758,6 +798,7 @@ function render() {
   renderDisc(R);
   window._last = R;
   embedPost(R);
+  fitCharts();
 }
 
 /* Demand by discipline. This is the table the per-function view rests on: it says how much
@@ -1732,6 +1773,35 @@ function embedPost(R){
   if(window.parent === window) return;
   try { const s = embedSummary(R); if(s) window.parent.postMessage({type:"sidel-waterline", payload:s}, "*"); } catch(e){}
 }
+
+
+/* On a narrow screen a chart drawn for 900px and squeezed into 320 renders its
+   labels at about a third of their size, which is not a chart any more. Charts
+   wider than the screen keep their drawn size and scroll inside their own box;
+   narrow ones still fit and are left alone. */
+function fitCharts(){
+  const narrow = document.documentElement.clientWidth <= 820;
+  document.querySelectorAll("svg[viewBox]").forEach(sv => {
+    const box = sv.parentElement; if(!box) return;
+    const vbw = parseFloat((sv.getAttribute("viewBox")||"").split(/[\s,]+/)[2]) || 0;
+    if(narrow && vbw > box.clientWidth + 8){
+      sv.style.minWidth = vbw + "px";
+      box.style.overflowX = "auto";
+      box.style.webkitOverflowScrolling = "touch";
+      if(!box.dataset.swipe){ box.dataset.swipe = "1";
+        const h = document.createElement("div");
+        h.textContent = "Swipe sideways to see the whole chart";
+        h.style.cssText = "font-size:10.5px;color:#5A5A5A;margin:2px 0 6px";
+        h.className = "swipehint";
+        box.insertAdjacentElement("afterend", h); }
+    } else {
+      sv.style.minWidth = "";
+      if(box.dataset.swipe){ box.style.overflowX = ""; delete box.dataset.swipe;
+        const n = box.nextElementSibling; if(n && n.className === "swipehint") n.remove(); }
+    }
+  });
+}
+window.addEventListener("resize", fitCharts);
 
 /* ---------------- macro view ---------------- */
 let UNIT = "fte";
