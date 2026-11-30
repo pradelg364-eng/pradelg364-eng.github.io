@@ -757,6 +757,7 @@ function render() {
   $("tCap").innerHTML = html;
   renderDisc(R);
   window._last = R;
+  embedPost(R);
 }
 
 /* Demand by discipline. This is the table the per-function view rests on: it says how much
@@ -1668,6 +1669,68 @@ function advAsk(t) {
   let out; try { out = advise(t); } catch (e) { out = `That broke the engine: ${esc(e.message)}. The question is a bug report, not your fault.`; }
   advPost("bot", out || "Nothing to say about that.");
   $("advIn").value = "";
+}
+
+
+/* ---------- embed bridge ---------------------------------------------
+   When this page runs inside an iframe it posts the portfolio picture to the
+   parent after every render, so a host application can answer questions about
+   the water line without re-reading the files. Nothing is posted when the page
+   is opened directly. The payload carries projects, not people. */
+function embedSummary(R){
+  if(!R || !R.cap || !R.cap.length) return null;
+  const D = macroData(R);
+  const t = x => ({fte:+x.fte.toFixed(2), hours:Math.round(x.h), eur:Math.round(x.eur)});
+  const proj = q => ({
+    name: q.name, site: q.site, bucket: q.bucket, bucketLabel: q.bucketLabel, segment: q.seg,
+    platform: q.platform, owner: q.owner, code: q.code, mandatory: !!q.mand,
+    fte: +q.fte.toFixed(2), remainingHours: Math.round(q.effH || 0), eur: Math.round(q.eur || 0),
+    benefitSize: q.bSize, effortSize: q.eSize, priorityClass: q.pc,
+    benefitScored: !!q.bScored, valueKEur: Math.round(q.val || 0),
+    strategicFit: q.fit, riskIfNotDone: q.risk, rank: q.rank || null, cumulativeFte: q.cum ? +q.cum.toFixed(2) : null,
+    disciplineSplit: (q.split && q.split.w || []).map(w => ({discipline: w.lab, function: FN_SHORT[w.fn] || w.fn, share: +(w.share*100).toFixed(0)})),
+    splitBasis: (q.split && SPLIT_SRC[q.split.src]) || "not assigned"
+  });
+  const live = R.reqs.filter(q => q.status !== "excl");
+  const fns = [...new Set(R.cap.map(r => r.fn))];
+  let solver = null;
+  try { const S = solveValue(R); solver = {
+    rankedValueKEur: Math.round(S.valNow), bestValueKEur: Math.round(S.valBest),
+    gainKEur: Math.round(S.valBest - S.valNow),
+    wouldAdd: S.adds.map(q => q.name), wouldDrop: S.drops.map(q => q.name) }; } catch(e){}
+  const rawPdal = R.cap.reduce((a, r) => a + r.fte * r.pdal, 0);
+  return {
+    source: "engineering 2027 waterline", perimeter: R.fn,
+    assumptions: {reservePct: +(R.reserve*100).toFixed(1), orderVolumePct: num($("sVol").value),
+      pdalChangePct: num($("sPdalChg").value), pdalSizedFrom: $("sPdalSrc").value,
+      hoursPerFteEu: num($("sHEU").value), hoursPerFteIeh: num($("sHIEH").value),
+      inferSplitFromPeers: $("sInfer").value === "yes"},
+    capacity: t(D.cap), reserve: t(D.res), orderFulfilment: t(D.of), service: t(D.sv),
+    pdalAndRangeCompletion: t(D.pdal), mandatory: t(D.mand), room: t(D.room),
+    funded: t(D.above), belowTheLine: t(D.below),
+    overAskRatio: D.room.fte > 0 ? +((D.above.fte + D.below.fte) / D.room.fte).toFixed(2) : null,
+    /* Each lever, in FTE of room per point. This is what "increase the bandwidth" means here. */
+    leversFtePerPoint: {pdalChange: +(rawPdal/100).toFixed(2), reserve: +(R.capFte/100).toFixed(2),
+      orderVolume: +(R.cap.reduce((a,r)=>a+r.fte*(r.ne+r.sv),0)/100).toFixed(2)},
+    externalsInPlanFte: +R.extFte.toFixed(1),
+    byFunction: fns.map(f => { const tm = R.teamRoom(r => r.fn === f);
+      const ask = live.reduce((a,q)=>a+q.fte*fnShare(q,f),0);
+      const prot = live.filter(q=>q.status==="prot").reduce((a,q)=>a+q.fte*fnShare(q,f),0);
+      return {function: FN_SHORT[f] || f, capacityFte: +tm.fte.toFixed(1), roomFte: +(tm.avail-tm.line0-tm.pdal).toFixed(1),
+        rankedAskFte: +(ask-prot).toFixed(1), gapFte: +((tm.avail-tm.line0-tm.pdal)-(ask-prot)).toFixed(1)}; }),
+    splitCoverage: {declaredFte: +R.splitCov.decFte.toFixed(1), observedFte: +R.splitCov.obsFte.toFixed(1),
+      inferredFte: +R.splitCov.infFte.toFixed(1), totalFte: +R.splitCov.fte.toFixed(1)},
+    /* The two lists the host needs to say WHICH projects a bigger bandwidth would buy. */
+    belowTheLineProjects: R.ranked.filter(q => q.status === "below").map(proj),
+    fundedProjects: R.ranked.filter(q => q.status === "above").map(proj),
+    protectedProjects: R.b1.map(proj),
+    solver,
+    note: "Projects, not people. Every figure is computed from the loaded plan and request files under the assumptions listed."
+  };
+}
+function embedPost(R){
+  if(window.parent === window) return;
+  try { const s = embedSummary(R); if(s) window.parent.postMessage({type:"sidel-waterline", payload:s}, "*"); } catch(e){}
 }
 
 /* ---------------- macro view ---------------- */

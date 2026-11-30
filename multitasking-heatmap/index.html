@@ -1590,7 +1590,62 @@ function renderAll(){
     return;
   }
   renderKpis(); renderMatrix(); renderRank(); renderDrill(); renderBars(); renderDedication(); renderLevels(); renderFoot();
+  embedPost();
 }
+
+/* ---------- embed bridge ---------------------------------------------
+   When this page runs inside an iframe, it posts a compact picture of what is
+   loaded to the parent after every render, so a host application can reason
+   about it without re-reading the extract. Nothing is posted when the page is
+   opened directly. No individual ever leaves: the bridge carries department
+   and skill-level aggregates only, never a person, a name or a manager. */
+function embedSummary(){
+  const live = filterWho(PEOPLE);
+  if(!live.length) return null;
+  const tot = a => a.reduce((x,p)=>x+(p.hours||0),0);
+  const wmean = (a,f) => { let n=0,d=0; a.forEach(p=>{const v=f(p); if(v!=null){n+=(p.hours||0)*v; d+=(p.hours||0);}}); return d? +(n/d).toFixed(3) : null; };
+  const roll = key => {
+    const m = new Map();
+    live.forEach(p => { const k = String(p[key]||"(not given)"); (m.get(k) || m.set(k,[]).get(k)).push(p); });
+    return [...m.entries()].map(([k,a]) => ({
+      key: k, people: a.length, fte: +(tot(a)/FTE_H).toFixed(2), hours: Math.round(tot(a)),
+      index: wmean(a,p=>p._mi), effectiveProjects: wmean(a,p=>p.eff),
+      mainProjectShare: wmean(a,p=>p.main), parallelPerMonth: wmean(a,p=>p.ppm),
+      skillLevel: wmean(a,p=>p.lvl), skillLevelIsEstimate: a.some(p=>p.lvlEst),
+      heavyMultitaskers: a.filter(p=>p._heavy).length, dedicated: a.filter(p=>p._ded).length,
+      externalPools: a.filter(p=>p.pool).length,
+      fteAtStake: +a.reduce((x,p)=>x+(p._rec||0),0).toFixed(2)
+    })).sort((a,b)=>b.fte-a.fte);
+  };
+  const lvlRoll = () => {
+    const m = new Map();
+    live.forEach(p => { const k = lvlBand(p.lvl); (m.get(k) || m.set(k,[]).get(k)).push(p); });
+    return [...m.entries()].map(([k,a]) => ({band:k, people:a.length, fte:+(tot(a)/FTE_H).toFixed(2),
+      index: wmean(a,p=>p._mi), estimated: a.filter(p=>p.lvlEst).length})).sort((a,b)=>a.band.localeCompare(b.band));
+  };
+  const clsRoll = () => {
+    const m = new Map();
+    live.forEach(p => { const k = String(p.cls||"(not given)"); (m.get(k)||m.set(k,[]).get(k)).push(p); });
+    return [...m.entries()].map(([k,a]) => ({dedicationClass:k, people:a.length, fte:+(tot(a)/FTE_H).toFixed(2)}))
+      .sort((a,b)=>a.dedicationClass.localeCompare(b.dedicationClass));
+  };
+  return {
+    source: "multitasking heat map", vintage: VINTAGE, hoursPerFte: FTE_H,
+    people: live.length, externalPools: live.filter(p=>p.pool).length,
+    hours: Math.round(tot(live)), fte: +(tot(live)/FTE_H).toFixed(1),
+    meanIndex: wmean(live,p=>p._mi), meanSkillLevel: wmean(live,p=>p.lvl),
+    fteAtStake: +live.reduce((x,p)=>x+(p._rec||0),0).toFixed(1),
+    namesAreCoded: /names coded/i.test(String(VINTAGE||"")),
+    byDepartmentGroup: roll("group"), byDepartment: roll("dept"), bySite: roll("site"),
+    bySkillBand: lvlRoll(), byDedicationClass: clsRoll(),
+    note: "Department and skill-level aggregates only. No individual, name or manager is included."
+  };
+}
+function embedPost(){
+  if(window.parent === window) return;
+  try { const s = embedSummary(); if(s) window.parent.postMessage({type:"sidel-heatmap", payload:s}, "*"); } catch(e){}
+}
+
 
 /* ---------- refresh ---------------------------------------------------- */
 function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
