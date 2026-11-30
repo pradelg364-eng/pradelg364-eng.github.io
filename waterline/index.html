@@ -41,13 +41,14 @@ tr.prot td{background:#EEF6E6}
 tr.cutline td{border-top:3px solid var(--or)}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:bold;color:#fff}
 .sz{display:inline-block;min-width:22px;text-align:center;padding:0 4px;border-radius:3px;font-size:11px;font-weight:bold;background:#E7EEF8;color:#003382;margin-right:2px}
-.pc{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;color:#fff}.p1{background:#006100}.p2{background:#669900}.p3{background:#FF9900}.p4{background:#E64B00}.p5{background:#C00000}
+.pc{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;color:#fff}
+.p1{background:#006100}.p2{background:#669900}.p3{background:#FF9900;color:#1A1A1A}.p4{background:#E64B00}.p5{background:#C00000}
 .grp{margin-top:18px;border-top:2px solid var(--navy);padding-top:6px}.grp h3{margin:4px 0}
 table.mx td,table.mx th{text-align:center;padding:6px 10px}table.mx td{color:#fff;font-weight:bold;min-width:90px}
 .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px}.card h3{margin:0 0 6px;font-size:14px;color:var(--navy)}
 .btn.unit{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:4px 12px}.btn.unit.on{background:var(--navy);color:#fff}
 .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:4px}.lg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
-.t-above{background:var(--blue)}.t-below{background:var(--or)}.t-prot{background:var(--green)}.t-excl{background:var(--grey)}
+.t-above{background:#1565C0}.t-below{background:var(--or)}.t-prot{background:#4F7A00}.t-excl{background:#6B6B6B}
 .scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:4px}
 .note{color:var(--muted);font-size:12px;margin:6px 0 0}
 .files{font-size:12px;color:var(--muted);margin-top:8px}
@@ -60,7 +61,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 20px}
 /* discipline split chips */
 .chip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:10.5px;font-weight:bold;margin:1px 3px 1px 0;white-space:nowrap;background:#fff;color:var(--muted);cursor:help}
 .chip.ok{border-color:var(--green);color:var(--green);background:#F4F9EC}
-.chip.warnchip{border-color:var(--or);color:var(--or);background:#FFF1EA}
+.chip.warnchip{border-color:var(--or);color:#A33500;background:#FFF1EA}
 .chip.obs{border-color:var(--blue2);color:var(--blue2);background:#EEF4FB}
 .chip.inf{border-color:var(--grey);color:var(--muted);background:#F7F7F7;font-style:italic}
 /* help popovers */
@@ -90,7 +91,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
 .advlog .bot th{font-size:11.5px;padding:4px 6px}
 .advlog .bot td{font-size:11.5px}
 .advlog .sys{background:var(--panel);color:var(--muted);font-size:12px}
-.banner b{color:var(--or)}.banner.ok b{color:var(--green)}
+.banner b{color:#A33500}.banner.ok b{color:var(--green)}
 </style>
 <style id="sitenav-css">
 .sitenav{display:flex;align-items:center;gap:2px;background:#003382;padding:0 14px;font-family:Arial,Helvetica,sans-serif;
@@ -496,7 +497,7 @@ const DISC = [
   ["auto", /automation|electric/, "AUTOMATION / ELECTRICAL / HMI",  "Automation and electrical","#00A0B0"],
   ["soft", /software|hmi/,        "AUTOMATION / ELECTRICAL / HMI",  "Software and HMI",         "#9C27B0"],
   ["proc", /process|lab/,         "DESIGN MANAGEMENT & MECHANICAL", "Process and lab",          "#669900"],
-  ["doc",  /document/,            "CTO & DOCUMENTATION",            "Documentation",            "#FF9900"]
+  ["doc",  /document/,            "CTO & DOCUMENTATION",            "Documentation",            "#A86400"]
 ];
 const DISC_BY_K = Object.fromEntries(DISC.map(d => [d[0], d]));
 function parseReqWorkbook(wb, fname) {
@@ -858,12 +859,14 @@ function renderGroups(R) {
   const incl = $("sGProt").value === "yes";
   const pool = [...(incl ? R.b1 : []), ...R.ranked];
   // matrix
+  // Amber cannot carry white text, so the P3 cell takes near-black ink instead.
   const pcol = {1: "#006100", 2: "#669900", 3: "#FF9900", 4: "#E64B00", 5: "#C00000"};
+  const pink = {3: "#1A1A1A"};
   let mx = `<table class="mx"><tr><th>Benefit \\ Effort</th>${SIZES.map(e => `<th>Effort ${e}</th>`).join("")}</tr>`;
   [...SIZES].reverse().forEach(b => {
     mx += `<tr><th>Benefit ${b}</th>` + SIZES.map(e => {
       const qs = pool.filter(q => q.bSize === b && q.eSize === e); const p = pClass(b, e);
-      return `<td style="background:${pcol[p]}">P${p}<div style="font-weight:normal;font-size:11px">${qs.length} req, ${fmt(qs.reduce((a, q) => a + q.fte, 0), 1)} FTE</div></td>`;
+      return `<td style="background:${pcol[p]};color:${pink[p] || "#fff"}">P${p}<div style="font-weight:normal;font-size:11px">${qs.length} req, ${fmt(qs.reduce((a, q) => a + q.fte, 0), 1)} FTE</div></td>`;
     }).join("") + "</tr>";
   });
   $("matrix").innerHTML = pool.length ? mx + "</table>" : '<p class="note">Load request forms to see the matrix.</p>';
@@ -924,10 +927,10 @@ td.n,th.n{text-align:right}
 tr.below td{background:#FFF1EA}
 tr.prot td{background:#EEF6E6}
 .tag{display:inline-block;padding:0 5px;border-radius:9px;font-size:9px;font-weight:bold;color:#fff}
-.t-above{background:#3399FF}.t-below{background:#E64B00}.t-prot{background:#669900}.t-excl{background:#808080}
+.t-above{background:#1565C0}.t-below{background:#E64B00}.t-prot{background:#4F7A00}.t-excl{background:#6B6B6B}
 .sz{display:inline-block;min-width:16px;text-align:center;padding:0 3px;border-radius:3px;font-size:9px;font-weight:bold;background:#E7EEF8;color:#003382;margin-right:2px}
 .pc{display:inline-block;padding:0 4px;border-radius:3px;font-size:9px;font-weight:bold;color:#fff}
-.p1{background:#006100}.p2{background:#669900}.p3{background:#FF9900}.p4{background:#E64B00}.p5{background:#C00000}
+.p1{background:#006100}.p2{background:#669900}.p3{background:#FF9900;color:#1A1A1A}.p4{background:#E64B00}.p5{background:#C00000}
 .warn{color:#E64B00;font-weight:bold}
 .grp{margin-top:12px;border-top:2px solid #003382;padding-top:4px;break-inside:auto}
 .grp h3{break-after:avoid}

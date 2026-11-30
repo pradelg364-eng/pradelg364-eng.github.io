@@ -205,15 +205,29 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   svg{max-width:100%;height:auto}
 }
 /* numbered sections, the same shape as the waterline */
-.appsec{background:#fff;border:1px solid var(--line,#e2e2e2);border-radius:6px;padding:16px 18px;margin:0 0 16px}
-.appsec > h2.num{margin:0 0 4px;font-size:16px;color:#003382;border:0;padding:0;letter-spacing:0}
+.appsec{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:0 0 16px;color:var(--ink)}
+.appsec > h2.num{margin:0 0 4px;font-size:16px;color:var(--navy);border:0;padding:0;letter-spacing:0}
 .appsec .secnote.lead{margin:0 0 12px;max-width:none}
 .appsec h2.sec:first-of-type{margin-top:4px}
 .appsec .controls{margin-top:0}
-.secjump{display:flex;gap:2px;flex-wrap:wrap;background:#F2F2F2;border:1px solid #D9D9D9;border-radius:6px;padding:4px 6px;margin:0 0 16px;font-size:12.5px}
-.secjump a{color:#003382;text-decoration:none;padding:5px 10px;border-radius:4px;white-space:nowrap}
-.secjump a:hover{background:#fff}
+.secjump{display:flex;gap:2px;flex-wrap:wrap;background:var(--surface-3);border:1px solid var(--line);border-radius:var(--radius);padding:4px 6px;margin:0 0 16px;font-size:12.5px}
+.secjump a{color:var(--navy);text-decoration:none;padding:5px 10px;border-radius:4px;white-space:nowrap}
+.secjump a:hover{background:var(--surface)}
 @media print{.secjump{display:none}}
+
+/* Last in the sheet on purpose: these must beat the light-mode rules above.
+   The brand navy is unreadable on a dark surface, and a link with no colour
+   falls back to the browser's default blue, which is just as bad. */
+@media (prefers-color-scheme: dark){
+  .appsec > h2.num{color:var(--blue)}
+  .secjump a{color:var(--blue)}
+  .swipehint{color:var(--ink-3)}
+  .panel a,.secnote a,.appsec a:not(.sitenav a):not(.secjump a){color:var(--blue)}
+  a:link,a:visited{color:var(--blue)}
+  .sitenav a:link,.sitenav a:visited{color:#C9D9F0}
+  .sitenav a[aria-current="page"]{color:#fff}
+  .sitenav .brand{color:#fff}
+}
 </style>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
@@ -1646,7 +1660,7 @@ function fitCharts(){
       if(!box.dataset.swipe){ box.dataset.swipe = "1";
         const h = document.createElement("div");
         h.textContent = "Swipe sideways to see the whole chart";
-        h.style.cssText = "font-size:10.5px;color:#5A5A5A;margin:2px 0 6px";
+        h.style.cssText = "font-size:10.5px;margin:2px 0 6px";
         h.className = "swipehint";
         box.insertAdjacentElement("afterend", h); }
     } else {
