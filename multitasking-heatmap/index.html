@@ -169,6 +169,16 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 .sitenav .conf{color:#8FA8CC;font-size:11px;padding:10px 2px 10px 10px;white-space:nowrap}
 @media print{.sitenav{display:none}}
 @media(max-width:760px){.sitenav .conf{display:none}}
+/* numbered sections, the same shape as the waterline */
+.appsec{background:#fff;border:1px solid var(--line,#e2e2e2);border-radius:6px;padding:16px 18px;margin:0 0 16px}
+.appsec > h2.num{margin:0 0 4px;font-size:16px;color:#003382;border:0;padding:0;letter-spacing:0}
+.appsec .secnote.lead{margin:0 0 12px;max-width:none}
+.appsec h2.sec:first-of-type{margin-top:4px}
+.appsec .controls{margin-top:0}
+.secjump{display:flex;gap:2px;flex-wrap:wrap;background:#F2F2F2;border:1px solid #D9D9D9;border-radius:6px;padding:4px 6px;margin:0 0 16px;font-size:12.5px}
+.secjump a{color:#003382;text-decoration:none;padding:5px 10px;border-radius:4px;white-space:nowrap}
+.secjump a:hover{background:#fff}
+@media print{.secjump{display:none}}
 </style>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
@@ -180,19 +190,57 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   <div class="vintage"><span class="dot"></span><span id="vintage">No extract loaded</span></div>
 </header>
 
-<div class="kpis" id="kpis"></div>
-<div class="baseline" id="blbar" style="display:none">
-  <span class="bl" id="bltext"></span>
-  <button id="setbl">Set current as baseline</button>
-  <button id="clrbl">Clear baseline</button>
-</div>
-<div class="panel" id="emptystate" style="margin-top:18px;border-left:3px solid var(--orange)">
-  <h3>Nothing loaded yet</h3>
-  <p>This page ships with no data in it. Pick your per-person hours file in the panel at the bottom and the whole heat map, the rankings and the manager drill-down are computed here, in this browser tab.</p>
-  <p>Close the tab and the data is gone. Nothing is written to disk, to storage or to any server.</p>
+
+<nav class="secjump">
+  <a href="#sec1">1. Data</a><a href="#sec2">2. Assumptions</a><a href="#sec3">3. Macro view</a>
+  <a href="#sec4">4. Multitasking</a><a href="#sec5">5. Dedication by activity</a><a href="#secm">Method</a>
+</nav>
+
+<section class="appsec" id="sec1">
+  <h2 class="num">1. Data</h2>
+  <div class="secnote lead">Nothing is uploaded. Every file you pick is read in this browser tab and is gone when you close it.</div>
+<div id="refresh">
+<div class="secnote">The page recomputes the whole heat map in your browser. The file you pick is read locally and is never uploaded, stored or sent anywhere.</div>
+<div class="panel">
+  <h3>Load a people file</h3>
+  <p>One workbook can carry both: if the file also holds a resource-master tab, it is read in the same pass and the join is done before the first chart draws, so the second panel is only needed when the two arrive as separate files.</p>
+  <p>Accepts the <b>raw booking extract</b> as an .xlsx straight from the hours system, or a per-person file as .xlsx, .csv or .json. The page works out which one it is from the column headers. Column names are matched loosely, so header order does not matter. Required columns:
+  <code>Name</code>, <code>Site</code>, <code>Department group</code>, <code>Department</code>, <code>Manager</code>, <code>Hours YTD</code>, <code>Projects</code>, <code>Effective projects</code>, <code>Main project share</code>, <code>Projects per month</code>, <code>Dedication class</code>, <code>Main workstream</code>, <code>Main platform</code>.</p>
+  <p>For a <b>raw booking extract</b> it needs instead: <code>Resource</code>, <code>Project Code</code>, <code>Total Hours</code>, and ideally <code>Resource Description</code>, <code>Department</code>, <code>Department Group</code>, <code>Manager</code>, <code>Catalog</code>, <code>Typology</code> and the clock-in date. It then derives every metric itself: one row per person, effective projects, main project share, parallel projects per month and dedication class.</p>
+  <p>Main project share may be a fraction or a percentage, both are handled. FTE uses 1,270 hours per year to date; change it in section 2 if the baseline moves.</p>
+  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
+    <div class="ctl"><label for="file">Extract or people file</label><input type="file" id="file" accept=".xlsx,.xlsm,.csv,.json,.tsv,.txt"></div>
+    <div class="ctl"><label>&nbsp;</label><button id="builtin">Use the current data</button></div>
+    <div class="ctl"><label>&nbsp;</label><button id="reset">Clear loaded data</button></div>
+  </div>
+  <p style="margin:8px 0 0;font-size:12px"><b>Use the current data</b> loads the extract and the resource master of 30 November 2026 that are built into this page, so you can look at it without any file. Individual and manager names are shown as codes there; drop the real extract above to see the real names.</p>
+  <p style="margin:6px 0 0;font-size:12px">Template: <a href="SIDEL_ENG_Hours_TEMPLATE.xlsx" download>hours booked, empty</a>. The filled extract is not published here: it names every person, their manager and what they worked on.</p>
+  <div class="msg" id="msg"></div>
+  <div id="prov" style="font-size:11.5px;color:var(--ink-3);margin-top:8px"></div>
 </div>
 
+<div class="panel">
+  <h3>Load the resource master, optional</h3>
+  <p>Adds <b>internal or external</b> and <b>skill level</b> to every person, and with them the skill level views. The file needs <code>Resource ID</code>, <code>Internal/External</code> and <code>Skill Level</code>, and uses <code>SKILL</code>, <code>Equipment</code>, <code>Location</code> and <code>Supplier</code> when they are there. Load it in any order: the join runs whenever either file changes.</p>
+  <p>An external pooled account books under one identifier for several people, so it carries no individual and no individual level. The page reads the supplier out of the account name, matches it to the master and uses that supplier's mean level, marked as an estimate everywhere it appears. Accounts it cannot match are listed rather than guessed.</p>
+  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
+    <div class="ctl"><label for="resfile">Resource master</label><input type="file" id="resfile" accept=".xlsx,.xlsm,.csv,.tsv,.txt"></div>
+    <div class="ctl"><label>&nbsp;</label><button id="resclear">Clear resource master</button></div>
+  </div>
+  <p style="margin:6px 0 0;font-size:12px">Template: <a href="SIDEL_ENG_Resources_TEMPLATE.xlsx" download>resource master, empty</a>. The filled file names every resource, so it stays off this page.</p>
+  <div class="msg" id="resmsg"></div>
+</div>
+
+</div>
+
+</section>
+
+<section class="appsec" id="sec2">
+  <h2 class="num">2. Assumptions</h2>
+  <div class="secnote lead">What each figure counts and how it is grouped. Change anything here and the whole page recomputes.</div>
 <div class="controls">
+  <div class="ctl"><label for="fte">Hours per FTE, for the FTE conversion</label>
+    <select id="fte"><option value="1270">1270, year to date</option><option value="1525">1525, full year</option><option value="1600">1600</option></select></div>
   <div class="ctl" style="max-width:360px"><label>Workstreams included</label>
     <div id="pop" class="wsbox"></div></div>
   <div class="ctl"><label for="grp">Group rows by</label>
@@ -231,17 +279,23 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   <label class="chk"><input type="checkbox" id="names" checked> Show individual names</label>
 </div>
 
-<h2 class="sec">Site against department group</h2>
-<div class="secnote">Every cell carries its value, so the colour is a reading aid and never the only encoding. Hover a cell for the figures behind it.</div>
-<div class="matrix" id="matrix"></div>
-<div class="legend" id="legend"></div>
-<div class="legnote" id="legnote"></div>
 
-<h2 class="sec" id="rankTitle">Ranked cells</h2>
-<div class="secnote">Click any row to open the teams and, where allowed, the people inside it. Click a column heading to sort.</div>
-<div class="scroller"><table id="rank"><thead></thead><tbody></tbody></table></div>
-<div id="ranklvleg"></div>
-<div id="drill"></div>
+</section>
+
+<section class="appsec" id="sec3">
+  <h2 class="num">3. Macro view</h2>
+  <div class="secnote lead">The scale of the thing: how many people, how much time, and how the population splits across dedication classes and workstreams.</div>
+<div class="kpis" id="kpis"></div>
+<div class="baseline" id="blbar" style="display:none">
+  <span class="bl" id="bltext"></span>
+  <button id="setbl">Set current as baseline</button>
+  <button id="clrbl">Clear baseline</button>
+</div>
+<div class="panel" id="emptystate" style="margin-top:18px;border-left:3px solid var(--orange)">
+  <h3>Nothing loaded yet</h3>
+  <p>This page ships with no data in it. Press <b>Use the current data</b> in section 1, or pick your own hours file there and the whole heat map, the rankings and the manager drill-down are computed here, in this browser tab.</p>
+  <p>Close the tab and the data is gone. Nothing is written to disk, to storage or to any server.</p>
+</div>
 
 <div class="cols" style="margin-top:30px">
   <div>
@@ -256,6 +310,30 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   </div>
 </div>
 
+
+</section>
+
+<section class="appsec" id="sec4">
+  <h2 class="num">4. Overall multitasking view</h2>
+  <div class="secnote lead">How thinly each cell is spread, and who sits at the extremes. Click a row to open the teams and the people under it.</div>
+<h2 class="sec">Site against department group</h2>
+<div class="secnote">Every cell carries its value, so the colour is a reading aid and never the only encoding. Hover a cell for the figures behind it.</div>
+<div class="matrix" id="matrix"></div>
+<div class="legend" id="legend"></div>
+<div class="legnote" id="legnote"></div>
+
+<h2 class="sec" id="rankTitle">Ranked cells</h2>
+<div class="secnote">Click any row to open the teams and, where allowed, the people inside it. Click a column heading to sort.</div>
+<div class="scroller"><table id="rank"><thead></thead><tbody></tbody></table></div>
+<div id="ranklvleg"></div>
+<div id="drill"></div>
+
+
+</section>
+
+<section class="appsec" id="sec5">
+  <h2 class="num">5. Overall dedication view by activity</h2>
+  <div class="secnote lead">Not how many projects, but how many different kinds of work. Someone spread across PDAL, order fulfilment and development carries a switching cost that a project count alone never shows.</div>
 <h2 class="sec">Dedication by work type</h2>
 <div class="secnote">Where each person's booked hours actually go across PDAL, order fulfilment, product development, techno development and services. Someone spread over three of these carries a switching cost that a project count alone does not show, because the stakeholders, the urgency and the process differ.</div>
 <div class="panel" id="dedneeds" style="display:none;border-left:3px solid var(--orange);margin-bottom:14px"></div>
@@ -293,8 +371,12 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   <div class="legnote" id="levfoot"></div>
 </div>
 
+
+</section>
+
+<section class="appsec" id="secm">
+  <h2 class="num">How each number is calculated</h2>
 <div id="defs">
-<h2 class="sec">How each number is calculated</h2>
 <div class="secnote">Every figure on this page is derived from booked hours, with one exception that is marked wherever it appears: the skill level of an external pooled account is the mean level of that supplier's people in the resource master, because a pooled account has no individual behind it. Everything else is measured, not modelled.</div>
 <div class="panel" style="padding:0">
 <table style="font-size:12.5px">
@@ -359,41 +441,8 @@ A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer
 <div class="secnote" style="margin-top:10px">Known limits: work that books against configuration items rather than projects reads hot by construction. Cells of one or two people describe a workload shape, not a department. Every measure reads what people booked, not what they did.</div>
 </div>
 
-<div id="refresh"><h2 class="sec">Load an extract</h2>
-<div class="secnote">The page recomputes the whole heat map in your browser. The file you pick is read locally and is never uploaded, stored or sent anywhere.</div>
-<div class="panel">
-  <h3>Load a people file</h3>
-  <p>One workbook can carry both: if the file also holds a resource-master tab, it is read in the same pass and the join is done before the first chart draws, so the panel below is only needed when the two arrive as separate files.</p>
-  <p>Accepts the <b>raw booking extract</b> as an .xlsx straight from the hours system, or a per-person file as .xlsx, .csv or .json. The page works out which one it is from the column headers. Column names are matched loosely, so header order does not matter. Required columns:
-  <code>Name</code>, <code>Site</code>, <code>Department group</code>, <code>Department</code>, <code>Manager</code>, <code>Hours YTD</code>, <code>Projects</code>, <code>Effective projects</code>, <code>Main project share</code>, <code>Projects per month</code>, <code>Dedication class</code>, <code>Main workstream</code>, <code>Main platform</code>.</p>
-  <p>For a <b>raw booking extract</b> it needs instead: <code>Resource</code>, <code>Project Code</code>, <code>Total Hours</code>, and ideally <code>Resource Description</code>, <code>Department</code>, <code>Department Group</code>, <code>Manager</code>, <code>Catalog</code>, <code>Typology</code> and the clock-in date. It then derives every metric itself: one row per person, effective projects, main project share, parallel projects per month and dedication class.</p>
-  <p>Main project share may be a fraction or a percentage, both are handled. FTE uses 1,270 hours per year to date; change it below if the baseline moves.</p>
-  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
-    <div class="ctl"><label for="file">Extract or people file</label><input type="file" id="file" accept=".xlsx,.xlsm,.csv,.json,.tsv,.txt"></div>
-    <div class="ctl"><label for="fte">Hours per FTE</label>
-      <select id="fte"><option value="1270">1270</option><option value="1525">1525, full year</option><option value="1600">1600</option></select></div>
-    <div class="ctl"><label>&nbsp;</label><button id="builtin">Use the current data</button></div>
-    <div class="ctl"><label>&nbsp;</label><button id="reset">Clear loaded data</button></div>
-  </div>
-  <p style="margin:8px 0 0;font-size:12px"><b>Use the current data</b> loads the extract and the resource master of 30 November 2026 that are built into this page, so you can look at it without any file. Individual and manager names are shown as codes there; drop the real extract above to see the real names.</p>
-  <p style="margin:6px 0 0;font-size:12px">Template: <a href="SIDEL_ENG_Hours_TEMPLATE.xlsx" download>hours booked, empty</a>. The filled extract is not published here: it names every person, their manager and what they worked on.</p>
-  <div class="msg" id="msg"></div>
-  <div id="prov" style="font-size:11.5px;color:var(--ink-3);margin-top:8px"></div>
-</div>
 
-<div class="panel">
-  <h3>Load the resource master, optional</h3>
-  <p>Adds <b>internal or external</b> and <b>skill level</b> to every person, and with them the skill level views. The file needs <code>Resource ID</code>, <code>Internal/External</code> and <code>Skill Level</code>, and uses <code>SKILL</code>, <code>Equipment</code>, <code>Location</code> and <code>Supplier</code> when they are there. Load it in any order: the join runs whenever either file changes.</p>
-  <p>An external pooled account books under one identifier for several people, so it carries no individual and no individual level. The page reads the supplier out of the account name, matches it to the master and uses that supplier's mean level, marked as an estimate everywhere it appears. Accounts it cannot match are listed rather than guessed.</p>
-  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
-    <div class="ctl"><label for="resfile">Resource master</label><input type="file" id="resfile" accept=".xlsx,.xlsm,.csv,.tsv,.txt"></div>
-    <div class="ctl"><label>&nbsp;</label><button id="resclear">Clear resource master</button></div>
-  </div>
-  <p style="margin:6px 0 0;font-size:12px">Template: <a href="SIDEL_ENG_Resources_TEMPLATE.xlsx" download>resource master, empty</a>. The filled file names every resource, so it stays off this page.</p>
-  <div class="msg" id="resmsg"></div>
-</div>
-
-</div>
+</section>
 <div class="foot" id="foot"></div>
 </div>
 <div class="tip" id="tip"></div>
