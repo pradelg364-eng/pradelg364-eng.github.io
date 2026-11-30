@@ -143,6 +143,8 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 @media (prefers-color-scheme: dark){.baseline{border-left-color:var(--blue)}}
 .baseline .bl{color:var(--ink-2)}
 .baseline b{color:var(--ink)}
+.lvlest{border-bottom:1px dotted var(--ink-3);cursor:help}
+.empty{color:var(--ink-3)}
 </style>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
@@ -668,9 +670,13 @@ function agg(list){
   const w = f => { let num=0,den=0; list.forEach(p=>{ const v=f(p); if(v!=null){num+=(p.hours||0)*v;den+=(p.hours||0);} }); return den? num/den : null; };
   const med = f => { const x=list.map(f).filter(v=>v!=null).sort((a,b)=>a-b);
     if(!x.length) return null; const m=x.length>>1; return x.length%2? x[m] : (x[m-1]+x[m])/2; };
+  const lvH = list.reduce((a,p)=>a+((p.lvl!=null)?(p.hours||0):0),0);
+  const lvE = list.reduce((a,p)=>a+((p.lvl!=null && p.lvlEst)?(p.hours||0):0),0);
   return catCols({
     n:list.length, fte:h/FTE_H, hours:h,
     MI:w(p=>p._mi),
+    lvl:w(p=>p.lvl), lvlH:lvH, lvlEstShare: lvH ? lvE/lvH : 0,
+    lvlN:list.filter(p=>p.lvl!=null).length,
     eff:med(p=>p.eff), main:med(p=>p.main!=null?p.main*100:null), ppm:med(p=>p.ppm),
     projects:med(p=>p.projects),
     heavy:100*list.filter(p=>p._heavy).length/(list.length||1),
@@ -768,11 +774,33 @@ function bindTip(el, html){
   });
   el.addEventListener("mouseleave", ()=>{ tip.style.opacity=0; });
 }
+// A level is a fact for a named person and an estimate for a pooled account, so the two
+// are never printed the same way: an estimate carries a tilde and says so on hover.
+function lvlTxt(v, est){
+  if(v == null) return '<span class="empty">n/a</span>';
+  const t = v.toFixed(1);
+  return est
+    ? `<span class="lvlest" title="Supplier average, not this account's own level">~${t}</span>`
+    : t;
+}
+function lvlCellTeam(a){
+  if(!RES || a.lvl == null) return '<span class="empty">n/a</span>';
+  const est = a.lvlEstShare > 0;
+  const txt = a.lvl.toFixed(1);
+  const cov = a.lvlN < a.n ? `, ${a.lvlN} of ${a.n} people carry one` : "";
+  const ttl = est
+    ? `Hours-weighted mean. ${Math.round(100*a.lvlEstShare)}% of these hours are a supplier average${cov}`
+    : `Hours-weighted mean${cov}`;
+  return `<span class="${est?"lvlest":""}" title="${ttl}">${est?"~":""}${txt}</span>`;
+}
 function tipHtml(label, a){
   return `<b>${label}</b><br>${a.n} people, ${a.fte.toFixed(1)} FTE<br>`
     + `Index ${fmt(a.MI,"MI")} &middot; ${fmt(a.eff,"eff")} effective projects<br>`
     + `${fmt(a.main,"main")} on main project &middot; ${fmt(a.ppm,"ppm")} parallel a month<br>`
-    + `${fmt(a.heavy,"heavy")} heavy, ${a.ded.toFixed(0)}% dedicated &middot; ${a.rec.toFixed(1)} FTE at stake`;
+    + `${fmt(a.heavy,"heavy")} heavy, ${a.ded.toFixed(0)}% dedicated &middot; ${a.rec.toFixed(1)} FTE at stake`
+    + (RES && a.lvl != null
+        ? `<br>Mean skill level ${a.lvl.toFixed(2)}${a.lvlEstShare > 0 ? `, ${Math.round(100*a.lvlEstShare)}% of it a supplier average` : ""}`
+        : "");
 }
 
 /* ---------- renderers -------------------------------------------------- */
@@ -854,13 +882,13 @@ function renderMatrix(){
       const bd = bsub && bsub.length ? deltaMark(m, a[m], agg(bsub)[m], MET[m].dec) : null;
       h += `<td class="hc"><span class="mx" data-v="${a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s} │ ${g}">`
          + `${fmt(a[m],m)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
-         + `<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE</small></span></td>`;
+         + `<small>${a.n} people &middot; ${a.fte.toFixed(1)} FTE${RES && a.lvl!=null ? " &middot; L" + (a.lvlEstShare>0?"~":"") + a.lvl.toFixed(1) : ""}</small></span></td>`;
     });
     const brow = bl ? bl.filter(p=>p._skey===r.s) : null;
     const bdr = brow && brow.length ? deltaMark(m, r.a[m], agg(brow)[m], MET[m].dec) : "";
     h += `<td class="hc"><span class="mx" data-v="${r.a[m]??""}" data-m="${m}" data-k="${siteLabel[r.s]||r.s}, all groups">`
        + `${fmt(r.a[m],m)}${bdr&&bdr.moved?`<span class="dz ${bdr.cls}">${bdr.txt} vs base</span>`:""}`
-       + `<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE</small></span></td></tr>`;
+       + `<small>${r.a.n} people &middot; ${r.a.fte.toFixed(1)} FTE${RES && r.a.lvl!=null ? " &middot; L" + (r.a.lvlEstShare>0?"~":"") + r.a.lvl.toFixed(1) : ""}</small></span></td></tr>`;
   });
   h += "</tbody></table>";
   const box = document.getElementById("matrix");
@@ -895,6 +923,7 @@ const RANKCOLS = [
   {k:"n",    t:"People", f:a=>a.n},
   {k:"fte",  t:"FTE", f:a=>a.fte.toFixed(1)},
   {k:"MI",   t:"Index", heat:"MI", f:a=>fmt(a.MI,"MI")},
+  {k:"lvl",  t:"Level", res:1, f:a=>lvlCellTeam(a)},
   {k:"eff",  t:"Effective", f:a=>fmt(a.eff,"eff")},
   {k:"main", t:"Main share", f:a=>fmt(a.main,"main")},
   {k:"ppm",  t:"Parallel", f:a=>fmt(a.ppm,"ppm")},
@@ -919,14 +948,15 @@ function renderRank(){
     const xv=x.a[sk]??-1e9, yv=y.a[sk]??-1e9;
     return (sortAsc? xv-yv : yv-xv);
   });
-  const heatCol = RANKCOLS.findIndex(c=>c.heat);
+  const COLSNOW = RANKCOLS.filter(c => !c.res || RES);
+  const heatCol = COLSNOW.findIndex(c=>c.heat);
   const t = document.getElementById("rank");
-  t.querySelector("thead").innerHTML = "<tr>" + RANKCOLS.map(c=>{
+  t.querySelector("thead").innerHTML = "<tr>" + COLSNOW.map(c=>{
     const on = (c.k===sortKey);
     return `<th class="${c.l?"l":""} ${on?"sorted":""} ${on&&sortAsc?"asc":""}" data-k="${c.k}">${c.k==="MI"?MET[m].label==="Multitasking index"?"Index":"Index":c.t}</th>`;
   }).join("") + "</tr>";
   t.querySelector("tbody").innerHTML = rows.map(r=>{
-    const tds = RANKCOLS.map((c,i)=>{
+    const tds = COLSNOW.map((c,i)=>{
       const val = c.k==="key"? r.k : c.f(r.a, r.k);
       if(c.heat){
         const bv = bmap && bmap.has(r.k) ? agg(bmap.get(r.k))[m] : null;
@@ -938,7 +968,7 @@ function renderRank(){
       return `<td class="${c.l?"l":""}">${val}</td>`;
     }).join("");
     return `<tr data-k="${encodeURIComponent(r.k)}" class="${openKey===r.k?"open":""}">${tds}</tr>`;
-  }).join("") || `<tr><td colspan="${RANKCOLS.length}" class="empty" style="padding:18px">No cell reaches the minimum headcount</td></tr>`;
+  }).join("") || `<tr><td colspan="${COLSNOW.length}" class="empty" style="padding:18px">No cell reaches the minimum headcount</td></tr>`;
   t.querySelectorAll("tbody .cell").forEach(el=>{
     const v = el.dataset.v===""? null : +el.dataset.v; paint(el, v, m);
   });
@@ -970,10 +1000,11 @@ function renderDrill(){
   let h = `<div class="drill"><h3>${openKey}<span class="pill">${a.n} people, ${a.fte.toFixed(1)} FTE</span></h3>`
     + `<div class="dsub">Index ${fmt(a.MI,"MI")}, ${fmt(a.eff,"eff")} effective projects, ${fmt(a.heavy,"heavy")} heavy, ${a.rec.toFixed(1)} FTE at stake</div>`;
   if(g!=="mgr"){
-    h += `<table><thead><tr><th class="l">Manager</th><th>People</th><th>FTE</th><th>Index</th><th>Effective</th><th>Heavy</th><th>Dedicated</th><th>FTE at stake</th></tr></thead><tbody>`;
+    h += `<table><thead><tr><th class="l">Manager</th><th>People</th><th>FTE</th><th>Index</th>${RES?"<th>Level</th>":""}<th>Effective</th><th>Heavy</th><th>Dedicated</th><th>FTE at stake</th></tr></thead><tbody>`;
     byMgr.forEach(r=>{
       h += `<tr><td class="l">${r.k}</td><td>${r.a.n}</td><td>${r.a.fte.toFixed(1)}</td>`
         + `<td><span class="cell dc" data-v="${r.a[m]??""}">${fmt(r.a[m],m)}</span></td>`
+        + `${RES?`<td>${lvlCellTeam(r.a)}</td>`:""}`
         + `<td>${fmt(r.a.eff,"eff")}</td><td>${fmt(r.a.heavy,"heavy")}</td><td>${r.a.ded.toFixed(0)}%</td><td>${r.a.rec.toFixed(1)}</td></tr>`;
     });
     h += `</tbody></table>`;
@@ -981,10 +1012,11 @@ function renderDrill(){
   if(showNames){
     const ppl = [...members].sort((x,y)=>(y._mi??-1)-(x._mi??-1));
     h += `<div class="dsub" style="margin-top:12px">Individuals, ordered by index</div>`
-      + `<table><thead><tr><th class="l">Name</th><th class="l">Manager</th><th>Hours</th><th>Index</th><th>Projects</th><th>Effective</th><th>Main share</th><th>Parallel</th><th class="l">Class</th></tr></thead><tbody>`;
+      + `<table><thead><tr><th class="l">Name</th><th class="l">Manager</th><th>Hours</th><th>Index</th>${RES?"<th>Level</th><th class=\"l\">Skill</th>":""}<th>Projects</th><th>Effective</th><th>Main share</th><th>Parallel</th><th class="l">Class</th></tr></thead><tbody>`;
     ppl.forEach(p=>{
       h += `<tr><td class="l">${p.name}</td><td class="l">${p.mgr||"not recorded"}</td><td>${(p.hours||0).toFixed(0)}</td>`
         + `<td><span class="cell dc" data-v="${p._mi??""}">${p._mi==null?"n/a":p._mi.toFixed(1)}</span></td>`
+        + `${RES?`<td>${lvlTxt(p.lvl, p.lvlEst)}</td><td class="l">${p.skill || (p.sup ? p.sup + " pool" : "<span class=\"empty\">not known</span>")}</td>`:""}`
         + `<td>${p.projects??"n/a"}</td><td>${p.eff==null?"n/a":p.eff.toFixed(1)}</td>`
         + `<td>${p.main==null?"n/a":(p.main*100).toFixed(0)+"%"}</td><td>${p.ppm==null?"n/a":p.ppm.toFixed(1)}</td>`
         + `<td class="l">${String(p.cls||"").replace(/^\d\s*/,"")}</td></tr>`;
@@ -1179,7 +1211,7 @@ function renderDedication(){
       + ` data-kind="${kind}" data-site="${site}" data-group="${encodeURIComponent(group||"")}"`
       + ` title="Click to open this team">`
       + `${fmt(ag[dm],dm)}${bd&&bd.moved?`<span class="dz ${bd.cls}">${bd.txt} vs base</span>`:""}`
-      + `<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE</small></span></td>`;
+      + `<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE${ag.lvl!=null ? " &middot; L" + ag.lvl.toFixed(1) : ""}</small></span></td>`;
   };
   let sg = "<table><thead><tr><th class='l'>Site</th>";
   groups.forEach(g => { sg += `<th>${g}</th>`; });
@@ -1273,11 +1305,11 @@ function renderLevels(){
       if(!c){ h += `<td class="hc empty">&middot;</td>`; return; }
       const ag = agg(c);
       h += `<td class="hc"><span class="mx" data-v="${ag[m]??""}" data-m="${m}" data-k="${bn} │ ${g}">`
-         + `${fmt(ag[m],m)}<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE</small></span></td>`;
+         + `${fmt(ag[m],m)}<small>${ag.n} people &middot; ${ag.fte.toFixed(1)} FTE${ag.lvl!=null ? " &middot; L" + ag.lvl.toFixed(1) : ""}</small></span></td>`;
     });
     const ab = agg(brow);
     h += `<td class="hc"><span class="mx" data-v="${ab[m]??""}" data-m="${m}" data-k="${bn}, all groups">`
-       + `${fmt(ab[m],m)}<small>${ab.n} people &middot; ${ab.fte.toFixed(1)} FTE</small></span></td></tr>`;
+       + `${fmt(ab[m],m)}<small>${ab.n} people &middot; ${ab.fte.toFixed(1)} FTE${ab.lvl!=null ? " &middot; L" + ab.lvl.toFixed(1) : ""}</small></span></td></tr>`;
   });
   h += "</tbody></table>";
   box.innerHTML = h;
