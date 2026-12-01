@@ -159,7 +159,15 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
 </header>
 <main>
 
-<nav class="secjump" aria-label="Sections"><a href="#sec2">2. Assumptions</a><a href="#sec3">3. Macro view</a><a href="#sec3b">3b. R&amp;D envelope</a><a href="#sec4">4. The line</a><a href="#sec5">5. Ranked requests</a><a href="#sec6">6. Lists</a><a href="#sec6b">6b. Value</a><a href="#sec8">8. Ask the portfolio</a><a href="#sec7">7. By function</a></nav>
+<nav class="secjump" aria-label="Sections"><a href="#sec1">1. Committed load</a><a href="#sec2">2. Assumptions</a><a href="#sec3">3. Macro view</a><a href="#sec3b">3b. R&amp;D envelope</a><a href="#sec4">4. The line</a><a href="#sec5">5. Ranked requests</a><a href="#sec6">6. Lists</a><a href="#sec6b">6b. Value</a><a href="#sec8">8. Ask the portfolio</a><a href="#sec7">7. By function</a></nav>
+<section id="sec1">
+  <h2>1. Committed load<span class="info" data-h="committed" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
+  <div id="cmtSrc" class="note"></div>
+  <div id="cmtVal"></div>
+  <div class="scroll"><table id="cmtFn"></table></div>
+  <div id="budRec"></div>
+  <p class="note">Committed demand as booked, before the order volume and PDAL change of section 2 are applied. What is left per function is what the contestable requests<span class="info" data-h="contestable" tabindex="0" role="button" aria-label="What is this?">i</span> compete for, before reserve and mandatory work.</p>
+</section>
 <section id="sec2">
   <h2>2. Assumptions</h2>
   <div class="grid g4">
@@ -181,7 +189,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
     <div><label class="f">Show requests<span class="info" data-h="show" tabindex="0" role="button" aria-label="What is this?">i</span></label>
       <select id="sShow"><option value="all">All</option><option value="above">Above the line</option><option value="below">Below the line</option><option value="prot">Protected</option></select></div>
   </div>
-  <p class="note">Order fulfilment is not requested on the form: it comes from the New Equipment and Service shares of the cost-centre plan, scaled by the order volume assumption. Plan PDAL includes range completion; keep "Plan PDAL" until all forms are back, then switch to requests only. Ranking uses T-shirt sizing: benefit size against remaining effort size gives a priority class P1 (XL benefit for S effort) to P5 (S benefit for XL effort). Inside a class: benefit per remaining hour, then strategic fit, then risk if not done.</p>
+  <p class="note"><span id="ofNote">Order fulfilment is not requested on the form: it comes from the New Equipment and Service shares of the cost-centre plan, scaled by the order volume assumption.</span> Plan PDAL includes range completion; keep "Plan PDAL" until all forms are back, then switch to requests only. Ranking uses T-shirt sizing: benefit size against remaining effort size gives a priority class P1 (XL benefit for S effort) to P5 (S benefit for XL effort). Inside a class: benefit per remaining hour, then strategic fit, then risk if not done.</p>
 </section>
 
 <section id="sec3">
@@ -323,8 +331,47 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const norm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9%]+/g, " ").trim();
 
 /* ---------------- capacity loading ---------------- */
+let CAP_BASE = [];      // capacity rows as loaded; CAP is the same rows with committed demand applied
+let COMMITTED = null;   // {rows, src} from the committed demand file, or null: inferred from the plan's activity split
+let CMT = null;         // what the overlay found, for section 1
+/* Committed demand replaces the inferred activity shares line by line (cost centre + internal /
+   external). The page computes from share x FTE everywhere, so a figure F becomes the share F / FTE
+   and every downstream formula, order volume and PDAL change included, runs unchanged. A blank cell
+   is a gap: that one figure keeps its inferred share and is named, never read as zero. */
+const CMT_KEYS = [["of", "ne", "Order fulfilment"], ["sv", "sv", "Service"], ["pdal", "pdal", "PDAL"], ["pd", "pd", "PD"], ["td", "td", "TD"], ["ot", "ot", "Other"]];
+function applyCommitted(base, cmt) {
+  const live = base.filter(r => r.fte > 0 || r.hpf > 0);
+  if (!cmt) return {cap: live, report: null};
+  const key = (cc, ie) => String(cc ?? "").trim().toLowerCase() + "|" + (/ext/i.test(String(ie ?? "")) ? "external" : "internal");
+  const label = (cc, ie) => `${cc} ${/ext/i.test(String(ie ?? "")) ? "external" : "internal"}`;
+  const byKey = new Map(), dup = [];
+  for (const d of cmt.rows) { const k = key(d.cc, d.ie); if (byKey.has(k)) dup.push(label(d.cc, d.ie)); else byKey.set(k, d); }
+  const allCap = new Map(base.map(r => [key(r.cc, r.ie), r]));
+  const report = {notInCapacity: [], notInDemand: [], over: [], gaps: [], noCapacity: [], duplicates: dup};
+  const cap = live.map(r => {
+    const d = byKey.get(key(r.cc, r.ie));
+    if (!d) { if (r.fte > 0) report.notInDemand.push(label(r.cc, r.ie)); return r; }
+    if (!(r.fte > 0)) return r;
+    const out = {...r};
+    for (const [k, s, n] of CMT_KEYS) {
+      if (d[k] === null || d[k] === undefined) { report.gaps.push(`${label(r.cc, r.ie)}: ${n}`); continue; }
+      out[s] = d[k] / r.fte;
+    }
+    return out;
+  });
+  for (const [k, d] of byKey) {
+    const c = allCap.get(k);
+    const total = CMT_KEYS.reduce((a, [f]) => a + (typeof d[f] === "number" ? d[f] : 0), 0);
+    if (!c) { report.notInCapacity.push(label(d.cc, d.ie) + (total ? ` (${fmt(total, 1)} FTE committed)` : "")); continue; }
+    if (!(c.fte > 0)) { if (total > 0.005) report.noCapacity.push({cc: label(d.cc, d.ie), fte: total}); continue; }
+    if (total - c.fte >= 0.05) report.over.push({cc: label(d.cc, d.ie), team: d.team || c.team || "", cap: c.fte, committed: total, by: total - c.fte});
+  }
+  return {cap, report};
+}
+function rebuildCap() { const o = applyCommitted(CAP_BASE, COMMITTED); CAP = o.cap; CMT = o.report; }
 function loadCapRows(rows, src) {
-  CAP = rows.filter(r => r.fte > 0 || r.hpf > 0);
+  CAP_BASE = rows;
+  rebuildCap();
   capSource = src;
   const fns = [...new Set(CAP.map(r => r.fn))];
   const sel = $("sFn"); const cur = sel.value;
@@ -549,7 +596,76 @@ function splitChips(q) {
   return chips + tag;
 }
 function kpi(v, l, cls = "", h = "") { return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}${h ? hIcon(h) : ""}</div></div>`; }
+const BUDGET_2027 = { src: "2027 R&D manpower budget, Harmony export, supplied by the owner on 1 Dec 2026", eng: 31087539, total: 54093090, rdTotal: 69.6e6,
+  lines: [["Engineering total", 31087539, 0], ["Automation / Electrical / HMI", 10831557, 1], ["CTO & Documentation", 2281296, 1], ["Design Management & Mechanical", 13559346, 1], ["India Engineering Hub", 3435195, 1], ["Modularization & Standardization", 980145, 1], ["Digital & Connected Lines", 5346116, 0], ["FHPC and Wine & Spirits", 4307794, 0], ["Innovation & Program Management", 13351641, 0], ["Total R&D manpower", 54093090, 0]] };
+function renderBudget() {
+  const el = $("budRec"); if (!el) return;
+  if (!CAP.length) { el.innerHTML = ""; return; }
+  const cost = r => r.fte * r.hpf * r.rate;
+  const tot = CAP.reduce((a, r) => a + cost(r), 0), fte = CAP.reduce((a, r) => a + r.fte, 0);
+  const of = CAP.reduce((a, r) => a + cost(r) * (r.ne + r.sv), 0);
+  const fund = BUDGET_2027.eng + of, diff = (fund - tot) / tot * 100;
+  const by = {}; CAP.forEach(r => { const k = FN_SHORT[r.fn] || r.fn; (by[k] = by[k] || {c: 0, f: 0}); by[k].c += cost(r); by[k].f += r.fte; });
+  const M = v => "EUR " + fmt(v / 1e6, 2) + "M", K = v => "EUR " + fmt(v / 1e3, 1) + "k";
+  el.innerHTML = `<h3>Budget reconciliation</h3>
+  <p class="note"><b>Source:</b> ${BUDGET_2027.src}. Reference data, not an upload.</p>
+  <p class="warn"><b>Manpower costs only.</b> The full 2027 R&amp;D budget is EUR 69.6M; manpower is ${fmt(BUDGET_2027.total / BUDGET_2027.rdTotal * 100, 0)}% of it.</p>
+  <p class="warn"><b>A carry-forward, not a built plan.</b> The 2027 column is the 2026 column carried forward with exactly two adjustments, ETO Mechanical +38,587 and Pune +103,500, which make up the entire 2026 to 2027 movement of EUR 142,087.</p>
+  <div class="scroll"><table><tr><th>Bridge</th><th>EUR</th></tr>
+  <tr><td>Cost of the ${fmt(fte, 0)} FTE in the capacity plan</td><td class="num">${M(tot)}</td></tr>
+  <tr><td>Funded by the R&amp;D manpower budget, Engineering line</td><td class="num">${M(BUDGET_2027.eng)}</td></tr>
+  <tr><td>Funded by order fulfilment, paid by orders</td><td class="num">${M(of)}</td></tr>
+  <tr><td><b>Total funding</b>, against ${M(tot)} of cost</td><td class="num"><b>${M(fund)}</b> (${diff >= 0 ? "+" : "−"}${fmt(Math.abs(diff), 1)}%)</td></tr></table></div>
+  <p class="note">The organisation is funded for approximately the people it has, so the question is which work fits, not how many people to hire.</p>
+  <div class="scroll"><table><tr><th>Implied cost per FTE</th><th>EUR per FTE</th></tr>
+  <tr><td>Blended, all engineering</td><td class="num">${K(tot / fte)}</td></tr>
+  ${Object.keys(by).sort().map(k => `<tr><td>${esc(({"CTO & Doc": "CTO & Documentation"})[k] || k)}</td><td class="num">${K(by[k].c / by[k].f)}</td></tr>`).join("")}</table></div>
+  <p class="note">A single average across that spread cannot answer a question about a specific discipline.</p>
+  <details><summary style="min-height:36px;display:flex;align-items:center;cursor:pointer">Budget lines (2027 manpower, EUR)</summary><div class="scroll"><table><tr><th>Line</th><th>2027 manpower</th></tr>
+  ${BUDGET_2027.lines.map(([l, v, sub]) => `<tr><td>${sub ? "of which " : ""}${l === "Total R&D manpower" ? "<b>" + esc(l) + "</b>" : esc(l)}</td><td class="num">${v.toLocaleString("en-GB")}</td></tr>`).join("")}</table></div></details>`;
+}
+function renderCommitted() {
+  const of = $("ofNote");
+  if (of) of.textContent = COMMITTED
+    ? "Order fulfilment is not requested on the form: it comes from the committed demand file (Order fulfilment and Service FTE per cost centre), scaled by the order volume assumption. PDAL comes from the same file, scaled by the PDAL change."
+    : "Order fulfilment is not requested on the form: with no committed demand file loaded it is inferred from the New Equipment and Service shares of the cost-centre plan, scaled by the order volume assumption.";
+  const src = COMMITTED
+    ? `<b>Committed demand loaded:</b> ${esc(COMMITTED.src)}, ${COMMITTED.rows.length} cost-centre lines. These figures replace the inference from the capacity plan's activity split.`
+    : `<b>Committed load inferred.</b> No committed demand file is loaded, so the committed load is inferred from the capacity plan's activity split (New Equipment and Service for order fulfilment, the PDAL, PD, TD and Others shares for the rest). <span class="warn">Load the committed demand file (Load data, entry 2) to replace it.</span>`;
+  $("cmtSrc").innerHTML = src;
+  const r = CMT, list = (a, f) => a.map(f).join("; ");
+  let v = "", st = "";
+  if (COMMITTED && r) {
+    const items = [];
+    if (!CAP_BASE.length) items.push(`No capacity loaded, so nothing can be checked against it.`);
+    else {
+      items.push(r.notInCapacity.length ? `<span class="warn">In committed demand but not in capacity (${r.notInCapacity.length}):</span> ${esc(list(r.notInCapacity, x => x))}.` : "Every committed demand line has a capacity line.");
+      items.push(r.notInDemand.length ? `<span class="warn">In capacity but not in committed demand (${r.notInDemand.length}):</span> ${esc(list(r.notInDemand, x => x))}. Their committed load stays inferred from the plan's activity split.` : "Every capacity line with FTE has a committed demand line.");
+      items.push(r.over.length ? `<span class="warn">Committed above capacity (${r.over.length}):</span> ${esc(list(r.over, o => `${o.cc}${o.team ? " " + o.team : ""}: ${fmt(o.committed, 1)} FTE committed on ${fmt(o.cap, 1)} FTE, ${fmt(o.by, 1)} FTE over`))}. A finding, not an error: the file is used as given.` : "No cost centre is committed above its capacity.");
+      if (r.noCapacity.length) items.push(`<span class="warn">Committed on a line with no capacity FTE (${r.noCapacity.length}):</span> ${esc(list(r.noCapacity, o => `${o.cc}: ${fmt(o.fte, 1)} FTE`))}. There is no capacity on that line to carry it, so it cannot enter the waterline.`);
+      items.push(r.gaps.length ? `<span class="warn">Blank cells, reported as gaps (${r.gaps.length}):</span> ${esc(list(r.gaps, x => x))}. Each keeps the capacity plan's inferred share; none is read as zero.` : "No blank cells: every figure was given.");
+      if (r.duplicates.length) items.push(`<span class="warn">Listed twice, first line used:</span> ${esc(list(r.duplicates, x => x))}.`);
+    }
+    v = `<ul class="note">${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    st = `<b>${COMMITTED.rows.length}</b> committed demand lines. ` + items.join(" ");
+  } else st = "Not loaded: the committed load is inferred from the capacity plan's activity split.";
+  $("cmtVal").innerHTML = v;
+  postStatus("committed", st);
+  if (!CAP.length) { $("cmtFn").innerHTML = ""; return; }
+  const g = {}, tot = {cap: 0, of: 0, sv: 0, pdal: 0, pd: 0, td: 0, ot: 0};
+  for (const c of CAP) {
+    const x = g[c.fn] ||= {cap: 0, of: 0, sv: 0, pdal: 0, pd: 0, td: 0, ot: 0};
+    x.cap += c.fte; x.of += c.fte * c.ne; x.sv += c.fte * c.sv; x.pdal += c.fte * c.pdal; x.pd += c.fte * c.pd; x.td += c.fte * c.td; x.ot += c.fte * c.ot;
+  }
+  const row = (n, x, b) => { const t = x.of + x.sv + x.pdal + x.pd + x.td + x.ot;
+    return `<tr${b ? ' style="font-weight:bold"' : ""}><td>${esc(n)}</td><td class="n">${fmt(x.cap, 1)}</td><td class="n">${fmt(x.of, 1)}</td><td class="n">${fmt(x.sv, 1)}</td><td class="n">${fmt(x.pdal, 1)}</td><td class="n">${fmt(x.pd, 1)}</td><td class="n">${fmt(x.td, 1)}</td><td class="n">${fmt(x.ot, 1)}</td><td class="n">${fmt(t, 1)}</td><td class="n">${fmt(x.cap - t, 1)}</td><td class="n">${fmt(x.cap ? 100 * t / x.cap : 0, 0)}%</td></tr>`; };
+  let h = `<tr><th>Function</th><th class="n">Capacity FTE</th><th class="n">Order fulfilment</th><th class="n">Service</th><th class="n">PDAL</th><th class="n">PD</th><th class="n">TD</th><th class="n">Other</th><th class="n">Committed FTE</th><th class="n">Left FTE</th><th class="n">Committed %</th></tr>`;
+  for (const [f, x] of Object.entries(g)) { h += row(FN_SHORT[f] || f, x); for (const k in tot) tot[k] += x[k]; }
+  $("cmtFn").innerHTML = h + row("Total", tot, true);
+}
 function render() {
+  renderCommitted();
+  renderBudget();
   if (!CAP.length) {
     $("kpis").innerHTML = kpi("-", "Load the cost-centre plan to start", "grey");
     $("bars").innerHTML = ""; $("tReq").innerHTML = ""; $("tCap").innerHTML = ""; $("tDisc").innerHTML = ""; $("discBanner").innerHTML = ""; renderMacro(null); return;
@@ -1713,7 +1829,7 @@ function renderMacro(R) {
   $("mDonut").innerHTML = svgDonut(R);
   $("mLines").innerHTML = svgLines(R, D);
   $("mFn").innerHTML = svgFunctions(R);
-  $("mNote").innerHTML = `Plan figures come from the cost-centre mix; order fulfilment and service scaled by the order volume assumption (${fmt(D.vol * 100, 1)}%), PDAL by the PDAL change (${fmt(D.chg * 100, 0)}%). Range completion has no own share in the cost-centre plan: it sits inside PDAL. Hours and EUR for requests use the hours per FTE and the average cost of the request's function. Hover any bar for the value.`;
+  $("mNote").innerHTML = `${COMMITTED ? "Committed figures come from the committed demand file, line by line (gaps keep the plan's activity split)" : "Plan figures come from the cost-centre mix"}; order fulfilment and service scaled by the order volume assumption (${fmt(D.vol * 100, 1)}%), PDAL by the PDAL change (${fmt(D.chg * 100, 0)}%). Range completion has no own share in the cost-centre plan: it sits inside PDAL. Hours and EUR for requests use the hours per FTE and the average cost of the request's function. Hover any bar for the value.`;
 }
 document.querySelectorAll(".btn.unit").forEach(b => b.onclick = () => { UNIT = b.dataset.u; document.querySelectorAll(".btn.unit").forEach(x => x.classList.toggle("on", x === b)); render(); });
 
@@ -1741,6 +1857,11 @@ function applyLoad(msg) {
     if (c === null) { loadCapRows([], "no capacity loaded"); postStatus("capacity", "No capacity loaded."); }
     else if (c.builtin) loadBuiltinCap();
     else loadCapRows(c.rows.map(r => ({...r})), c.src);
+  }
+  if ("committed" in msg) {
+    const c = msg.committed;
+    COMMITTED = c && !c.builtin && Array.isArray(c.rows) ? {rows: c.rows.map(r => ({...r})), src: c.src} : null;
+    rebuildCap(); render();
   }
   if ("demand" in msg) {
     const d = msg.demand;

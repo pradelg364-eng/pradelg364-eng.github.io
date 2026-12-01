@@ -161,6 +161,7 @@ code { background: var(--s-surface-3); color: var(--s-ink); }
 .standalone-areas { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 12px; }
 .standalone-area { min-width: 0; border-top: 1px solid var(--s-line); padding-top: 12px; }
 .standalone-area h3 { margin: 0; }
+.standalone-group { grid-column: 1 / -1; margin: 8px 0 0; font-size: var(--s-fs-lg); color: var(--s-navy-text); }
 .standalone-area p, .standalone-area li { overflow-wrap: anywhere; }
 .standalone-area [data-error] { color: var(--s-orange-text); }
 .standalone-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
