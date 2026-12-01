@@ -1,10 +1,12 @@
 <!DOCTYPE html>
+<!-- Owned by this Lovable project, which is the source of truth for this page. https://pradelg364-eng.github.io/waterline/ is a downstream published copy, pushed from here on request. -->
 <html lang="en">
 <head>
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering 2027 Waterline</title>
+<script src="glossary.js"></script>
 <style>
 :root{--or:#E64B00;--navy:#003382;--blue:#3399FF;--blue2:#1F5FA8;--lb:#9DC3E6;--green:#669900;--amber:#FF9900;--grey:#808080;--panel:#F2F2F2;--text:#262626;--muted:#5A5A5A;--line:#D9D9D9;--bg:#FAFAFA}
 *{box-sizing:border-box}
@@ -93,18 +95,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
 .advlog .sys{background:var(--panel);color:var(--muted);font-size:12px}
 .banner b{color:#A33500}.banner.ok b{color:var(--green)}
 </style>
-<style id="sitenav-css">
-.sitenav{display:flex;align-items:center;gap:2px;background:#003382;padding:0 14px;font-family:Arial,Helvetica,sans-serif;
-  font-size:13px;position:sticky;top:0;z-index:900;box-shadow:0 1px 6px rgba(0,0,0,.18);flex-wrap:wrap}
-.sitenav a{color:#C9D9F0;text-decoration:none;padding:10px 13px;display:inline-block;border-bottom:3px solid transparent;white-space:nowrap}
-.sitenav a:hover{color:#fff;background:rgba(255,255,255,.08)}
-.sitenav a[aria-current="page"]{color:#fff;font-weight:bold;border-bottom-color:#E64B00;background:rgba(255,255,255,.06)}
-.sitenav .brand{color:#fff;font-weight:bold;letter-spacing:.4px;border-right:1px solid rgba(255,255,255,.22);margin-right:8px;padding-right:16px}
-.sitenav .brand:hover{background:none}
-.sitenav .sp{flex:1 1 auto;min-width:10px}
-.sitenav .conf{color:#8FA8CC;font-size:11px;padding:10px 2px 10px 10px;white-space:nowrap}
-@media print{.sitenav{display:none}}
-@media(max-width:760px){.sitenav .conf{display:none}}
+<style id="page-layout-css">
 /* ---- phones and small tablets -------------------------------------------
    The page is built around wide tables. On a narrow screen a table whose
    min-content width exceeds the viewport drags the whole document sideways,
@@ -150,9 +141,10 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
     display:block;font-size:10.5px;color:var(--muted);margin:3px 0 10px}
 }
 </style>
+<link rel="stylesheet" href="sidel-ui.css">
+<script src="sidel-ui.js" defer></script>
 </head>
 <body>
-<nav class="sitenav"><a class="brand" href="../index.html">SIDEL Engineering</a><a href="../waterline/index.html" aria-current="page">Engineering 2027 waterline</a><a href="../multitasking-heatmap/index.html">Multitasking and skills</a><span class="sp"></span><span class="conf">Strictly Confidential - Sidel Property</span></nav>
 <header>
   <div>
     <h1>Engineering 2027 waterline</h1>
@@ -162,32 +154,13 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
     <button class="btn ghost" id="bGloss">Glossary and method</button>
     <button class="btn ghost" id="bExportCsv">Export result (CSV)</button>
     <button class="btn ghost" id="bSave">Save scenario</button>
-    <label class="btn ghost" style="display:inline-block">Open scenario<input type="file" id="fScenario" accept=".json" hidden></label>
+    <label class="btn ghost">Open scenario<input type="file" id="fScenario" accept=".json" hidden></label>
   </div>
 </header>
 <main>
 
-<section>
-  <h2>1. Load the data</h2>
-  <div class="grid g2">
-    <div>
-      <h3>Capacity: Plan Cost Center 2027<span class="info" data-h="capFile" tabindex="0" role="button" aria-label="What is this?">i</span></h3>
-      <div class="drop" id="dropCap">Drop "Plan Cost Center - Budget 27.xlsx" here, or <label style="color:var(--navy);cursor:pointer;text-decoration:underline">browse<input type="file" id="fCap" accept=".xlsx,.xls" hidden></label></div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="bBaseline">Use the current data</button><button class="btn ghost" id="bClearCap">Clear capacity</button></div>
-      <div class="row" style="margin-top:6px;font-size:12px">Current data: Plan Cost Center, budget 2027, file of 10 November 2026. Template: <a href="SIDEL_ENG_Capacity_TEMPLATE.xlsx" download>capacity plan, empty</a>. The filled file is not published here: it carries cost centres and hourly rates.</div>
-      <div class="files" id="capInfo">No capacity loaded.</div>
-    </div>
-    <div>
-      <h3>Demand: request forms<span class="info" data-h="reqFile" tabindex="0" role="button" aria-label="What is this?">i</span></h3>
-      <div class="drop" id="dropReq">Drop one or more filled request forms here (one per function), or <label style="color:var(--navy);cursor:pointer;text-decoration:underline">browse<input type="file" id="fReq" accept=".xlsx,.xls" multiple hidden></label></div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="bBaseReq">Use the current data</button><button class="btn ghost" id="bClearReq">Clear requests</button></div>
-      <div class="row" style="margin-top:6px;font-size:12px">Current data: the 70 on-going PD and TD projects of the PlatformTRAK register, working file of 30 November 2026. Template: <a href="SIDEL_ENG_Requests_TEMPLATE.xlsx" download>request register, empty</a>. Send one per function; they add up when dropped together. The two other entry documents, the hours booked and the resource master, are read by the heat map and carry people's names, so only their empty templates are published, on that page.</div>
-      <div class="files" id="reqInfo">No request form loaded.</div>
-    </div>
-  </div>
-</section>
-
-<section>
+<nav class="secjump" aria-label="Sections"><a href="#sec2">2. Assumptions</a><a href="#sec3">3. Macro view</a><a href="#sec3b">3b. R&amp;D envelope</a><a href="#sec4">4. The line</a><a href="#sec5">5. Ranked requests</a><a href="#sec6">6. Lists</a><a href="#sec6b">6b. Value</a><a href="#sec8">8. Ask the portfolio</a><a href="#sec7">7. By function</a></nav>
+<section id="sec2">
   <h2>2. Assumptions</h2>
   <div class="grid g4">
     <div><label class="f">Perimeter (engineering function)<span class="info" data-h="perimeter" tabindex="0" role="button" aria-label="What is this?">i</span></label>
@@ -211,7 +184,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   <p class="note">Order fulfilment is not requested on the form: it comes from the New Equipment and Service shares of the cost-centre plan, scaled by the order volume assumption. Plan PDAL includes range completion; keep "Plan PDAL" until all forms are back, then switch to requests only. Ranking uses T-shirt sizing: benefit size against remaining effort size gives a priority class P1 (XL benefit for S effort) to P5 (S benefit for XL effort). Inside a class: benefit per remaining hour, then strategic fit, then risk if not done.</p>
 </section>
 
-<section>
+<section id="sec3">
   <h2>3. Macro view: order fulfilment, PDAL, PD, TD<span class="info" data-h="wf" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div class="row" style="gap:6px;margin-bottom:8px"><span class="note" style="margin:0 6px 0 0">Show in</span>
     <button class="btn unit on" data-u="fte">FTE</button><button class="btn unit" data-u="h">Hours (k)</button><button class="btn unit" data-u="eur">EUR M</button></div>
@@ -234,7 +207,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   Until requests are loaded, read the PD and TD bands as a placeholder of that size, not as a commitment.</p>
 </section>
 
-<section>
+<section id="sec3b">
   <h2>3b. 2027: the R&amp;D envelope against the bandwidth the water line leaves<span class="info" data-h="rdEnv" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div class="grid g4">
     <div><label class="f">2027 R&amp;D envelope, EUR M</label><input type="number" id="sRd27" value="69.6" step="0.1"></div>
@@ -249,7 +222,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   <p class="note" id="rdNote"></p>
 </section>
 
-<section>
+<section id="sec4">
   <h2>4. Where the line falls<span class="info" data-h="room" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div class="grid g4" id="kpis"></div>
   <h3>Capacity against demand (FTE)</h3>
@@ -262,14 +235,14 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   </div>
 </section>
 
-<section>
+<section id="sec5">
   <h2>5. Ranked requests<span class="info" data-h="tshirt" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div class="scroll"><table id="tReq"></table></div>
   <p class="note" id="reqNote"></p>
 </section>
 
 
-<section>
+<section id="sec6">
   <h2>6. Prioritisation lists<span class="info" data-h="lists" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div class="grid g4">
     <div><label class="f">Group by</label>
@@ -285,7 +258,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   <p class="note">Team waterline: capacity of the function or cost centre after reserve, minus its order fulfilment and its plan PDAL (or its bucket 1 requests if higher) and mandatory requests. Requests then fill the team room in priority order. "Global" is the status in the overall ranking of section 4. Requests are placed in a team by the cost centre on the form; without one, by discipline and resource type at function level.</p>
 </section>
 
-<section>
+<section id="sec6b">
   <h2>6b. Business value and the best set that fits<span class="info" data-h="value" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div class="grid g4">
     <div><label class="f">Range completion floor, FTE</label><input type="number" id="sRcFloor" value="0" step="1" min="0"></div>
@@ -304,7 +277,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   <p class="note" id="valNote"></p>
 </section>
 
-<section>
+<section id="sec8">
   <h2>8. Ask the portfolio<span class="info" data-h="advisor" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <p class="note" style="margin-top:0">A decision engine with a chat box on the front. It runs inside this page: no model, no key, no request leaves your browser, and every figure it gives is computed live from the data loaded in section 1. It answers a fixed set of questions properly and says so when it cannot.</p>
   <div id="advLog" class="advlog"></div>
@@ -315,7 +288,7 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
   <div id="advChips" style="margin-top:8px"></div>
 </section>
 
-<section>
+<section id="sec7">
   <h2>7. Capacity by function<span class="info" data-h="fnTable" tabindex="0" role="button" aria-label="What is this?">i</span></h2>
   <div id="discBanner"></div>
   <h3>Demand by discipline, and the function it consumes</h3>
@@ -331,72 +304,6 @@ th .info{border-color:#fff;color:#fff;background:transparent}th .info:hover{back
 const BASELINE_REQ = [{"key":"builtin#5","file":"Built-in PDP working file (30 Nov 2026)","row":5,"site":"Mantova","name":"Evo-X","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Labelling","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":3.78,"test":0,"ext":84.2,"proto":16.8,"capex":0,"due":"30 Jun 2028","owner":"Accordini, Gianmaria","disc":"Mechanical","res":"Internal EU","code":"E2.100017-01M21","po":"Lafon, Anne Philippe","pdaltype":"","seg":"B&B","ccLabel":"","cc":"","remh":5672,"bovr":"XL","eovr":""},{"key":"builtin#6","file":"Built-in PDP working file (30 Nov 2026)","row":6,"site":"Octeville","name":"Laser oven High Speed (>60 kbh)","bucket":4,"bucketLabel":"4 Range completion and options","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":2.25,"test":0,"ext":50,"proto":10,"capex":0,"due":"15 Jan 2027","owner":"Schumacher, David","disc":"Mechanical","res":"Internal EU","code":"H2.109001-01H25","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":3369,"bovr":"XL","eovr":""},{"key":"builtin#7","file":"Built-in PDP working file (30 Nov 2026)","row":7,"site":"Octeville","name":"Makro Filler Combi","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":4,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"07 May 2027","owner":"Simon, Jean-François","disc":"Multi-discipline","res":"Internal EU","code":"H2.100206-01H26","po":"Sergues, Sébastien","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"L","eovr":""},{"key":"builtin#8","file":"Built-in PDP working file (30 Nov 2026)","row":8,"site":"Octeville","name":"EvoBlow Next","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":21.77,"test":0,"ext":484.8,"proto":97,"capex":0,"due":"29 Jan 2027","owner":"Hazard, Stéphane","disc":"Mechanical","res":"Internal EU","code":"H2.100157-01H25","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":32658,"bovr":"XL","eovr":""},{"key":"builtin#9","file":"Built-in PDP working file (30 Nov 2026)","row":9,"site":"Octeville","name":"ACTIS - Evolution","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":16.84,"test":0,"ext":375,"proto":75,"capex":0,"due":"30 Jul 2027","owner":"Moulin, Sébastien","disc":"Mechanical","res":"Internal EU","code":"H2.100117-01H23","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":25264,"bovr":"XL","eovr":""},{"key":"builtin#10","file":"Built-in PDP working file (30 Nov 2026)","row":10,"site":"Parma","name":"EvoFILL PET C","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":8.59,"test":0,"ext":191.2,"proto":38.2,"capex":0,"due":"30 Apr 2027","owner":"Paini, Michele","disc":"Mechanical","res":"Internal EU","code":"E2.100132-01P23","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":12885,"bovr":"L","eovr":""},{"key":"builtin#11","file":"Built-in PDP working file (30 Nov 2026)","row":11,"site":"Parma","name":"Capdis X4 (PD)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Aseptic filling","func":"Product management / Platform Owner","mand":true,"benefit":0,"fit":5,"risk":5,"fte":6.62,"test":0,"ext":147.5,"proto":29.5,"capex":0,"due":"31 Mar 2027","owner":"Ruggieri, Marianna","disc":"Mechanical","res":"Internal EU","code":"E2.100001-01P25","po":"Fusaro, Alessandro","pdaltype":"","seg":"Sensitive","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":9937,"bovr":"L","eovr":""},{"key":"builtin#12","file":"Built-in PDP working file (30 Nov 2026)","row":12,"site":"Reichstett","name":"Line Controller 4.0","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Digital","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":5.41,"test":0,"ext":120.5,"proto":24.1,"capex":0,"due":"18 Dec 2026","owner":"Darras, Nicolas","disc":"HMI / software","res":"Internal EU","code":"A2.200006-01R25","po":"Brun, Sébastien","pdaltype":"","seg":"Digital","ccLabel":"","cc":"","remh":8118,"bovr":"XL","eovr":""},{"key":"builtin#13","file":"Built-in PDP working file (30 Nov 2026)","row":13,"site":"Parma","name":"EvoFILL PET 2","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":4.49,"test":0,"ext":100,"proto":20,"capex":0,"due":"30 Jun 2027","owner":"Paini, Michele","disc":"Mechanical","res":"Internal EU","code":"E2.100131-01P23","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":6737,"bovr":"L","eovr":""},{"key":"builtin#14","file":"Built-in PDP working file (30 Nov 2026)","row":14,"site":"Reichstett","name":"Horizontal Cap feeding","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Conveying","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":2.25,"test":0,"ext":50,"proto":10,"capex":0,"due":"29 Jan 2027","owner":"Paini, Michele","disc":"Mechanical","res":"Internal EU","code":"A2.300010-01R20","po":"Roth, Emmanuel","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":3369,"bovr":"L","eovr":""},{"key":"builtin#15","file":"Built-in PDP working file (30 Nov 2026)","row":15,"site":"Parma","name":"Tornado DecoFILL","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":3.85,"test":0,"ext":85.7,"proto":17.1,"capex":0,"due":"26 Mar 2027","owner":"Mosca, Antonio","disc":"Mechanical","res":"Internal EU","code":"E2.100193-01P26","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":5772,"bovr":"L","eovr":""},{"key":"builtin#16","file":"Built-in PDP working file (30 Nov 2026)","row":16,"site":"Octeville","name":"EvoBlow PH with Laser oven","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":2.25,"test":0,"ext":50,"proto":10,"capex":0,"due":"15 Dec 2026","owner":"Schumacher, David","disc":"Mechanical","res":"Internal EU","code":"H2.100123-01H23","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":3369,"bovr":"L","eovr":""},{"key":"builtin#17","file":"Built-in PDP working file (30 Nov 2026)","row":17,"site":"Octeville","name":"re-heating process improvement","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":1.46,"test":0,"ext":32.5,"proto":6.5,"capex":0,"due":"29 Jun 2027","owner":"Delaunay, Arnaud","disc":"Process / lab","res":"Internal EU","code":"H2.100014-01H24","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2190,"bovr":"M","eovr":""},{"key":"builtin#18","file":"Built-in PDP working file (30 Nov 2026)","row":18,"site":"Saint Laurent","name":"Block PackPal Robotic","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":2.96,"test":0,"ext":65.9,"proto":13.2,"capex":0,"due":"05 Jan 2027","owner":"Delassalle, Mickael","disc":"Mechanical","res":"Internal EU","code":"F2.200025-01S26","po":"Chiron, Fabien","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":4437,"bovr":"M","eovr":""},{"key":"builtin#19","file":"Built-in PDP working file (30 Nov 2026)","row":19,"site":"Octeville","name":"Energy reduction kit","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":1.12,"test":0,"ext":25,"proto":5,"capex":0,"due":"21 Dec 2026","owner":"Protais, Pierrick","disc":"Process / lab","res":"Internal EU","code":"H2.100120-01H23","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1684,"bovr":"M","eovr":""},{"key":"builtin#20","file":"Built-in PDP working file (30 Nov 2026)","row":20,"site":"Mantova","name":"Sidel Smart Vision (labeller) (MAN)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Labelling","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":5,"fte":0.56,"test":0,"ext":12.5,"proto":2.5,"capex":0,"due":"30 Jun 2027","owner":"Accordini, Gianmaria","disc":"Mechanical","res":"Internal EU","code":"E2.100026-01M22","po":"Lafon, Anne Philippe","pdaltype":"","seg":"B&B","ccLabel":"","cc":"","remh":842,"bovr":"M","eovr":""},{"key":"builtin#21","file":"Built-in PDP working file (30 Nov 2026)","row":21,"site":"Reichstett","name":"SSV Cap Feeder","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Conveying","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":5,"fte":0.28,"test":0,"ext":6.2,"proto":1.2,"capex":0,"due":"29 Jan 2027","owner":"Willig, Frédéric","disc":"Mechanical","res":"Internal EU","code":"A2.200007-01R25","po":"Roth, Emmanuel","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":421,"bovr":"M","eovr":""},{"key":"builtin#22","file":"Built-in PDP working file (30 Nov 2026)","row":22,"site":"Octeville","name":"Refill kit optimization","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"27 Mar 2026","owner":"Naveau, Laurent","disc":"Process / lab","res":"Internal EU","code":"H2.100144-01H25","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"M","eovr":""},{"key":"builtin#23","file":"Built-in PDP working file (30 Nov 2026)","row":23,"site":"Parma","name":"EvoPaper Band","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":8.98,"test":0,"ext":200,"proto":40,"capex":0,"due":"31 Mar 2027","owner":"Lanzi, Mauro","disc":"Multi-discipline","res":"Internal EU","code":"E2.100010-01P25","po":"Olivier, Matthieu","pdaltype":"","seg":"EOL FHPC","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":13474,"bovr":"L","eovr":""},{"key":"builtin#24","file":"Built-in PDP working file (30 Nov 2026)","row":24,"site":"Octeville","name":"Predis Laser","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Other Sensitive","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":13.32,"test":0,"ext":296.5,"proto":59.3,"capex":0,"due":"11 Jan 2027","owner":"Gaillard, Stéphane","disc":"Mechanical","res":"Internal EU","code":"H2.100004-01H24","po":"Marie, Jeremy","pdaltype":"","seg":"Sensitive","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":19978,"bovr":"M","eovr":""},{"key":"builtin#25","file":"Built-in PDP working file (30 Nov 2026)","row":25,"site":"Parma","name":"Cyclops","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":0.51,"test":0,"ext":11.4,"proto":2.3,"capex":0,"due":"13 Nov 2026","owner":"Mosca, Antonio","disc":"Mechanical","res":"Internal EU","code":"E2.114021-04P24","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":768,"bovr":"M","eovr":""},{"key":"builtin#26","file":"Built-in PDP working file (30 Nov 2026)","row":26,"site":"Octeville","name":"EvoBlow 2","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":3.93,"test":0,"ext":87.5,"proto":17.5,"capex":0,"due":"29 Jan 2027","owner":"Schumacher, David","disc":"Mechanical","res":"Internal EU","code":"H2.100129-01H23","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":5895,"bovr":"M","eovr":""},{"key":"builtin#27","file":"Built-in PDP working file (30 Nov 2026)","row":27,"site":"Corcelles","name":"Wraparound packer 2.Medium speed","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":3.08,"test":0,"ext":68.5,"proto":13.7,"capex":0,"due":"18 Dec 2026","owner":"Canitrot, Sebastien","disc":"Mechanical","res":"Internal EU","code":"C2.200056-01C25","po":"Saussereau, Didier","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":4615,"bovr":"M","eovr":""},{"key":"builtin#28","file":"Built-in PDP working file (30 Nov 2026)","row":28,"site":"Octeville","name":"EvoFilm XL Application (OCT)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":5,"fte":2.58,"test":0,"ext":57.5,"proto":11.5,"capex":0,"due":"24 Jun 2027","owner":"Ducamp, Denis","disc":"Multi-discipline","res":"Internal EU","code":"H2.100169-01H25","po":"Olivier, Matthieu","pdaltype":"","seg":"EOL FHPC","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":3874,"bovr":"M","eovr":""},{"key":"builtin#29","file":"Built-in PDP working file (30 Nov 2026)","row":29,"site":"Octeville","name":"optimized single serve csd actis","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":2.47,"test":0,"ext":55,"proto":11,"capex":0,"due":"31 Mar 2027","owner":"Protais, Pierrick","disc":"Process / lab","res":"Internal EU","code":"H2.100143-01H25","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":3705,"bovr":"M","eovr":""},{"key":"builtin#30","file":"Built-in PDP working file (30 Nov 2026)","row":30,"site":"Parma","name":"Aseptic Predis X4 CSD","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Aseptic filling","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":1,"fte":2.38,"test":0,"ext":53,"proto":10.6,"capex":0,"due":"22 Dec 2027","owner":"Ruggieri, Marianna","disc":"Mechanical","res":"Internal EU","code":"E2.106104-01P23","po":"Fusaro, Alessandro","pdaltype":"","seg":"Sensitive","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":3568,"bovr":"M","eovr":""},{"key":"builtin#31","file":"Built-in PDP working file (30 Nov 2026)","row":31,"site":"Parma","name":"New generation modulating valve Water","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":2.25,"test":0,"ext":50,"proto":10,"capex":0,"due":"10 Dec 2026","owner":"Mosca, Antonio","disc":"Mechanical","res":"Internal EU","code":"E2.114021-02P24","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":3369,"bovr":"M","eovr":""},{"key":"builtin#32","file":"Built-in PDP working file (30 Nov 2026)","row":32,"site":"Octeville","name":"E2E shoulderpack","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":1.16,"test":0,"ext":25.7,"proto":5.1,"capex":0,"due":"28 Aug 2026","owner":"Protais, Pierrick","disc":"Process / lab","res":"Internal EU","code":"H2.100113-01H23","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1733,"bovr":"M","eovr":""},{"key":"builtin#33","file":"Built-in PDP working file (30 Nov 2026)","row":33,"site":"Parma","name":"Hermes","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":5,"risk":5,"fte":0.38,"test":0,"ext":8.5,"proto":1.7,"capex":0,"due":"30 Sep 2026","owner":"Paini, Michele","disc":"Process / lab","res":"Internal EU","code":"E2.100153-01P25","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"1432710 | D&M | LAB INNOVATION","cc":"1432710","remh":573,"bovr":"M","eovr":""},{"key":"builtin#34","file":"Built-in PDP working file (30 Nov 2026)","row":34,"site":"Octeville","name":"Sensitive Active base","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":2.05,"test":0,"ext":45.7,"proto":9.1,"capex":0,"due":"23 Sep 2026","owner":"Protais, Pierrick","disc":"Process / lab","res":"Internal EU","code":"H2.100205-01H26","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":3079,"bovr":"M","eovr":""},{"key":"builtin#35","file":"Built-in PDP working file (30 Nov 2026)","row":35,"site":"Reichstett","name":"EvoCapFeeder","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Conveying","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":5,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"31 Aug 2027","owner":"Willig, Frédéric","disc":"Mechanical","res":"Internal EU","code":"A2.200005-01R25","po":"Roth, Emmanuel","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":0,"bovr":"S","eovr":""},{"key":"builtin#36","file":"Built-in PDP working file (30 Nov 2026)","row":36,"site":"Octeville","name":"swing AYA","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":1,"risk":1,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"29 Sep 2026","owner":"Delaunay, Arnaud","disc":"Process / lab","res":"Internal EU","code":"H2.100084-01H21","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"S","eovr":""},{"key":"builtin#37","file":"Built-in PDP working file (30 Nov 2026)","row":37,"site":"Parma","name":"New high speed palletizer","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":1,"fte":0.67,"test":0,"ext":15,"proto":3,"capex":0,"due":"12 Nov 2027","owner":"Mosca, Antonio","disc":"Multi-discipline","res":"Internal EU","code":"E2.100055-01E21","po":"Porcella, Davide","pdaltype":"","seg":"EOL FHPC","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":1011,"bovr":"S","eovr":""},{"key":"builtin#38","file":"Built-in PDP working file (30 Nov 2026)","row":38,"site":"Mantova","name":"MultiReel Integration on existing Rollfed Module","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Labelling","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":3,"risk":3,"fte":3.37,"test":0,"ext":75,"proto":15,"capex":0,"due":"15 Dec 2026","owner":"MacAluso, Valeria","disc":"Mechanical","res":"Internal EU","code":"E2.100900-01M23","po":"Lafon, Anne Philippe","pdaltype":"","seg":"B&B","ccLabel":"","cc":"","remh":5053,"bovr":"S","eovr":""},{"key":"builtin#39","file":"Built-in PDP working file (30 Nov 2026)","row":39,"site":"Parma","name":"Flavour Dosing","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":1,"fte":1.68,"test":0,"ext":37.5,"proto":7.5,"capex":0,"due":"09 Dec 2026","owner":"Mosca, Antonio","disc":"Mechanical","res":"Internal EU","code":"E2.100044-01P18TDE","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":2526,"bovr":"S","eovr":""},{"key":"builtin#40","file":"Built-in PDP working file (30 Nov 2026)","row":40,"site":"Parma","name":"Lite VHS (PAR)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"","owner":"Cenci, Mattia","disc":"Process / lab","res":"Internal EU","code":"E2.100190-01P26","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"1432710 | D&M | LAB INNOVATION","cc":"1432710","remh":0,"bovr":"","eovr":""},{"key":"builtin#41","file":"Built-in PDP working file (30 Nov 2026)","row":41,"site":"Octeville","name":"Future Blower Tech - IBS","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.58,"test":0,"ext":35.2,"proto":7,"capex":0,"due":"22 Sep 2026","owner":"Gendre, Julien","disc":"Mechanical","res":"Internal EU","code":"H2.100022-01H24","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2369,"bovr":"","eovr":""},{"key":"builtin#42","file":"Built-in PDP working file (30 Nov 2026)","row":42,"site":"Parma","name":"LoGO","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":1,"risk":1,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"","owner":"Cenci, Mattia","disc":"Process / lab","res":"Internal EU","code":"E2.100161-01P26","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"1432710 | D&M | LAB INNOVATION","cc":"1432710","remh":0,"bovr":"","eovr":""},{"key":"builtin#43","file":"Built-in PDP working file (30 Nov 2026)","row":43,"site":"Octeville","name":"Future Blower Tech - NRJ Eco watch","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"08 Dec 2023","owner":"Duclos, Yves-Alban","disc":"Mechanical","res":"Internal EU","code":"H2.100008-01H24","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"","eovr":""},{"key":"builtin#44","file":"Built-in PDP working file (30 Nov 2026)","row":44,"site":"Parma","name":"Robo VHS (PAR)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"","owner":"Cenci, Mattia","disc":"Process / lab","res":"Internal EU","code":"E2.100189-01P26","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"1432710 | D&M | LAB INNOVATION","cc":"1432710","remh":0,"bovr":"","eovr":""},{"key":"builtin#45","file":"Built-in PDP working file (30 Nov 2026)","row":45,"site":"Octeville","name":"Future Blower Tech - Auto Tune PF","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.77,"test":0,"ext":17.2,"proto":3.4,"capex":0,"due":"08 Jan 2026","owner":"Gendre, Julien","disc":"Mechanical","res":"Internal EU","code":"H2.100007-01H24","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1161,"bovr":"","eovr":""},{"key":"builtin#46","file":"Built-in PDP working file (30 Nov 2026)","row":46,"site":"Corcelles","name":"SELECTION GROUPAGE","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.91,"test":0,"ext":42.5,"proto":8.5,"capex":0,"due":"31 Dec 2026","owner":"Sapin, Adrien","disc":"Mechanical","res":"Internal EU","code":"C2.200018-01C20","po":"Saussereau, Didier","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":2863,"bovr":"","eovr":""},{"key":"builtin#47","file":"Built-in PDP working file (30 Nov 2026)","row":47,"site":"Octeville","name":"Future Blower Tech - NRJ Eco (Heat Eco - Digital Twins)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.8,"test":0,"ext":40,"proto":8,"capex":0,"due":"03 Jan 2028","owner":"Duclos, Yves-Alban","disc":"Process / lab","res":"Internal EU","code":"H2.100203-01H26","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2695,"bovr":"","eovr":""},{"key":"builtin#48","file":"Built-in PDP working file (30 Nov 2026)","row":48,"site":"Parma","name":"Next IIOT","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Digital","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":1,"risk":1,"fte":0.56,"test":0,"ext":12.5,"proto":2.5,"capex":0,"due":"04 Sep 2026","owner":"Percannella, Luca","disc":"HMI / software","res":"Internal EU","code":"E2.100152-01P25","po":"Sorbi, Federica","pdaltype":"","seg":"Digital","ccLabel":"1412310 | AEH | Equipment and Services Engineering","cc":"1412310","remh":843,"bovr":"","eovr":""},{"key":"builtin#49","file":"Built-in PDP working file (30 Nov 2026)","row":49,"site":"Octeville","name":"Future Blower Tech - Preform Loading management","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.68,"test":0,"ext":37.5,"proto":7.5,"capex":0,"due":"31 Dec 2026","owner":"Diesnis, Daniel","disc":"Mechanical","res":"Internal EU","code":"H2.100020-01H24","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2526,"bovr":"","eovr":""},{"key":"builtin#50","file":"Built-in PDP working file (30 Nov 2026)","row":50,"site":"Octeville","name":"Future Blower Tech - NRJ Eco (Water cooling opt.)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.52,"test":0,"ext":33.8,"proto":6.8,"capex":0,"due":"21 Dec 2026","owner":"Delamare, Alexis","disc":"Process / lab","res":"Internal EU","code":"H2.100008-06H25","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2274,"bovr":"","eovr":""},{"key":"builtin#51","file":"Built-in PDP working file (30 Nov 2026)","row":51,"site":"Parma","name":"Low speed can filler","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.71,"test":0,"ext":15.8,"proto":3.2,"capex":0,"due":"04 May 2026","owner":"Mosca, Antonio","disc":"Mechanical","res":"Internal EU","code":"E2.107001-01P19PDE","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":1066,"bovr":"","eovr":""},{"key":"builtin#52","file":"Built-in PDP working file (30 Nov 2026)","row":52,"site":"Octeville","name":"rPET for hotfill","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.46,"test":0,"ext":32.5,"proto":6.5,"capex":0,"due":"22 Dec 2026","owner":"Naveau, Laurent","disc":"Process / lab","res":"Internal EU","code":"H2.100145-01H25","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2190,"bovr":"","eovr":""},{"key":"builtin#53","file":"Built-in PDP working file (30 Nov 2026)","row":53,"site":"Octeville","name":"Future Blower Tech - Wireless HMI","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"06 Mar 2026","owner":"Gariou, David","disc":"Mechanical","res":"Internal EU","code":"H2.100010-01H24","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"","eovr":""},{"key":"builtin#54","file":"Built-in PDP working file (30 Nov 2026)","row":54,"site":"Octeville","name":"Large size still water","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.35,"test":0,"ext":30,"proto":6,"capex":0,"due":"15 Dec 2026","owner":"Naveau, Laurent","disc":"Process / lab","res":"Internal EU","code":"H2.100142-01H25","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2021,"bovr":"","eovr":""},{"key":"builtin#55","file":"Built-in PDP working file (30 Nov 2026)","row":55,"site":"Octeville","name":"Gripping Without Boxing exploration","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.35,"test":0,"ext":30,"proto":6,"capex":0,"due":"30 Mar 2028","owner":"Naveau, Laurent","disc":"Process / lab","res":"Internal EU","code":"H2.100183-01H26","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":2021,"bovr":"","eovr":""},{"key":"builtin#56","file":"Built-in PDP working file (30 Nov 2026)","row":56,"site":"Octeville","name":"SBO Mx - Flexible Blowing Station","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"30 Sep 2026","owner":"Lecomte, Frédéric","disc":"Mechanical","res":"Internal EU","code":"H2.100002-05H00TDE","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"","eovr":""},{"key":"builtin#57","file":"Built-in PDP working file (30 Nov 2026)","row":57,"site":"Octeville","name":"Future Blower Tech - NRJ Eco (3/2 valve)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":1.12,"test":0,"ext":25,"proto":5,"capex":0,"due":"31 Dec 2026","owner":"Duclos, Yves-Alban","disc":"Process / lab","res":"Internal EU","code":"H2.100008-07H25","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1684,"bovr":"","eovr":""},{"key":"builtin#58","file":"Built-in PDP working file (30 Nov 2026)","row":58,"site":"Octeville","name":"Laser Process Control","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":1,"risk":1,"fte":1.12,"test":0,"ext":24.9,"proto":5,"capex":0,"due":"30 Sep 2026","owner":"Delaunay, Arnaud","disc":"Process / lab","res":"Internal EU","code":"H2.100204-01H26","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1676,"bovr":"","eovr":""},{"key":"builtin#59","file":"Built-in PDP working file (30 Nov 2026)","row":59,"site":"Octeville","name":"stretching below neck ring","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.9,"test":0,"ext":20,"proto":4,"capex":0,"due":"17 Dec 2026","owner":"Delaunay, Arnaud","disc":"Process / lab","res":"Internal EU","code":"H2.100146-01H25","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1347,"bovr":"","eovr":""},{"key":"builtin#60","file":"Built-in PDP working file (30 Nov 2026)","row":60,"site":"Octeville","name":"Preform quality control before SBO","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.9,"test":0,"ext":20,"proto":4,"capex":0,"due":"31 Dec 2026","owner":"Remy, Mikaël","disc":"Process / lab","res":"Internal EU","code":"H2.100150-01H25","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1347,"bovr":"","eovr":""},{"key":"builtin#61","file":"Built-in PDP working file (30 Nov 2026)","row":61,"site":"Octeville","name":"Hard link and cooperation with Husky","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.9,"test":0,"ext":20,"proto":4,"capex":0,"due":"01 Feb 2027","owner":"Willig, Frédéric","disc":"Process / lab","res":"Internal EU","code":"H2.100161-01H25","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1347,"bovr":"","eovr":""},{"key":"builtin#62","file":"Built-in PDP working file (30 Nov 2026)","row":62,"site":"Reichstett","name":"Multi-lanes tool for AQFlex NP","bucket":4,"bucketLabel":"4 Range completion and options","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.73,"test":0,"ext":16.2,"proto":3.2,"capex":0,"due":"01 Nov 2027","owner":"Willig, Frédéric","disc":"Mechanical","res":"Internal EU","code":"A2.200901-01R23","po":"Bossert, Nicolas","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":1095,"bovr":"","eovr":""},{"key":"builtin#63","file":"Built-in PDP working file (30 Nov 2026)","row":63,"site":"Octeville","name":"TIO2 alternatives","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.67,"test":0,"ext":15,"proto":3,"capex":0,"due":"31 Dec 2026","owner":"Monnier, Xavier","disc":"Process / lab","res":"Internal EU","code":"H2.100024-03H21","po":"Neveu, Jerome","pdaltype":"","seg":"Sensitive","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1011,"bovr":"","eovr":""},{"key":"builtin#64","file":"Built-in PDP working file (30 Nov 2026)","row":64,"site":"Octeville","name":"Future Blower Tech - Advanced blowing functions","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Blowing (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.67,"test":0,"ext":15,"proto":3,"capex":0,"due":"26 Feb 2027","owner":"Vaudor, Geoffroy","disc":"Mechanical","res":"Internal EU","code":"H2.100182-01H26","po":"Huet, Alexandre","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":1011,"bovr":"","eovr":""},{"key":"builtin#65","file":"Built-in PDP working file (30 Nov 2026)","row":65,"site":"Corcelles","name":"Flexiload 2 Wrap for Evopack","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":1,"fte":2.05,"test":0,"ext":45.7,"proto":9.1,"capex":0,"due":"13 Apr 2027","owner":"Canitrot, Sebastien","disc":"Mechanical","res":"Internal EU","code":"C2.200020-02C21","po":"Saussereau, Didier","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":3076,"bovr":"","eovr":""},{"key":"builtin#66","file":"Built-in PDP working file (30 Nov 2026)","row":66,"site":"Parma","name":"Handling optimization for high speed filling","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Filling (B&B)","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":1,"risk":1,"fte":2.28,"test":0,"ext":50.9,"proto":10.2,"capex":0,"due":"","owner":"Paini, Michele","disc":"Mechanical","res":"Internal EU","code":"E2.100150-01P25","po":"Tegoni, Tommaso","pdaltype":"","seg":"B&B","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":3427,"bovr":"","eovr":""},{"key":"builtin#67","file":"Built-in PDP working file (30 Nov 2026)","row":67,"site":"Parma","name":"Magneto","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"Aseptic filling","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":1,"risk":1,"fte":0.56,"test":0,"ext":12.5,"proto":2.5,"capex":0,"due":"28 Jan 2027","owner":"Ruggieri, Marianna","disc":"Mechanical","res":"Internal EU","code":"E2.100192-01P26","po":"Fusaro, Alessandro","pdaltype":"","seg":"Sensitive","ccLabel":"1412210 | D&M | PC FILLING DESIGN","cc":"1412210","remh":842,"bovr":"","eovr":""},{"key":"builtin#68","file":"Built-in PDP working file (30 Nov 2026)","row":68,"site":"Octeville","name":"Blower database","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.19,"test":0,"ext":4.2,"proto":0.8,"capex":0,"due":"15 Oct 2026","owner":"Gendre, Julien","disc":"Process / lab","res":"Internal EU","code":"H2.100002-01H24","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":282,"bovr":"","eovr":""},{"key":"builtin#69","file":"Built-in PDP working file (30 Nov 2026)","row":69,"site":"Octeville","name":"Nitro Hotfill Optimisation","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"FHPC packing","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"25 Jun 2026","owner":"Naveau, Laurent","disc":"Process / lab","res":"Internal EU","code":"H2.100016-01H24","po":"Neveu, Jerome","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"","eovr":""},{"key":"builtin#70","file":"Built-in PDP working file (30 Nov 2026)","row":70,"site":"Verona","name":"New Bottle Washer carrier beams","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0.28,"test":0,"ext":6.3,"proto":1.3,"capex":0,"due":"","owner":"Accordini, Gianmaria","disc":"Multi-discipline","res":"Internal EU","code":"E2.100167-01V26","po":"Solfa, Andrea","pdaltype":"","seg":"EOL FHPC","ccLabel":"1422210 | D&M | PC FILLING DESIGN","cc":"1422210","remh":422,"bovr":"","eovr":""},{"key":"builtin#71","file":"Built-in PDP working file (30 Nov 2026)","row":71,"site":"Parma","name":"High Flow VHS (PAR)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"","owner":"Cenci, Mattia","disc":"Process / lab","res":"Internal EU","code":"E2.100191-01P26","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"1432710 | D&M | LAB INNOVATION","cc":"1432710","remh":0,"bovr":"","eovr":""},{"key":"builtin#72","file":"Built-in PDP working file (30 Nov 2026)","row":72,"site":"Saint Laurent","name":"Multilane infeed for robotic layer preparation","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"End of line","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"","owner":"Delassalle, Mickael","disc":"Mechanical","res":"Internal EU","code":"F2.200001-01S25","po":"Chiron, Fabien","pdaltype":"","seg":"EOL FHPC","ccLabel":"","cc":"","remh":0,"bovr":"","eovr":""},{"key":"builtin#73","file":"Built-in PDP working file (30 Nov 2026)","row":73,"site":"Octeville","name":"Cobot third operator on the line - (LOA)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":2.09,"test":0,"ext":46.5,"proto":9.3,"capex":0,"due":"29 Oct 2024","owner":"Brachet, Vincent","disc":"Process / lab","res":"Internal EU","code":"H2.100012-03H20","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":3133,"bovr":"","eovr":""},{"key":"builtin#74","file":"Built-in PDP working file (30 Nov 2026)","row":74,"site":"Octeville","name":"Sustainability / End-to-End equipment evaluation (AYA)","bucket":3,"bucketLabel":"3 PD + TD, new products and techno","mode":"Platform / common","platform":"","func":"Product management / Platform Owner","mand":false,"benefit":0,"fit":2,"risk":2,"fte":0,"test":0,"ext":0,"proto":0,"capex":0,"due":"30 Jul 2024","owner":"Michel, Jocelyn","disc":"Process / lab","res":"Internal EU","code":"H2.100102-01H22","po":"Cenci, Mattia","pdaltype":"","seg":"B&B","ccLabel":"S3210 | D&M | Mechanical","cc":"S3210","remh":0,"bovr":"","eovr":""}];
 const CCNAMES = {"107534": "Automation - HLI-HMI", "107536": "Blowers Automation", "107538": "Blowers Electrical", "107554": "Automation 4.0", "107571": "BEA Overwrapping", "1412310": "Equipment and Services Engineering", "1412320": "Equipment and Services Engineering", "1412340": "Equipment and Services Engineering", "1412350": "Equipment and Services Engineering", "1422310": "EPI-AE VR Tun Auto", "1432510": "Equipment and Services Engineering", "1457260": "Equipment and Services Engineering", "S3212": "AUTOMATION", "106011": "B&S - CTO EQUIPMENT & LINE IMPROVEMENT", "106016": "B&S - CTO GLOBAL TECHNICAL DOCUMENTATION", "106017": "PRODUCT CUSTOMIZAT", "107542": "B&S - DOCUMENTATION", "1332311": "Sidel Beijing - BEIJING ENGINEERING", "1332313": "BEIJING - CTO ENGINEERING", "1334112": "BEIJING - CTO ENGINEERING EOL", "1412211": "PS&SO PS-CTO EQUIPMENT & LI (PARMA)", "1412361": "PROD CARE AUTOMATION", "1422211": "PS&SO PS-CTO EQUIPMENT & LI (VERONA)", "1432511": "CTO & Industrial Engineering", "1452211": "PS&SO PS-CTO Equipment & LI EOL (Parma)", "107549": "ARCHIT AND MODUL OWNER", "107550": "ARCHIT AND MODUL OWNER", "107570": "Design management Overwrapping", "1412210": "PC FILLING DESIGN", "1422210": "PC FILLING DESIGN", "1432710": "LAB INNOVATION", "1458310": "EPI-DES EOL PC PACK", "S3210": "Mechanical", "F300IN0004": "MECH_BFLCCF", "F300IN0005": "ELEC_POOL", "F300IN0006": "INA1F300 MECH_OWRP", "F300IN0007": "MECH_FHPC", "F300IN0008": "MECH_TUNNEL", "F300IN0009": "AUTO_POOL", "F300IN0010": "MDM_DOC_CAL", "F300IN0011": "MECH_PALDEPAL", "F300IN0012": "ROBOTICS", "F300IN0016": "DESIGN"};
 /* Minimal .xlsx reader: zip + XML, no external library. Returns {SheetNames, data:{name:aoa}, hidden:{name:bool}} */
-async function readXlsx(buf) {
-  const u8 = new Uint8Array(buf), dv = new DataView(buf);
-  let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error("Not an .xlsx file (zip directory not found). Save it as .xlsx first.");
-  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
-  const entries = {};
-  const td = new TextDecoder();
-  for (let k = 0; k < n; k++) {
-    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
-    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
-    const name = td.decode(u8.subarray(p + 46, p + 46 + nl));
-    entries[name] = {method, csize, off};
-    p += 46 + nl + el + cl;
-  }
-  async function file(name) {
-    const e = entries[name] || entries[name.replace(/^\//, "")];
-    if (!e) return null;
-    const ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true);
-    const data = u8.subarray(e.off + 30 + ln + le, e.off + 30 + ln + le + e.csize);
-    if (e.method === 0) return td.decode(data);
-    const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    return await new Response(ds).text();
-  }
-  const parse = s => new DOMParser().parseFromString(s, "application/xml");
-  const tags = (node, t) => node.getElementsByTagNameNS("*", t);
-  const sst = [];
-  const ss = await file("xl/sharedStrings.xml");
-  if (ss) for (const si of tags(parse(ss), "si")) sst.push([...tags(si, "t")].map(t => t.textContent).join(""));
-  const wb = parse(await file("xl/workbook.xml"));
-  const rels = parse(await file("xl/_rels/workbook.xml.rels"));
-  const relMap = {};
-  for (const r of tags(rels, "Relationship")) relMap[r.getAttribute("Id")] = r.getAttribute("Target");
-  const out = {SheetNames: [], data: {}, hidden: {}};
-  const colIdx = ref => { let c = 0; for (const ch of ref.replace(/[0-9]/g, "")) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
-  for (const sh of tags(wb, "sheet")) {
-    const name = sh.getAttribute("name");
-    const rid = sh.getAttribute("r:id") || [...sh.attributes].find(a => a.localName === "id")?.value;
-    let target = relMap[rid] || "";
-    target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
-    const xml = await file(target);
-    out.SheetNames.push(name);
-    out.hidden[name] = (sh.getAttribute("state") || "visible") !== "visible";
-    const aoa = [];
-    if (xml) {
-      for (const row of tags(parse(xml), "row")) {
-        const ri = parseInt(row.getAttribute("r")) - 1;
-        const arr = aoa[ri] = aoa[ri] || [];
-        for (const c of tags(row, "c")) {
-          const ref = c.getAttribute("r"), t = c.getAttribute("t");
-          const v = tags(c, "v")[0];
-          let val = null;
-          if (t === "s") val = v ? sst[parseInt(v.textContent)] : null;
-          else if (t === "inlineStr") val = [...tags(c, "t")].map(x => x.textContent).join("");
-          else if (t === "str" || t === "e") val = v ? v.textContent : null;
-          else if (t === "b") val = v ? v.textContent === "1" : null;
-          else val = v ? parseFloat(v.textContent) : null;
-          arr[colIdx(ref)] = val;
-        }
-      }
-    }
-    for (let i = 0; i < aoa.length; i++) if (!aoa[i]) aoa[i] = [];
-    out.data[name] = aoa;
-  }
-  return out;
-}
 const FN_SHORT = {"AUTOMATION / ELECTRICAL / HMI":"AEH","CTO & DOCUMENTATION":"CTO & Doc","DESIGN MANAGEMENT & MECHANICAL":"D&M","INDIA ENGINEERING HUB":"IEH"};
 let CAP = [];          // capacity rows
 let REQ = [];          // requests
@@ -405,6 +312,13 @@ let capSource = "";
 const $ = id => document.getElementById(id);
 const num = v => { if (v === null || v === undefined || v === "") return 0; const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? 0 : n; };
 const fmt = (v, d = 1) => (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString("en-GB", {minimumFractionDigits: d, maximumFractionDigits: d});
+/* Label colour on a chart fill: white where it reads at 3:1 or better, near-black otherwise. Fills are unchanged. */
+function labelOn(c) {
+  const h = String(c || "").replace("#", ""); if (!/^[0-9a-f]{6}$/i.test(h)) return "#fff";
+  const ch = i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
+  return 1.05 / (L + 0.05) >= 3 ? "#fff" : "#1A1A1A";
+}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const norm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9%]+/g, " ").trim();
 
@@ -417,56 +331,10 @@ function loadCapRows(rows, src) {
   sel.innerHTML = '<option value="ALL">All engineering</option>' + fns.map(f => `<option value="${esc(f)}">${esc(FN_SHORT[f] || f)}</option>`).join("");
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
   const fte = CAP.reduce((a, r) => a + r.fte, 0);
-  $("capInfo").innerHTML = `<b>${esc(src)}</b>: ${CAP.length} cost-centre lines, ${fmt(fte, 0)} FTE.`;
+  postStatus("capacity", `<b>${esc(src)}</b>: ${CAP.length} cost-centre lines, ${fmt(fte, 0)} FTE.`);
   render();
 }
-function parseCapWorkbook(wb, fname) {
-  // A capacity workbook must hold exactly one plan. The November source carried three on
-  // tabs whose names differed by a full stop, 48 FTE and 6 M EUR apart, and the app used to
-  // pick one by matching that name. It now refuses to guess: a file with two plans in it is
-  // a file that can load the wrong one, and the user is told which tabs collide.
-  const cands = [];
-  for (const name of wb.SheetNames) {
-    const aoa = wb.data[name];
-    const hi = aoa.findIndex(r => r && r.some(c => norm(c) === "function") && r.some(c => norm(c).startsWith("fte input")));
-    if (hi < 0) continue;
-    const fteCol = aoa[hi].findIndex(c => norm(c).startsWith("fte input"));
-    let fte = 0;
-    for (const r of aoa.slice(hi + 1)) if (r && !/^(grand )?total/i.test(String(r[0] ?? "").trim())) fte += num(r[fteCol]);
-    cands.push({name, aoa, hi, fte, hidden: !!wb.hidden[name]});
-  }
-  const live = cands.filter(c => !c.hidden);
-  const pool = live.length ? live : cands;
-  if (!pool.length) throw new Error("No sheet with a Function / FTE Input header found.");
-  if (pool.length > 1) throw new Error(
-    `${fname} holds ${pool.length} capacity plans, so I will not guess which one is in force: `
-    + pool.map(c => `"${c.name.trim()}" (${fmt(c.fte, 1)} FTE)`).join(", ")
-    + ". Keep one plan per file and put the others somewhere the app cannot read them, for example by prefixing their headers.");
-  const best = pool[0];
-  const h = best.aoa[best.hi].map(norm);
-  const col = key => h.findIndex(x => x.startsWith(key));
-  const c = {fn: col("function"), cc: col("cost center"), ie: col("internal"), fte: col("fte input"), hpf: col("hours fte"),
-             rate: col("hourly rate"), team: col("team name"), ne: col("new equipment %"), pd: col("pdp pd %"), td: col("pdp td %"),
-             pdal: col("pdp pdal %"), sv: col("service %"), ot: col("others %")};
-  const rows = [];
-  for (const r of best.aoa.slice(best.hi + 1)) {
-    if (!r || !r[c.fn] || /^(grand )?total/i.test(String(r[c.fn]).trim())) continue;
-    rows.push({fn: String(r[c.fn]).trim(), cc: String(r[c.cc] ?? "").trim(), team: c.team >= 0 ? String(r[c.team] ?? "").trim() : "", ie: String(r[c.ie] ?? ""), fte: num(r[c.fte]), hpf: num(r[c.hpf]),
-               rate: num(r[c.rate]), ne: num(r[c.ne]), pd: num(r[c.pd]), td: num(r[c.td]), pdal: num(r[c.pdal]), sv: num(r[c.sv]), ot: num(r[c.ot])});
-  }
-  loadCapRows(rows, `${fname} (sheet "${best.name.trim()}")`);
-}
-
 /* ---------------- request loading ---------------- */
-const REQ_FIELDS = {
-  site: ["site"], name: ["project name", "request"], bucket: ["bucket", "line"], mode: ["cto eto"], platform: ["platform product line", "platform"],
-  func: ["requesting function"], mand: ["mandatory"], carry: ["carry over"], benefit: ["annual benefit k eur"], fit: ["strategic fit 1 5"],
-  risk: ["risk if not done 1 5"], fte: ["fte"], test: ["test hours"], ext: ["external spend k eur"], proto: ["prototype material k eur"],
-  capex: ["capex k eur"], milestone: ["target milestone"], due: ["due date"], owner: ["owner"], disc: ["discipline"],
-  res: ["resource type"], code: ["hiplan wbs sciforma code"], po: ["platform owner"], deal: ["deal number pd only"], pdaltype: ["pdal type"],
-  seg: ["business segment"], cc: ["cost centre team", "cost centre", "cost center"], remh: ["remaining effort h"],
-  bovr: ["benefit size override"], eovr: ["effort size override"]
-};
 /* Observed discipline mix, from the engineering hours actually booked in 2026.
    Key is the HiPlan / Sciforma project code; values are the per cent of booked hours in
    Design management & mechanical, Automation / electrical / HMI and CTO & documentation,
@@ -500,43 +368,6 @@ const DISC = [
   ["doc",  /document/,            "CTO & DOCUMENTATION",            "Documentation",            "#A86400"]
 ];
 const DISC_BY_K = Object.fromEntries(DISC.map(d => [d[0], d]));
-function parseReqWorkbook(wb, fname) {
-  const name = wb.SheetNames.find(n => norm(n) === "request form") || wb.SheetNames[0];
-  const aoa = wb.data[name];
-  const hi = aoa.findIndex(r => r && r.some(c => norm(c) === "site") && r.some(c => norm(c) === "project name"));
-  if (hi < 0) throw new Error(`${fname}: no "Site / Project name" header found.`);
-  const h = aoa[hi].map(norm);
-  const idx = {};
-  for (const [k, keys] of Object.entries(REQ_FIELDS)) idx[k] = h.findIndex(x => keys.includes(x));
-  // Split columns: any header that looks like a share and names one of the five disciplines.
-  const sIdx = {};
-  DISC.forEach(([k, re]) => {
-    sIdx[k] = h.findIndex(x => /(^|\b)(split|share|effort)\b/.test(x) && /%|percent|share|split/.test(x) && re.test(x));
-  });
-  let funcCell = "";
-  const ins = wb.data["Instructions"] || wb.data["README"] || wb.data["Readme"];
-  if (ins) { const a = ins; const r = a.find(r => r && r.some(c => norm(c) === "function submitting this form")); if (r) funcCell = r.filter(Boolean).slice(-1)[0]; }
-  let added = 0, skipped = 0;
-  aoa.slice(hi + 1).forEach((r, i) => {
-    if (!r) return;
-    const g = k => idx[k] >= 0 ? r[idx[k]] : null;
-    const nm = g("name");
-    if (!nm || String(nm).trim() === "") return;
-    if (/^example/i.test(String(nm).trim()) || /capper torque drift on 38 mm head/i.test(String(nm))) { skipped++; return; }
-    const b = String(g("bucket") ?? "").trim();
-    REQ.push({key: `${fname}#${i + hi + 2}`, file: fname, row: i + hi + 2, site: g("site") || "", name: String(nm).trim(),
-      bucket: parseInt(b.charAt(0)) || 0, bucketLabel: b, mode: g("mode") || "", platform: g("platform") || "",
-      func: g("func") || funcCell || "", mand: String(g("mand") || "").toUpperCase().startsWith("Y"),
-      benefit: num(g("benefit")), fit: num(g("fit")), risk: num(g("risk")), fte: num(g("fte")), test: num(g("test")),
-      ext: num(g("ext")), proto: num(g("proto")), capex: num(g("capex")), due: g("due") || "", owner: g("owner") || "",
-      disc: g("disc") || "", res: g("res") || "", code: g("code") || "", po: g("po") || "", pdaltype: g("pdaltype") || "",
-      seg: String(g("seg") || "").trim(), ccLabel: String(g("cc") || "").trim(), cc: String(g("cc") || "").split("|")[0].trim(),
-      remh: num(g("remh")), bovr: String(g("bovr") || "").trim().toUpperCase(), eovr: String(g("eovr") || "").trim().toUpperCase(),
-      dsp: Object.fromEntries(DISC.map(([k]) => [k, sIdx[k] >= 0 ? num(r[sIdx[k]]) : 0]))});
-    added++;
-  });
-  return {added, skipped};
-}
 /* How a request reaches one or more engineering functions. The order is deliberate:
    a declared split beats a single discipline, and a single discipline beats the cost
    centre, because the cost centre is a budget object and in most registers it records
@@ -738,7 +569,7 @@ function render() {
   // bars
   const maxV = Math.max(R.capFte, R.line0 + R.prot + R.above + R.below, 1);
   const W = 900, sc = v => Math.max(0, v) / maxV * (W - 160);
-  const seg = (x, w, c, t) => (w = Math.max(0, w)) > 0 ? `<rect x="${x}" y="0" width="${w}" height="34" fill="${c}"/>` + (w > 46 ? `<text x="${x + w / 2}" y="22" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">${t}</text>` : "") : "";
+  const seg = (x, w, c, t) => (w = Math.max(0, w)) > 0 ? `<rect x="${x}" y="0" width="${w}" height="34" fill="${c}"/>` + (w > 46 ? `<text x="${x + w / 2}" y="22" fill="${labelOn(c)}" font-size="12" font-weight="bold" text-anchor="middle">${t}</text>` : "") : "";
   let x = 0, dem = "";
   [[R.line0, "#003382"], [R.prot, "#669900"], [R.above, "#3399FF"], [R.below, "#E64B00"]].forEach(([v, c]) => { dem += seg(x, sc(v), c, fmt(v, 0)); x += sc(v); });
   const capRes = sc(R.capFte - R.avail);
@@ -1218,7 +1049,7 @@ function rdBar(rows, keys, W, H, title){
       s += `<rect x="${x}" y="${Math.min(y(acc), y(acc + v))}" width="${Math.max(0, w)}" height="${Math.abs(y(acc) - y(acc + v))}" fill="${RDC[k]}">`
          + `<title>${r.k} ${RDL[k]}: EUR ${v.toFixed(1)}M</title></rect>`;
       if (y(acc) - y(acc + v) > 12)
-        s += `<text x="${x + w / 2}" y="${(y(acc) + y(acc + v)) / 2 + 3}" text-anchor="middle" fill="#fff" font-weight="bold">${v.toFixed(1)}</text>`;
+        s += `<text x="${x + w / 2}" y="${(y(acc) + y(acc + v)) / 2 + 3}" text-anchor="middle" fill="${labelOn(RDC[k])}" font-weight="bold">${v.toFixed(1)}</text>`;
       acc += v;
     });
     s += `<text x="${x + w / 2}" y="${y(acc) - 6}" text-anchor="middle" font-weight="bold" fill="#262626">${acc.toFixed(1)}</text>`
@@ -1330,79 +1161,18 @@ function renderRd(R){
    One dictionary, one popover. Every figure, control and column on the page can
    carry a small "i" that explains what it is, how it is computed and where the
    number comes from. HELP[k] = {t: title, b: body, f: formula, s: source}.      */
-const HELP = {
-  /* ---- data ---- */
-  capFile: {t: "Capacity: the cost-centre plan", b: "One row per cost centre and per internal or external, with the FTE, the hours per FTE, the cost per hour and the activity mix. The app reads the header names, so column order does not matter and extra columns are ignored.", s: "Plan Cost Center - Budget 27, file of 10 November 2026"},
-  reqFile: {t: "Demand: the request forms", b: "One row per project. Drop as many forms as you like, one per function; they add up. A row with no project name is skipped, and so is the example row.", s: "Request form v4, or the PlatformTRAK working file"},
-  builtin: {t: "Use the current data", b: "Loads the figures already inside this page, so the app runs with nothing to upload. Capacity is the 10 November plan, demand is the 70 on-going PD and TD projects of the register. Clearing and dropping your own file replaces them."},
-  tmpl: {t: "Templates", b: "Empty workbooks with the exact columns the app reads, a Lists tab for the drop-downs and an Instructions tab. Send the request form to each function; keep the capacity template for a plan that is not the standard export."},
-
-  /* ---- assumptions ---- */
-  perimeter: {t: "Perimeter", b: "Narrows the whole page to one engineering function. A project split across disciplines is cut to that function's slice, effort and benefit together, so the benefit per hour and the priority class stay comparable inside the perimeter.", f: "slice = declared % of that function"},
-  reserve: {t: "Field and non-project reserve", b: "The part of capacity that never reaches a project: field support, travel, training, absence beyond the hours-per-FTE assumption, line stops. Taken off capacity before anything is allocated.", f: "available = capacity x (1 - reserve)"},
-  vol: {t: "Order volume versus plan", b: "Order fulfilment is not requested on a form: it is whatever the order book brings. This scales the New Equipment and Service shares of the plan. Plus 10 per cent of orders means plus 10 per cent of order-fulfilment hours.", f: "order fulfilment = plan (NE + Service) x (1 + volume)"},
-  hpf: {t: "Hours per FTE for requests", b: "Converts a request's FTE into hours and back. Two values because the India hub plans more productive hours per head than Europe. It does not touch capacity, which carries its own hours per FTE per cost centre.", f: "hours = FTE x hours per FTE"},
-  pdalSrc: {t: "PDAL sized from", b: "PDAL is deal-driven and mostly not in any request form. Keep it at plan until every form is back, which takes the plan figure or the bucket-1 requests, whichever is larger, so nothing is counted twice. Switch to requests only once you trust the forms.", f: "PDAL = max(plan PDAL, bucket 1 requests)"},
-  pdalChg: {t: "Plan PDAL change for 2027", b: "Your assumption on how PDAL moves next year against the plan. It is the single biggest lever on the page: every point of PDAL change moves the room by about 2.5 FTE. It is also why section 3 charges more PDAL than the plan books.", f: "PDAL charged = plan PDAL x (1 + change)"},
-  bBands: {t: "Benefit bands", b: "Annual benefit in k EUR, the floors of M, L and XL. Anything under the first floor is S. They set the benefit size in the T-shirt matrix and, in section 6b, the euro value of a request that has no documented benefit.", f: "S < M floor <= M < L floor <= L < XL floor <= XL"},
-  eBands: {t: "Remaining effort bands", b: "Remaining hours, the floors of M, L and XL. Remaining effort, not full-life effort, because what matters for 2027 is what is still to be spent."},
-  show: {t: "Show requests", b: "Filters the ranked table only. The line, the totals and every chart stay on the whole portfolio."},
-
-  /* ---- the five lines ---- */
-  line0: {t: "Line 0: order fulfilment", b: "Engineering work that a customer order pays for: application engineering, order-specific design, commissioning support. It is first in the queue because the order already exists."},
-  line1: {t: "Line 1: PDAL and mandatory", b: "PDAL is Product Development At Line level, the deal-driven adaptation of an existing product, and it includes range completion. Mandatory requests are regulatory or validation obligations. Both are protected: they are taken out before anything is ranked."},
-  line234: {t: "Lines 2 to 4: the ranked part", b: "Cost down and design-to-cost, new products and technology, range completion and options. This is the only part of the portfolio the page ranks, and the only part a prioritisation decision can actually move."},
-
-  /* ---- macro view ---- */
-  unit: {t: "Unit", b: "The same five-line model in three units. FTE is headcount-equivalent, hours uses each cost centre's own hours per FTE, euro uses each cost centre's own cost per hour. Euro is the only unit that can be compared with a budget."},
-  wf: {t: "The waterfall", b: "Capacity, then everything that is taken out of it, in the order the model allocates. What is left after the protected lines is the room. Funded and below the line are the ranked part against that room.", f: "room = capacity - reserve - order fulfilment - service - PDAL - mandatory"},
-  room: {t: "Room", b: "What is left for the ranked part of the portfolio after the protected lines. This is the water line: everything that fits under it is funded, everything above it is not.", f: "room = available - line 0 - line 1"},
-  unalloc: {t: "Unallocated or over-committed", b: "Room minus the funded set. It is small by construction, because the ranking fills the room until the next request does not fit. A negative figure means a manual override was pushed above the line."},
-  donut: {t: "Plan activity mix", b: "How the cost-centre plan itself says the year is spent. Read it against the demand bars: where the plan says PD and the requests say PDAL, one of the two is wrong."},
-  lines5: {t: "Plan against requests, by line", b: "Three readings per line: what the plan carries, what the forms request, and what ends up funded. Lines 2 and 4 have no own share in the plan, so there is nothing to compare them with: range completion sits inside PDAL."},
-  ofNote: {t: "Order fulfilment is not a request", b: "It never appears on a form. It is derived from the New Equipment and Service shares of the plan, scaled by the order volume assumption, which is why a form that lists order-fulfilment work would be double counted."},
-
-  /* ---- 3b ---- */
-  rdEnv: {t: "2027 R&D envelope", b: "The whole Sidel R&D budget for 2027, not engineering's share of it. Engineering cost centres hold about 27 of the 69.6 M EUR; the rest is decided elsewhere in EP&I.", s: "stated at the EP&I management meeting of November 2026"},
-  rdProto: {t: "Prototype carve-out", b: "2027 carries a prototype load that no reference year had, on EvoSHIELD, EvoPAPER and CAV D64. It is taken off the envelope before the split is applied, because spreading it pro rata would overstate every other category.", f: "steerable = envelope - prototype"},
-  rdShare: {t: "Engineering share of PD and TD", b: "Measured, not assumed: the engineering cost-centre plan holds 7.8 M EUR of the 25.7 M EUR of PD and TD in the 2026 Outlook 3, which is about 30 per cent. Move the field to test another share."},
-  rdSplit: {t: "The typical split", b: "The mean of the three closed reference years, prototype carved out and the rest renormalised. It is a measured pattern, not a target: nobody has committed to spending 2027 this way."},
-  rdBars: {t: "The four bandwidths", b: "What the budget split affords engineering, what the cost-centre plan already commits, what the water line leaves, and what the portfolio asks. The first two are a budget question, the third is the capacity question this app answers, and the gap between them is the PDAL assumption in section 2."},
-  pdalRead: {t: "Two readings of plan PDAL", b: "This panel shows PDAL as booked, because it is compared with a booked budget. Section 3 charges PDAL at the plan times the PDAL change, because it is computing what next year will actually consume. Same plan, two questions."},
-
-  /* ---- ranking ---- */
-  tshirt: {t: "T-shirt sizing", b: "Benefit size against remaining effort size gives a priority class from P1 to P5. P1 is an XL benefit for an S effort, P5 is an S benefit for an XL effort. It is a deliberate step back from false precision: a band is defensible in a room, a decimal is not.", f: "class = clamp(1, 5, 3 - (benefit index - effort index))"},
-  pclass: {t: "Priority class", b: "P1 best, P5 worst. Inside a class the order is benefit per remaining hour, then strategic fit, then risk if not done, then the smallest FTE first, so cheap work is not blocked behind one large project."},
-  cum: {t: "Cumulative FTE", b: "The running total down the ranked list. The cut falls at the last request whose cumulative FTE still fits in the room, which is why one large project can sit below the line while smaller ones below it are funded."},
-  status: {t: "Status", b: "Protected is line 1, taken out before ranking. Above the line is funded by the ranking. Below the line is not funded. Excluded was taken out by hand and is counted nowhere."},
-  override: {t: "Override", b: "Forces a request above the line or out of the portfolio. Overrides survive a recalculation and are saved with the scenario, so a decision taken in a meeting is not lost on the next reload."},
-  benefit: {t: "Annual benefit", b: "Recurring annual benefit in k EUR, from a business case. No project in the current register carries one, which is why the benefit size override exists and why section 6b values requests at band midpoints."},
-  remh: {t: "Remaining effort", b: "Hours still to spend from now to completion, not the full life of the project. When only a remaining cost is known it is divided by the plan average cost per hour, and when only FTE is given it is multiplied by the hours per FTE."},
-  split: {t: "Discipline split", b: "What share of this project's effort each discipline carries, and therefore which engineering functions it consumes. Declared means the shares came from the form. Inherited means the form gave one discipline or only a cost centre, so the whole project is charged to one function.", f: "shares are normalised to 100%"},
-  observed: {t: "Observed split", b: "Where nobody declared a split, the app uses the hours the engineers actually booked to that project code in 2026, split by department group. It is evidence rather than a plan: the project may move towards automation and documentation as it nears its gate, and the hours export has only three department groups, so process and lab work cannot be separated from mechanical and the India hub does not appear in it at all.", s: "Engineering YTD hours split, export of 30 November 2026, 65,215 lines"},
-  inferSplit: {t: "Split where none is declared", b: "Three tiers, strongest first. A split declared on the form wins. Failing that, the hours actually booked to that project code in 2026. Failing that, the measured split of the projects the register gives the same discipline, which is an inference about a project nobody has measured and is marked as such everywhere it appears. Turn it off to see only what is measured.", f: "declared > booked hours > peers of the same discipline"},
-  splitCov: {t: "Declared split coverage", b: "The share of requested FTE that carries a real discipline split. Until this is high, the global water line is sound but the per-function view is not: a register that names one discipline per project hides the automation, software and documentation content of every platform programme."},
-
-  /* ---- 6 and 6b ---- */
-  lists: {t: "Prioritisation lists", b: "The same ranking cut three ways: by business segment, by engineering function, by cost centre. Protected requests appear in every list, marked, because a segment owner needs to see what is already committed in their name before arguing about the rest."},
-  prioPdf: {t: "Export to PDF", b: "Prints the lists, the assumptions and the matrix as they stand, with repeating table headers and a footer on every page, so the pack going into a meeting matches the screen."},
-  value: {t: "Business value", b: "No project in the register carries a documented euro benefit, so a request is valued at the midpoint of its benefit band, and the top band at one and a half times its floor. Rows that were never scored fall to S and are counted separately, because not scored and small are not the same thing."},
-  solver: {t: "The best set that fits", b: "An exact solution, not a heuristic: a 0/1 knapsack on a 0.05 FTE grid, maximising declared value inside the room, with the protected lines forced in. Compare it with the ranked set to see what the T-shirt order costs in value.", f: "maximise value subject to total FTE <= room"},
-
-  /* ---- 7 ---- */
-  fnTable: {t: "Capacity by function", b: "The plan activity mix per function against the demand pointed at it. Lines with no activity split in the plan show as no split, which is itself a finding: six cost centres carrying 30 FTE have a plan with every share at zero."},
-  teamWl: {t: "Team water line", b: "The same calculation as the global line, restricted to one function. The sum of the team rooms is not the global room, because a project can only be done where its people are: slack in one function does not pay for a shortage in another.", f: "team room = team capacity x (1 - reserve) - team line 0 - team PDAL"},
-  advisor: {t: "Ask the portfolio", b: "A rule engine, not a language model. It reads the data loaded in this page and computes the answer to a fixed set of portfolio questions: where the line stands, where to reallocate, how to free a given number of FTE, which bucket or segment should give, what the exact solver would change, what a hire buys and what the data cannot support. No key, no model, nothing leaves the browser. It will tell you when a question is outside what it can compute rather than guess."},
-  planSplit: {t: "Plan activity split", b: "The New Equipment, PDAL, PD, TD, Service and Others shares typed into the cost-centre plan. They are constants, not formulas, and they reproduce the 2026 booking pattern almost exactly: see the caveat in section 3."}
-};
+// Definitions live in the app's one glossary (glossary.js, generated from src/lib/glossary.ts); bodies are trusted HTML.
+const HELP = Object.fromEntries(Object.values(window.SIDEL_GLOSSARY || {}).filter(e => e.pages.includes("waterline"))
+  .map(e => [e.key, {t: e.term, b: e.body, f: e.formula, s: e.source}]));
 function hIcon(k) { return `<span class="info" data-h="${k}" tabindex="0" role="button" aria-label="What is this?">i</span>`; }
 (function helpLayer() {
   const pop = document.createElement("div"); pop.id = "pop"; document.body.appendChild(pop);
   let openOn = null, pinned = false;
   function show(el) {
     const h = HELP[el.dataset.h]; if (!h) return;
-    pop.innerHTML = `<h4>${esc(h.t)}</h4><div>${esc(h.b)}</div>`
-      + (h.f ? `<span class="fx">${esc(h.f)}</span>` : "") + (h.s ? `<span class="src">Source: ${esc(h.s)}</span>` : "");
+    pop.innerHTML = `<h4>${esc(h.t)}</h4><div>${h.b}</div>`
+      + (h.f ? `<span class="fx">${esc(h.f)}</span>` : "") + (h.s ? `<span class="src">Source: ${esc(h.s)}</span>` : "")
+      + (window.parent !== window ? `<button type="button" class="glink" data-gloss="${esc(el.dataset.h)}">Open in the glossary</button>` : "");
     pop.style.display = "block";
     const r = el.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     let x = r.left + window.scrollX + 18, y = r.top + window.scrollY + 18;
@@ -1415,14 +1185,17 @@ function hIcon(k) { return `<span class="info" data-h="${k}" tabindex="0" role="
   document.addEventListener("mouseout", e => { const el = e.target.closest(".info");
     if (el && el === openOn && !pinned && !pop.contains(e.relatedTarget)) hide(); });
   // A click pins the popover so it can be read and the text selected; a second click releases it.
-  document.addEventListener("click", e => { const el = e.target.closest(".info");
+  document.addEventListener("click", e => { const gl = e.target.closest("[data-gloss]"); if (gl) { openGlossary(gl.dataset.gloss); hide(); return; }
+    const el = e.target.closest(".info");
     if (el) { if (pinned && el === openOn) hide(); else { show(el); pinned = true; } e.stopPropagation(); }
     else if (!e.target.closest("#pop")) hide(); });
   document.addEventListener("focusin", e => { const el = e.target.closest(".info"); if (el) show(el); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { hide(); const g = $("gloss"); if (g) g.style.display = "none"; } });
   window.addEventListener("scroll", () => { if (openOn) show(openOn); }, {passive: true});
 })();
-function openGlossary() {
+function openGlossary(key) {
+  // Inside the app the one glossary window opens; standalone, the page's own list does.
+  if (window.parent !== window) { window.parent.postMessage({type: "sidel-glossary", key: typeof key === "string" ? key : ""}, location.origin); return; }
   const g = $("gloss");
   const groups = [["The data", ["capFile", "reqFile", "builtin", "tmpl"]],
     ["Assumptions", ["perimeter", "reserve", "vol", "hpf", "pdalSrc", "pdalChg", "bBands", "eBands", "show"]],
@@ -1434,7 +1207,7 @@ function openGlossary() {
     ["By function", ["fnTable", "teamWl", "planSplit"]]];
   g.querySelector(".body").innerHTML = groups.map(([n, ks]) => `<h3>${n}</h3><dl>` + ks.map(k => {
     const h = HELP[k]; if (!h) return "";
-    return `<dt>${esc(h.t)}</dt><dd>${esc(h.b)}${h.f ? ` <code>${esc(h.f)}</code>` : ""}${h.s ? `<div class="note" style="margin:2px 0 0">Source: ${esc(h.s)}</div>` : ""}</dd>`;
+    return `<dt>${esc(h.t)}</dt><dd>${h.b}${h.f ? ` <code>${esc(h.f)}</code>` : ""}${h.s ? `<div class="note" style="margin:2px 0 0">Source: ${esc(h.s)}</div>` : ""}</dd>`;
   }).join("") + "</dl>").join("");
   g.style.display = "block";
 }
@@ -1447,6 +1220,7 @@ function openGlossary() {
    a change to an assumption, it offers the button that makes it.               */
 const ADV_NUM = t => { const m = String(t).match(/-?\d+(?:[.,]\d+)?/g); return m ? m.map(x => parseFloat(x.replace(",", "."))) : []; };
 function advCtx() {
+  if (window.parent === window && !CAP.length) return null;
   const R = window._last;
   if (!R || !R.cap || !R.cap.length) return null;
   const D = macroData(R);
@@ -1675,7 +1449,7 @@ const ADV = [
 ];
 function advise(text) {
   const c = advCtx();
-  if (!c) return `Nothing is loaded yet. Press <b>Use the current data</b> in section 1 for both capacity and demand, or drop your own files, and ask me again.`;
+  if (!c) return `Nothing is loaded yet. Open <b>Load data</b> ${window.parent === window ? "on this page" : "in the top bar"} and use the current data for capacity and demand, or load your own files, and ask me again.`;
   c.text = text;
   const t = String(text || "").trim();
   if (!t) return "";
@@ -1698,7 +1472,7 @@ function advise(text) {
       });
     }
     if (hit) { const h = hit[1];
-      return `<b>${esc(h.t)}.</b> ${esc(h.b)}${h.f ? `<div class="note" style="font-family:monospace">${esc(h.f)}</div>` : ""}${h.s ? `<div class="note">Source: ${esc(h.s)}</div>` : ""}`; }
+      return `<b>${esc(h.t)}.</b> ${h.b}${h.f ? `<div class="note" style="font-family:monospace">${esc(h.f)}</div>` : ""}${h.s ? `<div class="note">Source: ${esc(h.s)}</div>` : ""}`; }
   }
   const scored = ADV.map(a => ({a, s: a.w.test(t) ? 1 : 0})).filter(x => x.s);
   if (!scored.length) return `I did not match that to anything I can compute. I am a rule engine over the data in this page, not a language model, so I answer a fixed set of questions well and everything else not at all. Try one of these:`
@@ -1798,7 +1572,7 @@ function fitCharts(){
       if(!box.dataset.swipe){ box.dataset.swipe = "1";
         const h = document.createElement("div");
         h.textContent = "Swipe sideways to see the whole chart";
-        h.style.cssText = "font-size:10.5px;color:#5A5A5A;margin:2px 0 6px";
+        h.style.cssText = "font-size:10.5px;color:var(--muted);margin:2px 0 6px";
         h.className = "swipehint";
         box.insertAdjacentElement("afterend", h); }
     } else {
@@ -1871,7 +1645,7 @@ function svgDonut(R) {
   parts.forEach(p => { const a1 = a0 + 2 * Math.PI * p.v / tot, lg = a1 - a0 > Math.PI ? 1 : 0;
     const P = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
     s += `<path d="M${P(ro, a0)} A${ro},${ro} 0 ${lg} 1 ${P(ro, a1)} L${P(ri, a1)} A${ri},${ri} 0 ${lg} 0 ${P(ri, a0)} Z" fill="${p.c}" stroke="#fff" stroke-width="1.5"><title>${p.n}: ${uf(p.v)} ${uLab()}</title></path>`;
-    const am = (a0 + a1) / 2; if (p.v / tot > 0.05) s += `<text x="${cx + (ro + ri) / 2 * Math.cos(am)}" y="${cy + (ro + ri) / 2 * Math.sin(am) + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="${p.c === "#D9D9D9" || p.c === "#A6A6A6" ? "#262626" : "#fff"}">${Math.round(100 * p.v / tot)}%</text>`;
+    const am = (a0 + a1) / 2; if (p.v / tot > 0.05) s += `<text x="${cx + (ro + ri) / 2 * Math.cos(am)}" y="${cy + (ro + ri) / 2 * Math.sin(am) + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="${labelOn(p.c)}">${Math.round(100 * p.v / tot)}%</text>`;
     a0 = a1; });
   s += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="20" font-weight="bold" fill="#003382">${uf(tot)}</text><text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" fill="#5A5A5A">${uLab()} planned</text></svg>`;
   s += `<table style="font-size:12px;width:auto">` + parts.map(p => `<tr><td><i style="display:inline-block;width:10px;height:10px;background:${p.c};border-radius:2px;margin-right:6px"></i>${p.n}</td><td class="n"><b>${uf(p.v)}</b></td><td class="n">${fmt(100 * p.v / tot, 1)}%</td></tr>`).join("") + `</table></div>`;
@@ -1924,7 +1698,7 @@ function svgFunctions(R) {
       s += `<text x="${lw - 4}" y="${yy + bh - 4}" text-anchor="end" fill="#808080" font-size="9">${lab}</text>`;
       parts.forEach(p => { if (p.v <= 0) return; const w = Math.max(0, sc(p.v));
         s += `<rect x="${x}" y="${yy}" width="${w}" height="${bh}" fill="${p.c}"><title>${p.n}: ${uf(p.v)} ${uLab()}</title></rect>`;
-        if (w > 30) s += `<text x="${x + w / 2}" y="${yy + bh - 4}" text-anchor="middle" fill="${p.c === "#D9D9D9" || p.c === "#A6A6A6" ? "#262626" : "#fff"}" font-weight="bold">${uf(p.v)}</text>`; x += w; });
+        if (w > 30) s += `<text x="${x + w / 2}" y="${yy + bh - 4}" text-anchor="middle" fill="${labelOn(p.c)}" font-weight="bold">${uf(p.v)}</text>`; x += w; });
       if (j === 1) s += `<text x="${x + 4}" y="${yy + bh - 4}" fill="#262626" font-weight="bold">${uf(parts.reduce((a, p) => a + p.v, 0))}</text>`; });
     const xw = lw + Math.max(0, sc(d.wl)); s += `<line x1="${xw}" x2="${xw}" y1="${y0 - 3}" y2="${y0 + 2 * bh + 5}" stroke="#E64B00" stroke-width="2" stroke-dasharray="4 2"><title>Team waterline: ${uf(d.wl)} ${uLab()} after reserve</title></line>`; });
   s += `</svg><div class="lg"><b>Plan:</b>${ACT.map(([k, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>
@@ -1944,49 +1718,46 @@ function renderMacro(R) {
 document.querySelectorAll(".btn.unit").forEach(b => b.onclick = () => { UNIT = b.dataset.u; document.querySelectorAll(".btn.unit").forEach(x => x.classList.toggle("on", x === b)); render(); });
 
 /* ---------------- events ---------------- */
-async function readFile(f) { return await readXlsx(await f.arrayBuffer()); }
-// A load problem belongs on the page, beside the drop zone, not in a modal the user has to
-// dismiss before they can read what went wrong or copy it to whoever owns the file.
-function loadErr(id, name, msg) {
-  $(id).innerHTML = `<div class="banner" style="margin:6px 0 0"><b>${esc(name)} could not be loaded.</b> ${esc(msg)}</div>`;
+// Both loaders use the shared worker; this page only computes and draws.
+function postStatus(key, html) {
+  try { if (window.parent !== window) window.parent.postMessage({type: "sidel-status", key, html}, location.origin); } catch (e) {}
 }
-async function onCap(files) {
-  try { parseCapWorkbook(await readFile(files[0]), files[0].name); }
-  catch (e) { loadErr("capInfo", files[0].name, e.message); }
-}
-async function onReq(files) {
-  const msgs = [];
-  for (const f of files) {
-    try { REQ = REQ.filter(q => q.file !== f.name); const r = parseReqWorkbook(await readFile(f), f.name); msgs.push(`<span>${esc(f.name)}: ${r.added} requests${r.skipped ? `, example row skipped` : ""}</span>`); }
-    catch (e) { msgs.push(`<span class="warn">${esc(e.message)}</span>`); }
-  }
-  const filesLoaded = [...new Set(REQ.map(q => q.file))];
-  $("reqInfo").innerHTML = `${REQ.length} requests from ${filesLoaded.length} file(s). ` + msgs.join(" ");
-  render();
-}
-function wireDrop(zoneId, inputId, handler) {
-  const z = $(zoneId), inp = $(inputId);
-  z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("over"); });
-  z.addEventListener("dragleave", () => z.classList.remove("over"));
-  z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("over"); handler([...e.dataTransfer.files]); });
-  inp.addEventListener("change", e => { handler([...e.target.files]); e.target.value = ""; });
-}
-wireDrop("dropCap", "fCap", onCap);
-wireDrop("dropReq", "fReq", onReq);
-$("bBaseline").onclick = () => loadCapRows(BASELINE.map(r => ({...r})), "Built-in Plan Cost Center 2027 (file of 10 Nov 2026)");
-$("bPrioPdf").onclick = exportPrioPdf;
-$("bClearReq").onclick = () => { REQ = []; OVR = {}; $("reqInfo").textContent = "No request form loaded."; render(); };
-$("bClearCap").onclick = () => { loadCapRows([], "no capacity loaded"); $("capInfo").textContent = "No capacity loaded."; };
-$("bBaseReq").onclick = () => {
+function loadBuiltinCap() { loadCapRows(BASELINE.map(r => ({...r})), "Built-in Plan Cost Center 2027 (file of 10 Nov 2026)"); }
+function loadBuiltinReq() {
   REQ = BASELINE_REQ.map(q => ({...q}));
   OVR = {};
   const noFte = REQ.filter(q => !q.fte && !q.remh).length;
-  $("reqInfo").innerHTML = `<b>${REQ.length}</b> requests from the built-in working file of 30 November 2026, the on-going PD and TD projects of the PlatformTRAK register. `
+  postStatus("demand", `<b>${REQ.length}</b> requests from the built-in working file of 30 November 2026, the on-going PD and TD projects of the PlatformTRAK register. `
     + `Effort is derived from register cost, so it is an estimate: every row names its own estimated fields in the source workbook. `
     + `Annual benefit in euro is empty throughout on purpose, so ranking runs on the benefit size override. `
-    + (noFte ? `<span class="warn">${noFte} rows carry no effort at all</span> and cannot be ranked: their register cost line is already spent while a gate remains ahead.` : "");
+    + (noFte ? `<span class="warn">${noFte} rows carry no effort at all</span> and cannot be ranked: their register cost line is already spent while a gate remains ahead.` : ""));
   render();
-};
+}
+// msg.capacity / msg.demand: {builtin:true}, null to clear, or parsed data; an absent key
+// leaves that dataset as it is.
+function applyLoad(msg) {
+  if ("capacity" in msg) {
+    const c = msg.capacity;
+    if (c === null) { loadCapRows([], "no capacity loaded"); postStatus("capacity", "No capacity loaded."); }
+    else if (c.builtin) loadBuiltinCap();
+    else loadCapRows(c.rows.map(r => ({...r})), c.src);
+  }
+  if ("demand" in msg) {
+    const d = msg.demand;
+    if (d === null) { REQ = []; OVR = {}; postStatus("demand", "No request form loaded."); render(); }
+    else if (d.builtin) loadBuiltinReq();
+    else {
+      REQ = d.files.flatMap(f => f.rows.map(q => ({...q})));
+      postStatus("demand", `${REQ.length} requests from ${d.files.length} file(s). ` + d.files.map(f => `<span>${esc(f.file)}: ${f.added} requests${f.skipped ? ", example row skipped" : ""}</span>`).join(" "));
+      render();
+    }
+  }
+}
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || e.source !== window.parent) return;
+  if (e.data && e.data.type === "sidel-load") applyLoad(e.data);
+});
+$("bPrioPdf").onclick = exportPrioPdf;
 ["sFn", "sReserve", "sVol", "sHEU", "sHIEH", "sPdalSrc", "sPdalChg", "bM", "bL", "bXL", "eM", "eL", "eXL", "sShow", "sInfer", "sGroup", "sGProt", "sRcFloor", "sValBasis", "sValUnscored", "sRd27", "sRdProto", "sRdEngShare"].forEach(id => $(id).addEventListener("input", render));
 /* ---- advisor wiring ---- */
 $("advGo").onclick = () => advAsk($("advIn").value);
@@ -2003,7 +1774,13 @@ function advGreet() {
   advPost("sys", "I answer from the data loaded above, and I recompute every time you change an assumption. I am a rule engine: I will not invent a number, and when the data cannot support an answer I say which part is missing. Pick a question below or type your own.");
 }
 advGreet();
-$("bGloss").onclick = openGlossary;
+$("bGloss").onclick = () => openGlossary();
+// The app's glossary window links back to the place a term is used.
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "sidel-goto") return;
+  const el = document.querySelector(`[data-h="${CSS.escape(e.data.key || "")}"]`); if (!el) return;
+  el.scrollIntoView({block: "center"}); el.classList.add("is-target"); setTimeout(() => el.classList.remove("is-target"), 2400);
+});
 $("bGlossX").onclick = () => $("gloss").style.display = "none";
 $("gloss").onclick = e => { if (e.target.id === "gloss") $("gloss").style.display = "none"; };
 $("bExportCsv").onclick = () => {
@@ -2026,11 +1803,22 @@ $("fScenario").onchange = async e => {
     REQ = d.REQ || []; OVR = d.OVR || {};
     loadCapRows(d.CAP || [], d.capSource || "scenario");
     for (const [k, v] of Object.entries(d.settings || {})) if ($(k)) $(k).value = v;
-    $("reqInfo").textContent = `${REQ.length} requests from the saved scenario.`;
+    postStatus("demand", `${REQ.length} requests from the saved scenario.`);
     render();
   } catch (err) { alert("Could not read the scenario: " + err.message); }
   e.target.value = "";
 };
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 render();
+window.__sidelReady = true;
+try { if (window.parent !== window) window.parent.postMessage({type: "sidel-ready", page: "waterline"}, location.origin); } catch (e) {}
+</script>
+<script>
+if (window.parent === window) {
+  document.body.dataset.sidelPage = "waterline";
+  applyLoad({capacity: {builtin: true}, demand: {builtin: true}});
+  const loader = document.createElement("script"); loader.type = "module"; loader.src = "sidel-loader.js";
+  loader.onerror = () => { document.querySelector("header .sub").textContent += " File loader unavailable: include sidel-loader.js and sidel-data.worker.js beside this page."; };
+  document.body.append(loader);
+}
 </script></body></html>

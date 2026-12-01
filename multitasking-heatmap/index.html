@@ -1,9 +1,11 @@
 <!DOCTYPE html>
+<!-- Owned by this Lovable project, which is the source of truth for this page. https://pradelg364-eng.github.io/multitasking-heatmap/ is a downstream published copy, pushed from here on request. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multitasking heat map</title>
+<script src="glossary.js"></script>
 <style>
 :root{
   --surface:#ffffff; --surface-2:#f7f7f8; --surface-3:#efeff1; --line:#dcdce0;
@@ -157,18 +159,7 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 .lvlest{border-bottom:1px dotted var(--ink-3);cursor:help}
 .empty{color:var(--ink-3)}
 </style>
-<style id="sitenav-css">
-.sitenav{display:flex;align-items:center;gap:2px;background:#003382;padding:0 14px;font-family:Arial,Helvetica,sans-serif;
-  font-size:13px;position:sticky;top:0;z-index:900;box-shadow:0 1px 6px rgba(0,0,0,.18);flex-wrap:wrap}
-.sitenav a{color:#C9D9F0;text-decoration:none;padding:10px 13px;display:inline-block;border-bottom:3px solid transparent;white-space:nowrap}
-.sitenav a:hover{color:#fff;background:rgba(255,255,255,.08)}
-.sitenav a[aria-current="page"]{color:#fff;font-weight:bold;border-bottom-color:#E64B00;background:rgba(255,255,255,.06)}
-.sitenav .brand{color:#fff;font-weight:bold;letter-spacing:.4px;border-right:1px solid rgba(255,255,255,.22);margin-right:8px;padding-right:16px}
-.sitenav .brand:hover{background:none}
-.sitenav .sp{flex:1 1 auto;min-width:10px}
-.sitenav .conf{color:#8FA8CC;font-size:11px;padding:10px 2px 10px 10px;white-space:nowrap}
-@media print{.sitenav{display:none}}
-@media(max-width:760px){.sitenav .conf{display:none}}
+<style id="page-layout-css">
 /* ---- phones and small tablets -------------------------------------------
    Same rule as the waterline: below 820px the page itself must never scroll
    sideways, each wide table does. The heat map matrix and the ranked table
@@ -224,14 +215,12 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
   .swipehint{color:var(--ink-3)}
   .panel a,.secnote a,.appsec a:not(.sitenav a):not(.secjump a){color:var(--blue)}
   a:link,a:visited{color:var(--blue)}
-  .sitenav a:link,.sitenav a:visited{color:#C9D9F0}
-  .sitenav a[aria-current="page"]{color:#fff}
-  .sitenav .brand{color:#fff}
 }
 </style>
+<link rel="stylesheet" href="sidel-ui.css">
+<script src="sidel-ui.js" defer></script>
 </head>
 <body data-palette="#fde8da,#fac6a4,#f3996a,#e3661f,#a83500">
-<nav class="sitenav"><a class="brand" href="../index.html">SIDEL Engineering</a><a href="../waterline/index.html">Engineering 2027 waterline</a><a href="../multitasking-heatmap/index.html" aria-current="page">Multitasking and skills</a><span class="sp"></span><span class="conf">Strictly Confidential - Sidel Property</span></nav>
 <div class="wrap">
 <header>
   <h1>Multitasking heat map</h1>
@@ -241,48 +230,9 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 
 
 <nav class="secjump">
-  <a href="#sec1">1. Data</a><a href="#sec2">2. Assumptions</a><a href="#sec3">3. Macro view</a>
+  <a href="#sec2">2. Assumptions</a><a href="#sec3">3. Macro view</a>
   <a href="#sec4">4. Multitasking</a><a href="#sec5">5. Dedication by activity</a><a href="#secm">Method</a>
 </nav>
-
-<section class="appsec" id="sec1">
-  <h2 class="num">1. Data</h2>
-  <div class="secnote lead">Nothing is uploaded. Every file you pick is read in this browser tab and is gone when you close it.</div>
-<div id="refresh">
-<div class="secnote">The page recomputes the whole heat map in your browser. The file you pick is read locally and is never uploaded, stored or sent anywhere.</div>
-<div class="panel">
-  <h3>Load a people file</h3>
-  <p>One workbook can carry both: if the file also holds a resource-master tab, it is read in the same pass and the join is done before the first chart draws, so the second panel is only needed when the two arrive as separate files.</p>
-  <p>Accepts the <b>raw booking extract</b> as an .xlsx straight from the hours system, or a per-person file as .xlsx, .csv or .json. The page works out which one it is from the column headers. Column names are matched loosely, so header order does not matter. Required columns:
-  <code>Name</code>, <code>Site</code>, <code>Department group</code>, <code>Department</code>, <code>Manager</code>, <code>Hours YTD</code>, <code>Projects</code>, <code>Effective projects</code>, <code>Main project share</code>, <code>Projects per month</code>, <code>Dedication class</code>, <code>Main workstream</code>, <code>Main platform</code>.</p>
-  <p>For a <b>raw booking extract</b> it needs instead: <code>Resource</code>, <code>Project Code</code>, <code>Total Hours</code>, and ideally <code>Resource Description</code>, <code>Department</code>, <code>Department Group</code>, <code>Manager</code>, <code>Catalog</code>, <code>Typology</code> and the clock-in date. It then derives every metric itself: one row per person, effective projects, main project share, parallel projects per month and dedication class.</p>
-  <p>Main project share may be a fraction or a percentage, both are handled. FTE uses 1,270 hours per year to date; change it in section 2 if the baseline moves.</p>
-  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
-    <div class="ctl"><label for="file">Extract or people file</label><input type="file" id="file" accept=".xlsx,.xlsm,.csv,.json,.tsv,.txt"></div>
-    <div class="ctl"><label>&nbsp;</label><button id="builtin">Use the current data</button></div>
-    <div class="ctl"><label>&nbsp;</label><button id="reset">Clear loaded data</button></div>
-  </div>
-  <p style="margin:8px 0 0;font-size:12px"><b>Use the current data</b> loads the extract and the resource master of 30 November 2026 that are built into this page, so you can look at it without any file. Individual and manager names are shown as codes there; drop the real extract above to see the real names.</p>
-  <p style="margin:6px 0 0;font-size:12px">Template: <a href="SIDEL_ENG_Hours_TEMPLATE.xlsx" download>hours booked, empty</a>. The filled extract is not published here: it names every person, their manager and what they worked on.</p>
-  <div class="msg" id="msg"></div>
-  <div id="prov" style="font-size:11.5px;color:var(--ink-3);margin-top:8px"></div>
-</div>
-
-<div class="panel">
-  <h3>Load the resource master, optional</h3>
-  <p>Adds <b>internal or external</b> and <b>skill level</b> to every person, and with them the skill level views. The file needs <code>Resource ID</code>, <code>Internal/External</code> and <code>Skill Level</code>, and uses <code>SKILL</code>, <code>Equipment</code>, <code>Location</code> and <code>Supplier</code> when they are there. Load it in any order: the join runs whenever either file changes.</p>
-  <p>An external pooled account books under one identifier for several people, so it carries no individual and no individual level. The page reads the supplier out of the account name, matches it to the master and uses that supplier's mean level, marked as an estimate everywhere it appears. Accounts it cannot match are listed rather than guessed.</p>
-  <div class="controls" style="margin:0;background:transparent;border:0;padding:0">
-    <div class="ctl"><label for="resfile">Resource master</label><input type="file" id="resfile" accept=".xlsx,.xlsm,.csv,.tsv,.txt"></div>
-    <div class="ctl"><label>&nbsp;</label><button id="resclear">Clear resource master</button></div>
-  </div>
-  <p style="margin:6px 0 0;font-size:12px">Template: <a href="SIDEL_ENG_Resources_TEMPLATE.xlsx" download>resource master, empty</a>. The filled file names every resource, so it stays off this page.</p>
-  <div class="msg" id="resmsg"></div>
-</div>
-
-</div>
-
-</section>
 
 <section class="appsec" id="sec2">
   <h2 class="num">2. Assumptions</h2>
@@ -342,8 +292,8 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 </div>
 <div class="panel" id="emptystate" style="margin-top:18px;border-left:3px solid var(--orange)">
   <h3>Nothing loaded yet</h3>
-  <p>This page ships with no data in it. Press <b>Use the current data</b> in section 1, or pick your own hours file there and the whole heat map, the rankings and the manager drill-down are computed here, in this browser tab.</p>
-  <p>Close the tab and the data is gone. Nothing is written to disk, to storage or to any server.</p>
+  <p>No data is loaded yet. Open <b>Load data</b> in the top bar and press <b>Use the current data</b>, or pick your own hours file there, and the whole heat map, the rankings and the manager drill-down are computed here, in this browser tab.</p>
+  <p>Loaded data stays on this device only, with names replaced by codes; nothing is sent to any server. Clear it from Load data.</p>
 </div>
 
 <div class="cols" style="margin-top:30px">
@@ -431,60 +381,7 @@ td .dz{font-size:11px;font-weight:600;margin-left:6px}
 <table style="font-size:12.5px">
 <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
 <thead><tr><th class="l">Measure</th><th class="l">Definition</th><th class="l">How to read it</th></tr></thead>
-<tbody>
-<tr><td class="l"><b>Internal or external</b></td>
-<td class="l">Taken from the resource master when the person matches on resource id. An account the master does not list, whose identifier sits in the low number band the page detects on its own, is an external pool.</td>
-<td class="l">A pool books for several people under one identifier, so its project count is the pool's and not a person's. Pools are kept out of every per-person measure and summarised separately.</td></tr>
-<tr><td class="l"><b>Skill level</b><br><span style="color:var(--ink-3)">1 to 5</span></td>
-<td class="l">The level recorded against that person in the resource master, carried through unchanged, half steps included. For an external pooled account it is the mean level of that supplier's people in the master, matched from the supplier name inside the account name.</td>
-<td class="l">An individual's level is a fact from the master. A pool's level is an estimate and is labelled as one everywhere. An account whose supplier is not in the master gets no level at all rather than a guess.</td></tr>
-<tr><td class="l"><b>Skill level band</b></td>
-<td class="l">L1-2 developing below 2.5, L3 proficient from 2.5, L4 advanced from 3.5, L5 expert from 4.5.</td>
-<td class="l">Bands exist so that an individual's whole level and a supplier's fractional mean can sit in the same row.</td></tr>
-<tr><td class="l"><b>Multitasking index</b><br><span style="color:var(--ink-3)">0 to 100</span></td>
-<td class="l">Mean of three sub-scores, each scaled 0 to 100 and capped at both ends:<br>
-<b>A</b> effective projects, (eff &minus; 1) / 7 &times; 100<br>
-<b>B</b> main project share, (1 &minus; share) &times; 100<br>
-<b>C</b> parallel per month, (ppm &minus; 1) / 5 &times; 100<br>
-A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer counts more than a 300 hour one.</td>
-<td class="l">0 means one project all year. 100 means time spread thin over many. It is a reading aid: every cell also carries its raw figures, and those are what to quote.</td></tr>
-
-<tr><td class="l"><b>Effective projects</b></td>
-<td class="l">Inverse Herfindahl: 1 / &Sigma;(s<sub>i</sub>&sup2;), where s<sub>i</sub> is the share of the person's hours on project i.</td>
-<td class="l">Counts projects by weight, not by presence. Someone with 95 percent on one project and the rest spread over nine others scores about 1.1, not 10. This is the metric the dedication class is cut from.</td></tr>
-
-<tr><td class="l"><b>Main project share</b></td>
-<td class="l">Hours on the single largest project, divided by the person's total hours.</td>
-<td class="l">100 percent is full dedication. Below about 40 percent the person has no centre of gravity.</td></tr>
-
-<tr><td class="l"><b>Parallel projects per month</b></td>
-<td class="l">For each month, count the projects carrying at least 8 booked hours, one working day. Average those counts over the months with activity.</td>
-<td class="l">Measures concurrency rather than the annual total. A person can touch 40 projects across a year while only ever running 2 at a time, and only the second number costs switching time.</td></tr>
-
-<tr><td class="l"><b>Dedication class</b><br><span style="color:var(--ink-3)">and heavy percent</span></td>
-<td class="l">Cut from effective projects: under 1.6 Dedicated, 1.6 to 3 Focused, 3 to 6 Multitasker, 6 and over Heavy.</td>
-<td class="l">The heavy percent on each row is the share of that cell's people in the last class. Dedicated percent is the share in the first.</td></tr>
-
-<tr><td class="l"><b>FTE</b></td>
-<td class="l">Booked hours divided by the hours-per-FTE setting, 1,270 by default for a ten month year to date. Change it in the panel below if the baseline moves.</td>
-<td class="l">Use it to weigh a cell. A hot cell of 2 FTE is a workload shape, a warm cell of 30 FTE is where the money is.</td></tr>
-
-<tr><td class="l"><b>FTE at stake</b></td>
-<td class="l">Weinberg switching loss applied to parallel projects per month: 1 task 0 percent lost, 2 tasks 20, 3 tasks 40, 4 tasks 60, 5 or more 75, interpolated in between. Only the loss <b>above a work in progress cap of two</b> is credited.</td>
-<td class="l">What could be recovered by capping concurrency at two, not the total switching loss. Halving it gives the conservative case, which is the figure to use in a business discussion.</td></tr>
-
-<tr><td class="l"><b>Project identity</b></td>
-<td class="l">The root of the project code, except for catalogs detected as shared buckets, which are keyed at their full code instead. Detection and the catalogs picked are reported when a file loads.</td>
-<td class="l">Matters more than it sounds. Keying a bucket at root would make a whole site look like one project and halve the index.</td></tr>
-
-<tr><td class="l"><b>Resource pools</b></td>
-<td class="l">Supplier and team pools usually sit in a much lower band of resource identifiers than employees. When a single large gap splits the identifiers into two populated clusters, the lower one is treated as pools.</td>
-<td class="l">Excluded by default, since a pool booking several thousand hours is not a person and distorts every average. The tick box puts them back.</td></tr>
-
-<tr><td class="l"><b>Weighted or median</b></td>
-<td class="l">The index column is hours-weighted. The effective, main share and parallel columns show the <b>median</b> person in the cell.</td>
-<td class="l">So a cell's index and its raw columns answer slightly different questions: the index is what the cell's hours experience, the medians are what a typical person there experiences.</td></tr>
-</tbody>
+<tbody id="defsBody"></tbody>
 </table>
 </div>
 <div class="secnote" style="margin-top:10px">Known limits: work that books against configuration items rather than projects reads hot by construction. Cells of one or two people describe a workload shape, not a department. Every measure reads what people booked, not what they did.</div>
@@ -492,79 +389,28 @@ A cell is the <b>hours-weighted mean</b> of its people, so a 1,500 hour engineer
 
 
 </section>
+<script>
+/* The method table is drawn from the app's one glossary (glossary.js, generated from src/lib/glossary.ts). */
+(function methodTable(){
+  const tb = document.getElementById("defsBody"); if (!tb) return;
+  const embedded = window.parent !== window;
+  tb.innerHTML = Object.values(window.SIDEL_GLOSSARY || {}).filter(e => e.pages.includes("heatmap")).map(e =>
+    `<tr id="g-${e.key}"><td class="l"><b>${e.term}</b>${e.scale ? `<br><span style="color:var(--ink-3)">${e.scale}</span>` : ""}`
+    + `<br><button type="button" class="glink" data-gloss="${e.key}">In the glossary</button>`
+    + `</td><td class="l">${e.body}</td><td class="l">${e.read || ""}</td></tr>`).join("");
+  tb.addEventListener("click", ev => { const b = ev.target.closest("[data-gloss]"); if (b) { ev.stopPropagation(); if (embedded) window.parent.postMessage({type: "sidel-glossary", key: b.dataset.gloss}, location.origin); else window.dispatchEvent(new CustomEvent("sidel-standalone-glossary", {detail: b.dataset.gloss})); } });
+  window.addEventListener("message", ev => {
+    if (ev.origin !== location.origin || !ev.data || ev.data.type !== "sidel-goto") return;
+    const row = document.getElementById("g-" + (ev.data.key || "")); if (!row) return;
+    row.scrollIntoView({block: "center"}); row.classList.add("is-target"); setTimeout(() => row.classList.remove("is-target"), 2400);
+  });
+})();
+</script>
 <div class="foot" id="foot"></div>
 </div>
 <div class="tip" id="tip"></div>
 <script>const PEOPLE_RAW=[];</script>
 <script>
-/* Minimal .xlsx reader: zip + XML, no external library. Returns {SheetNames, data:{name:aoa}, hidden:{name:bool}} */
-async function readXlsxLocal(buf) {
-  const u8 = new Uint8Array(buf), dv = new DataView(buf);
-  let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error("Not an .xlsx file (zip directory not found). Save it as .xlsx first.");
-  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
-  const entries = {};
-  const td = new TextDecoder();
-  for (let k = 0; k < n; k++) {
-    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
-    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
-    const name = td.decode(u8.subarray(p + 46, p + 46 + nl));
-    entries[name] = {method, csize, off};
-    p += 46 + nl + el + cl;
-  }
-  async function file(name) {
-    const e = entries[name] || entries[name.replace(/^\//, "")];
-    if (!e) return null;
-    const ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true);
-    const data = u8.subarray(e.off + 30 + ln + le, e.off + 30 + ln + le + e.csize);
-    if (e.method === 0) return td.decode(data);
-    const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    return await new Response(ds).text();
-  }
-  const parse = s => new DOMParser().parseFromString(s, "application/xml");
-  const tags = (node, t) => node.getElementsByTagNameNS("*", t);
-  const sst = [];
-  const ss = await file("xl/sharedStrings.xml");
-  if (ss) for (const si of tags(parse(ss), "si")) sst.push([...tags(si, "t")].map(t => t.textContent).join(""));
-  const wb = parse(await file("xl/workbook.xml"));
-  const rels = parse(await file("xl/_rels/workbook.xml.rels"));
-  const relMap = {};
-  for (const r of tags(rels, "Relationship")) relMap[r.getAttribute("Id")] = r.getAttribute("Target");
-  const out = {SheetNames: [], data: {}, hidden: {}};
-  const colIdx = ref => { let c = 0; for (const ch of ref.replace(/[0-9]/g, "")) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
-  for (const sh of tags(wb, "sheet")) {
-    const name = sh.getAttribute("name");
-    const rid = sh.getAttribute("r:id") || [...sh.attributes].find(a => a.localName === "id")?.value;
-    let target = relMap[rid] || "";
-    target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
-    const xml = await file(target);
-    out.SheetNames.push(name);
-    out.hidden[name] = (sh.getAttribute("state") || "visible") !== "visible";
-    const aoa = [];
-    if (xml) {
-      for (const row of tags(parse(xml), "row")) {
-        const ri = parseInt(row.getAttribute("r")) - 1;
-        const arr = aoa[ri] = aoa[ri] || [];
-        for (const c of tags(row, "c")) {
-          const ref = c.getAttribute("r"), t = c.getAttribute("t");
-          const v = tags(c, "v")[0];
-          let val = null;
-          if (t === "s") val = v ? sst[parseInt(v.textContent)] : null;
-          else if (t === "inlineStr") val = [...tags(c, "t")].map(x => x.textContent).join("");
-          else if (t === "str" || t === "e") val = v ? v.textContent : null;
-          else if (t === "b") val = v ? v.textContent === "1" : null;
-          else val = v ? parseFloat(v.textContent) : null;
-          arr[colIdx(ref)] = val;
-        }
-      }
-    }
-    for (let i = 0; i < aoa.length; i++) if (!aoa[i]) aoa[i] = [];
-    out.data[name] = aoa;
-  }
-  return out;
-}
-
 /* ---------- resource master: internal/external and skill level --------- */
 const RES_ALIAS = {
   rid:["resourceid"], name:["resourcename"], ie:["internalexternal"],
@@ -685,11 +531,10 @@ function loadBuiltin(){
   const st = RES_STATS || {matched:0, est:0, none:0};
   say(`Built-in data loaded: ${rows.length} people from 65,215 booking rows, joined to ${RES.n} resources. `
     + `${st.matched} matched by resource id, ${st.est} external pooled accounts by supplier, ${st.none} without a level. `
-    + `<b>Individual names are coded</b> (site plus a number); load the real extract above to see them.`, true);
+    + `<b>Individual names are coded</b> (site plus a number); load the real extract in Load data to see them.`, true);
   setProv("Built in: the engineering hours extract and the resource master of 30 November 2026, run through this page's own pipeline. "
     + "Names of individuals and managers are replaced by codes because this page is reachable by anyone holding the link.");
-  document.getElementById("resmsg").className = "msg ok";
-  document.getElementById("resmsg").innerHTML = `Built-in resource master: ${RES.n} resources, ${RES.ext} external across ${RES.sups.length} suppliers.`;
+  sayRes(`Built-in resource master: ${RES.n} resources, ${RES.ext} external across ${RES.sups.length} suppliers.`, true);
   return r;
 }
 
@@ -1743,45 +1588,6 @@ function embedPost(){
 
 /* ---------- refresh ---------------------------------------------------- */
 function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
-const ALIAS = {
-  name:["name","resourcename","employee","person","resourcedescription"],
-  site:["site","location","plant"],
-  group:["departmentgroup","deptgroup","group","function"],
-  dept:["department","dept","team"],
-  mgr:["manager","linemanager","supervisor","responsible"],
-  hours:["hoursytd","hours","totalhours","bookedhours"],
-  projects:["projects","projectcount","nbprojects"],
-  eff:["effectiveprojects","effective","effprojects"],
-  main:["mainprojectshare","mainshare","shareonmainproject"],
-  ppm:["projectspermonth","parallelpermonth","projectsmonth","parallel"],
-  cls:["dedicationclass","class","dedication"],
-  ws:["mainworkstream","workstream"],
-  plat:["mainplatform","platform"]
-};
-
-/* ---------- raw booking extract support ------------------------------- */
-const RAW_ALIAS = {
-  rid:["resource","resourceid","matricula","sapmatricula"],
-  name:["resourcedescription","resourcename","name"],
-  dept:["department"],
-  grp:["departmentgroup"],
-  mgr:["manager"],
-  code:["projectcode"],
-  cat:["catalog"],
-  typ:["typology"],
-  hours:["totalhours","hours"],
-  date:["processingdateclockin","processingdate","clockin","insertiondate"]
-};
-const PPM_MIN_HOURS = 8;   // one booked day on a project in a month counts as working it
-// Site label comes from the department code itself, e.g. "XX_Design Management" -> "XX".
-// Nothing about any particular organisation is built into this page.
-function siteOf(dept){
-  const d = String(dept || "");
-  const u = d.indexOf("_");
-  if(u > 0) return d.slice(0, u);
-  const w = d.split(/\s|-/)[0];
-  return w || "(no department)";
-}   // one booked day on a project in a month counts as working it
 
 function resolveCols(hdr, alias){
   const n = hdr.map(norm), idx = {};
@@ -1791,274 +1597,7 @@ function resolveCols(hdr, alias){
   }
   return idx;
 }
-function looksRaw(hdr){
-  const i = resolveCols(hdr, RAW_ALIAS);
-  return i.rid >= 0 && i.code >= 0 && i.hours >= 0;
-}
-function looksPrecomputed(hdr){
-  const n = hdr.map(norm);
-  return n.some(h => h && (h.includes("effectiveprojects") || h.includes("mainprojectshare")));
-}
-function monthKey(v){
-  if(v instanceof Date && !isNaN(v)) return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");
-  const s = String(v ?? "");
-  const m = s.match(/(\d{4})[-/](\d{1,2})/);
-  if(m) return m[1]+"-"+String(+m[2]).padStart(2,"0");
-  const d = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-  if(d) return d[3]+"-"+String(+d[2]).padStart(2,"0");
-  return s.slice(0,7);
-}
-function rootOf(code){
-  const c = String(code ?? "");
-  const i = c.indexOf("-");
-  return i > 0 ? c.slice(0, i) : c;
-}
-// Some catalogs book against a handful of shared bucket codes rather than real projects.
-// Keying those at root level would make a whole site look like one project, so they are
-// keyed at full code instead. Detected from the data, not hardcoded: a catalog qualifies
-// when it averages more than 2 full codes per root AND its busiest root is shared by at
-// least 15 percent of everyone in the file.
-const BUCKET_FULL_PER_ROOT = 2.0, BUCKET_PEOPLE_SHARE = 0.15;
-function detectBucketCatalogs(table, i){
-  const perCat = new Map(); const allPeople = new Set();
-  for(let r = 1; r < table.length; r++){
-    const row = table[r];
-    if(!row) continue;
-    const rid = row[i.rid];
-    if(rid === null || rid === undefined || rid === "") continue;
-    allPeople.add(String(rid));
-    const cat = i.cat >= 0 ? String(row[i.cat] ?? "") : "";
-    if(!cat) continue;
-    let d = perCat.get(cat);
-    if(!d){ d = {full:new Set(), roots:new Map()}; perCat.set(cat, d); }
-    const code = String(row[i.code] ?? ""), rt = rootOf(code);
-    d.full.add(code);
-    let e = d.roots.get(rt);
-    if(!e){ e = {codes:new Set(), ppl:new Set()}; d.roots.set(rt, e); }
-    e.codes.add(code); e.ppl.add(String(rid));
-  }
-  const total = allPeople.size || 1, picked = [];
-  perCat.forEach((d, cat) => {
-    const fpr = d.full.size / (d.roots.size || 1);
-    let maxPpl = 0;
-    d.roots.forEach(e => { if(e.ppl.size > maxPpl) maxPpl = e.ppl.size; });
-    if(fpr >= BUCKET_FULL_PER_ROOT && maxPpl / total >= BUCKET_PEOPLE_SHARE) picked.push(cat);
-  });
-  return new Set(picked);
-}
-function projectKey(code, catalog, buckets){
-  return buckets && buckets.has(String(catalog ?? "")) ? String(code ?? "") : rootOf(code);
-}
-function dedicationClass(eff){
-  if(eff == null) return "";
-  if(eff < 1.6) return "1 Dedicated (one main project)";
-  if(eff < 3)   return "2 Focused (2-3 projects)";
-  if(eff < 6)   return "3 Multitasker (3-6)";
-  return "4 Heavy multitasker (>6)";
-}
-function topKey(counter){
-  let best = null, bv = -1;
-  for(const k in counter) if(counter[k] > bv){ bv = counter[k]; best = k; }
-  return best;
-}
-
-// A booking system often carries supplier or team pools alongside real employees.
-// Here they show up as a separate, much lower band of resource identifiers. Detected by
-// looking for a single large multiplicative gap in the sorted ids, with both sides
-// populated. Nothing is assumed about any particular numbering scheme.
-const POOL_ID_GAP = 20;
-function detectPools(rows){
-  const nums = rows.map(p => Number(p.rid)).filter(n => isFinite(n) && n > 0).sort((a,b)=>a-b);
-  const out = new Set();
-  if(nums.length < 12) return out;
-  let bestRatio = 0, cut = null;
-  for(let k = 4; k < nums.length - 4; k++){
-    const r = nums[k+1] / nums[k];
-    if(r > bestRatio){ bestRatio = r; cut = nums[k]; }
-  }
-  if(bestRatio < POOL_ID_GAP || cut === null) return out;
-  rows.forEach(p => { const n = Number(p.rid); if(isFinite(n) && n <= cut) out.add(p.rid); });
-  return out;
-}
-
-let UNKNOWN_CATS = new Set();
-function aggregateRaw(table){
-  UNKNOWN_CATS = new Set();
-  const hdr = table[0], i = resolveCols(hdr, RAW_ALIAS);
-  const miss = ["rid","code","hours"].filter(k => i[k] < 0);
-  if(miss.length) throw new Error("missing column for: " + miss.join(", "));
-  const buckets = detectBucketCatalogs(table, i);
-  const per = new Map();
-  let used = 0, skipped = 0;
-  for(let r = 1; r < table.length; r++){
-    const row = table[r];
-    if(!row) { skipped++; continue; }
-    const rid = row[i.rid];
-    if(rid === null || rid === undefined || rid === "") { skipped++; continue; }
-    const key = String(rid);
-    let p = per.get(key);
-    if(!p){
-      p = {rid:key, name:"", dept:"", grp:"", mgr:"",
-           hours:0, proj:Object.create(null), cat:Object.create(null),
-           typ:Object.create(null), months:Object.create(null)};
-      per.set(key, p);
-    }
-    const h = Number(row[i.hours]);
-    const hrs = isFinite(h) ? h : 0;
-    const cat = i.cat >= 0 ? String(row[i.cat] ?? "") : "";
-    const pk = projectKey(row[i.code], cat, buckets);
-    p.hours += hrs;
-    p.proj[pk] = (p.proj[pk] || 0) + hrs;
-    if(cat) p.cat[cat] = (p.cat[cat] || 0) + hrs;
-    if(i.typ >= 0){
-      const t = String(row[i.typ] ?? "");
-      if(t && t !== "None") p.typ[t] = (p.typ[t] || 0) + hrs;
-    }
-    if(i.date >= 0){
-      const mk = monthKey(row[i.date]);
-      if(mk){
-        const m = p.months[mk] || (p.months[mk] = Object.create(null));
-        m[pk] = (m[pk] || 0) + hrs;
-      }
-    }
-    if(!p.name && i.name >= 0) p.name = String(row[i.name] ?? "");
-    if(!p.dept && i.dept >= 0) p.dept = String(row[i.dept] ?? "");
-    if(!p.grp  && i.grp  >= 0) p.grp  = String(row[i.grp]  ?? "");
-    if(!p.mgr  && i.mgr  >= 0) p.mgr  = String(row[i.mgr]  ?? "");
-    used++;
-  }
-  const out = [];
-  per.forEach(p => {
-    const tot = p.hours;
-    let eff = null, main = null, nproj = 0, sumsq = 0, mx = 0;
-    for(const k in p.proj){
-      nproj++;
-      const s = tot > 0 ? p.proj[k] / tot : 0;
-      sumsq += s * s;
-      if(p.proj[k] > mx) mx = p.proj[k];
-    }
-    if(tot > 0 && sumsq > 0){ eff = 1 / sumsq; main = mx / tot; }
-    const counts = [];
-    for(const mk in p.months){
-      let c = 0;
-      const m = p.months[mk];
-      for(const k in m) if(m[k] >= PPM_MIN_HOURS) c++;
-      if(c > 0) counts.push(c);
-    }
-    const ppm = counts.length ? counts.reduce((a,b)=>a+b,0) / counts.length : null;
-    const catTop = topKey(p.cat);
-    const typTop = topKey(p.typ);
-    const cb = {PDAL:0, OF:0, PD:0, TD:0, SV:0};
-    for(const c in p.cat){
-      const b = catBucket(c);
-      if(b) cb[b] += p.cat[c]; else UNKNOWN_CATS.add(c);
-    }
-    out.push({
-      rid: p.rid,
-      name: p.name || "(unnamed)",
-      site: siteOf(p.dept),
-      group: p.grp,
-      dept: p.dept,
-      mgr: p.mgr,
-      hours: Math.round(tot * 100) / 100,
-      projects: nproj,
-      eff: eff == null ? null : Math.round(eff * 100) / 100,
-      main: main == null ? null : Math.round(main * 10000) / 10000,
-      ppm: ppm == null ? null : Math.round(ppm * 100) / 100,
-      cls: dedicationClass(eff),
-      ws: catTop || "(not recorded)",
-      plat: typTop || "(none)",
-      cPDAL: Math.round(cb.PDAL*100)/100, cOF: Math.round(cb.OF*100)/100,
-      cPD: Math.round(cb.PD*100)/100, cTD: Math.round(cb.TD*100)/100,
-      cSV: Math.round(cb.SV*100)/100
-    });
-  });
-  const pools = detectPools(out);
-  out.forEach(p => { p.pool = pools.has(p.rid); });
-  return {rows: out, used, skipped, people: out.length, buckets: [...buckets],
-          pools: out.filter(p=>p.pool).length, unknownCats: [...UNKNOWN_CATS]};
-}
-
-function pickSheet(wb){
-  const scored = wb.SheetNames.map(nm => {
-    const aoa = wb.data[nm] || [];
-    const hdr = aoa[0] || [];
-    return {nm, hdr, rows: aoa.length, hidden: !!wb.hidden[nm],
-            raw: looksRaw(hdr), pre: looksPrecomputed(hdr), res: looksResource(hdr)};
-  });
-  const pickOf = flag => {
-    const vis = scored.filter(x => x[flag] && !x.hidden).sort((a,b)=>b.rows-a.rows);
-    if(vis.length) return vis[0];
-    const any = scored.filter(x => x[flag]).sort((a,b)=>b.rows-a.rows);
-    return any.length ? any[0] : null;
-  };
-  return pickOf("raw") || pickOf("pre") || pickOf("res")
-      || scored.slice().sort((a,b)=>b.rows-a.rows)[0];
-}
-function pickResourceSheet(wb){
-  const scored = wb.SheetNames.map(nm => {
-    const aoa = wb.data[nm] || [];
-    return {nm, aoa, rows: aoa.length, hidden: !!wb.hidden[nm], res: looksResource(aoa[0] || [])};
-  }).filter(x => x.res);
-  if(!scored.length) return null;
-  const vis = scored.filter(x => !x.hidden).sort((a,b)=>b.rows-a.rows);
-  return (vis.length ? vis : scored.sort((a,b)=>b.rows-a.rows))[0];
-}
-
-function sniffSep(text){
-  const first = text.slice(0, 5000).split(/\r?\n/)[0] || "";
-  const t = first.split("\t").length, sc = first.split(";").length, cm = first.split(",").length;
-  if(t >= sc && t >= cm) return "\t";
-  return sc >= cm ? ";" : ",";
-}
-// Full CSV state machine: a quoted field may contain the separator, quotes and newlines.
-function csvToTable(text){
-  const sep = sniffSep(text);
-  const rows = []; let row = []; let cur = ""; let q = false;
-  for(let i = 0; i < text.length; i++){
-    const c = text[i];
-    if(q){
-      if(c === '"'){
-        if(text[i+1] === '"'){ cur += '"'; i++; }
-        else q = false;
-      } else cur += c;
-      continue;
-    }
-    if(c === '"'){ q = true; continue; }
-    if(c === sep){ row.push(cur); cur = ""; continue; }
-    if(c === "\r"){ continue; }
-    if(c === "\n"){ row.push(cur); cur = ""; rows.push(row); row = []; continue; }
-    cur += c;
-  }
-  if(cur.length || row.length){ row.push(cur); rows.push(row); }
-  const out = rows.filter(r => r.some(v => String(v).trim() !== ""));
-  if(out.length < 2) throw new Error("the file has no data rows");
-  return out;
-}
-const numOf = v => {
-  if(v===null||v===undefined) return null;
-  if(typeof v === "number") return isFinite(v)? v : null;
-  const s=String(v).replace(/\s/g,"").replace("%","").replace(",",".");
-  if(s==="") return null;
-  const n=+s; return isNaN(n)? null : n;
-};
-function tableToPrecomputed(table){
-  const hdr = table[0], idx = resolveCols(hdr, ALIAS);
-  const miss = ["site","dept","hours"].filter(k=>idx[k]<0);
-  if(miss.length) throw new Error("could not find a column for: " + miss.join(", "));
-  const out=[];
-  for(let r=1;r<table.length;r++){
-    const c=table[r]; if(!c) continue;
-    const g = k => idx[k]>=0 ? c[idx[k]] : null;
-    const row = { name:String(g("name") ?? "(unnamed)"), site:g("site")==null?null:String(g("site")),
-      group:String(g("group") ?? ""), dept:g("dept")==null?null:String(g("dept")),
-      mgr:String(g("mgr") ?? ""), hours:numOf(g("hours"))||0, projects:numOf(g("projects")),
-      eff:numOf(g("eff")), main:numOf(g("main")), ppm:numOf(g("ppm")),
-      cls:String(g("cls") ?? ""), ws:String(g("ws") ?? ""), plat:String(g("plat") ?? "") };
-    if(row.site && row.dept) out.push(row);
-  }
-  return out;
-}
+let UNKNOWN_CATS = new Set();   // catalogs the extract carried that no bucket names; set by the data layer
 function loadRows(rows, label){
   if(!rows.length) throw new Error("no usable rows after parsing");
   const first = !BASELINE;
@@ -2068,151 +1607,64 @@ function loadRows(rows, label){
   renderAll();
   return {n:rows.length, becameBaseline:first};
 }
-function say(txt, ok){
-  const m = document.getElementById("msg");
-  m.className = "msg " + (ok? "ok":"err"); m.innerHTML = txt;
+// Both loaders use the shared worker; this page only computes and draws.
+function postStatus(key, html, ok){
+  try { if(window.parent !== window) window.parent.postMessage({type:"sidel-status", key, html, ok}, location.origin); } catch(e){}
 }
-function setProv(txt){ document.getElementById("prov").innerHTML = txt; }
-
-function handleTable(table, label, sheetName){
-  if(!table || !table.length) throw new Error("that sheet is empty");
-  const hdr = table[0];
-  const where = sheetName ? ` from sheet <b>${sheetName}</b>` : "";
-  if(looksRaw(hdr)){
-    const r = aggregateRaw(table);
-    loadRows(r.rows, label);
-    say(`Aggregated <b>${r.used.toLocaleString()}</b> booking rows${where} into <b>${r.people}</b> people.`, true);
-    setProv(`Mode: raw booking extract. Effective projects, main project share, parallel per month and dedication class were computed in this browser. `
-      + `Project identity is the root of the project code, except for ${r.buckets.length ? "<b>"+r.buckets.join("</b>, <b>")+"</b>, whose roots were detected as shared buckets and keyed at full code" : "none, since no catalog looked like a shared bucket"}. `
-      + `A project counts toward parallel-per-month in a month with at least ${PPM_MIN_HOURS} booked hours. `
-      + `${r.pools ? "<b>"+r.pools+"</b> resource identifiers sit in a much lower number band than the rest and are treated as supplier or team pools, excluded by default: use the tick box above to put them back. " : ""}`
-      + `${r.skipped ? r.skipped.toLocaleString()+" rows were skipped for having no resource id. " : ""}`
-      + `Totals: ${PEOPLE.length} people, ${PEOPLE.reduce((a,p)=>a+(p.hours||0),0).toLocaleString(undefined,{maximumFractionDigits:0})} hours.`);
-    return;
-  }
-  if(looksPrecomputed(hdr)){
-    const rows = tableToPrecomputed(table);
-    const res = loadRows(rows, label);
-    say(`Loaded <b>${res.n}</b> people${where}, using the metrics already in the file.`, true);
-    setProv("Mode: pre-computed per-person file. Metrics were taken as supplied, not recalculated.");
-    return;
-  }
-  throw new Error("that sheet has neither booking columns (Resource, Project Code, Total Hours) nor pre-computed metrics (Effective projects, Main project share)");
+function say(txt, ok){ postStatus("hours", txt, ok); }
+function setProv(txt){ if(txt) postStatus("hoursProv", txt, true); }
+function sayRes(txt, ok){ postStatus("resources", txt, ok); }
+function joinNote(st){
+  return st ? ` Joined: <b>${st.matched}</b> people by resource id, <b>${st.est}</b> external pooled accounts by supplier`
+    + (st.none ? `, <b>${st.none}</b> left without a level (${Math.round(st.noneHours).toLocaleString()} hours).` : ".") : "";
 }
-
-async function readWorkbook(file, label){
-  say("Parsing the workbook. A large extract can take a few seconds.", true);
-  try{
-    const wb = await readXlsxLocal(await file.arrayBuffer());
-    const pick = pickSheet(wb);
-    if(!pick) throw new Error("no readable sheet found");
-    // One workbook may carry both: the bookings on one tab and the resource master on
-    // another. Read the master first, so the people load straight into the join.
-    const rs = pickResourceSheet(wb);
-    let resNote = "";
-    if(rs && rs.nm !== pick.nm){
-      const r = parseResourceTable(rs.aoa, label + " / " + rs.nm.trim());
-      resNote = ` <b>${r.n.toLocaleString()}</b> resources read from sheet <b>${rs.nm.trim()}</b> in the same file, `
-              + `<b>${r.ext}</b> external across <b>${r.sups.length}</b> suppliers.`;
-    }
-    handleTable(wb.data[pick.nm], label, pick.nm);
-    if(resNote){
-      const st = RES_STATS;
-      sayRes(resNote
-        + (st ? ` Joined: <b>${st.matched}</b> people by resource id, <b>${st.est}</b> external pooled accounts by supplier`
-              + (st.none ? `, <b>${st.none}</b> left without a level (${Math.round(st.noneHours).toLocaleString()} hours).` : ".")
-            : ""), true);
-    }
-  }catch(e){
-    say("Could not read that workbook: " + e.message + ". Nothing was loaded.", false);
-  }
+function clearHours(){
+  PEOPLE = []; BASELINE = null; FTE_H = 1270; document.getElementById("fte").value = "1270";
+  VINTAGE = BASE_VINTAGE; openKey = null; DED_OPEN = null; WS_ON = new Set(); renderAll();
+  say("Cleared. Nothing is held in the page any more.", true);
 }
-async function readResourceFile(file){
-  try{
-    let table;
-    const low = file.name.toLowerCase();
-    if(low.endsWith(".csv") || low.endsWith(".tsv") || low.endsWith(".txt")){
-      table = csvToTable(String(await file.text()));
-      if(!looksResource(table[0])) throw new Error("that file has no Resource ID, Internal/External and Skill Level columns");
-    } else {
-      const wb = await readXlsxLocal(await file.arrayBuffer());
-      const pick = pickResourceSheet(wb);
-      if(!pick) throw new Error("no sheet with Resource ID, Internal/External and Skill Level columns");
-      table = pick.aoa;
-    }
-    const r = parseResourceTable(table, file.name.replace(/\.[^.]+$/, ""));
-    const st = PEOPLE.length ? enrichPeople(PEOPLE) : null;
-    renderAll();
-    sayRes(`<b>${r.n.toLocaleString()}</b> resources read, <b>${r.ext}</b> external across <b>${r.sups.length}</b> suppliers.`
-      + (st ? ` Joined to the extract: <b>${st.matched}</b> people by resource id, <b>${st.est}</b> external pooled accounts by supplier`
-            + (st.none ? `, <b>${st.none}</b> left without a level (${Math.round(st.noneHours).toLocaleString()} hours).` : ".")
-          : " Load a people extract and the join runs automatically."), true);
-  }catch(e){
-    sayRes("Could not read that file: " + e.message + ". Nothing was loaded.", false);
-  }
-}
-function sayRes(txt, ok){
-  const m = document.getElementById("resmsg");
-  if(m){ m.className = "msg " + (ok ? "ok" : "err"); m.innerHTML = txt; }
-}
-
-document.getElementById("resfile").addEventListener("change", ev=>{
-  const f = ev.target.files && ev.target.files[0];
-  if(f) readResourceFile(f);
-  ev.target.value = "";
-});
-document.getElementById("resclear").addEventListener("click", ()=>{
+function clearRes(){
   RES = null; RES_STATS = null;
   if(PEOPLE.length) enrichPeople(PEOPLE);
   renderAll();
   sayRes("Resource master cleared. Skill level and the internal or external split are no longer shown.", true);
-});
-document.getElementById("file").addEventListener("change", ev=>{
-  const f = ev.target.files && ev.target.files[0];
-  if(!f) return;
-  const label = f.name.replace(/\.[^.]+$/,"");
-  const low = f.name.toLowerCase();
-  if(low.endsWith(".xlsx") || low.endsWith(".xlsm") || low.endsWith(".xls")){
-    readWorkbook(f, label); return;
-  }
-  const fr = new FileReader();
-  fr.onload = () => {
-    try{
-      const txt = String(fr.result).trim();
-      if(low.endsWith(".json") || txt.startsWith("[")){
-        const jj = JSON.parse(txt);
-        let rows;
-        if(Array.isArray(jj[0])){
-          rows = jj.map(a=>Object.fromEntries(COLS.map((c,i)=>[c, a[i]])));
-        } else {
-          rows = jj.map(o=>{ const out={}; for(const key in ALIAS){
-            const hit = Object.keys(o).find(k=>ALIAS[key].includes(norm(k)));
-            out[key] = hit!=null ? o[hit] : (key==="hours"?0:null); } return out; });
-        }
-        rows.forEach(r=>{ r.hours = numOf(r.hours)||0; ["projects","eff","main","ppm"].forEach(k=>r[k]=numOf(r[k])); });
-        const res = loadRows(rows.filter(r=>r.site&&r.dept), label);
-        say(`Loaded <b>${res.n}</b> people from <b>${f.name}</b>.`, true);
-        setProv("Mode: pre-computed per-person file. Metrics were taken as supplied, not recalculated.");
-      } else {
-        handleTable(csvToTable(txt), label, null);
+}
+// msg.hours / msg.resources: {builtin:true}, null to clear, or parsed data. A key that is
+// absent leaves that dataset as it is. The resource master is applied first, so people
+// load straight into the join, as a workbook carrying both tabs always did.
+function applyLoad(msg){
+  try{
+    if((msg.hours && msg.hours.builtin) || (msg.resources && msg.resources.builtin)) loadBuiltin();
+    if(msg.resources === null) clearRes();
+    if(msg.hours === null) clearHours();
+    const res = msg.resources && !msg.resources.builtin ? msg.resources : null;
+    const hrs = msg.hours && !msg.hours.builtin ? msg.hours : null;
+    if(res){
+      const r = parseResourceTable(res.table, res.label);
+      if(!hrs){
+        const st = PEOPLE.length ? enrichPeople(PEOPLE) : null;
+        renderAll();
+        sayRes(`<b>${r.n.toLocaleString()}</b> resources read, <b>${r.ext}</b> external across <b>${r.sups.length}</b> suppliers.`
+          + (st ? joinNote(st) : " Load a people extract and the join runs automatically."), true);
       }
-    }catch(e){
-      say("Could not read that file: " + e.message + ". Nothing was loaded.", false);
     }
-  };
-  fr.onerror = () => say("The browser could not read that file.", false);
-  fr.readAsText(f);
+    if(hrs){
+      UNKNOWN_CATS = new Set(hrs.unknownCats || []);
+      const rows = hrs.rows.map(p => ({...p}));
+      const r = loadRows(rows, hrs.label);
+      say(`Loaded <b>${r.n}</b> people from <b>${hrs.label}</b>.`, true);
+      if(RES) sayRes(`<b>${RES.n.toLocaleString()}</b> resources, <b>${RES.ext}</b> external across <b>${RES.sups.length}</b> suppliers.` + joinNote(RES_STATS), true);
+    }
+  }catch(e){
+    say("Could not load that data: " + e.message + ". Nothing was loaded.", false);
+  }
+}
+window.addEventListener("message", ev => {
+  if(ev.origin !== location.origin || ev.source !== window.parent) return;
+  if(ev.data && ev.data.type === "sidel-load") applyLoad(ev.data);
 });
-document.getElementById("builtin").onclick = ()=>{
-  try { loadBuiltin(); } catch(e){ say("Could not load the built-in data: " + e.message, false); }
-};
-document.getElementById("reset").onclick = ()=>{
-  PEOPLE = []; BASELINE = null; FTE_H = 1270; document.getElementById("fte").value = "1270";
-  VINTAGE = BASE_VINTAGE; openKey = null; DED_OPEN = null; WS_ON = new Set(); renderAll();
-  say("Cleared. Nothing is held in the page any more.", true);
-  setProv("");
-  document.getElementById("file").value = "";
-};
+window.__sidelReady = true;
+try { if(window.parent !== window) window.parent.postMessage({type:"sidel-ready", page:"heatmap"}, location.origin); } catch(e){}
 document.getElementById("fte").onchange = ()=>{
   FTE_H = +document.getElementById("fte").value; prep();
   if(BASELINE) prep(BASELINE.rows);
@@ -2234,6 +1686,16 @@ if(dmsel) dmsel.addEventListener("change", ()=>{ renderDedication(); });
 });
 if(PEOPLE.length && !BASELINE) setBaseline(PEOPLE, "the extract this page opened with");
 renderAll();
+</script>
+<script>
+if (window.parent === window) {
+  document.body.dataset.sidelPage = "heatmap";
+  document.querySelector("#emptystate p").innerHTML = "No data is loaded. Open this page's <b>Load data</b> panel above and use the current data or choose your own hours file.";
+  applyLoad({hours: {builtin: true}, resources: {builtin: true}});
+  const loader = document.createElement("script"); loader.type = "module"; loader.src = "sidel-loader.js";
+  loader.onerror = () => { document.getElementById("vintage").textContent += " · File loader unavailable: include sidel-loader.js and sidel-data.worker.js beside this page."; };
+  document.body.append(loader);
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,175 @@
+/* SIDEL shared look: one type scale, one colour system, one set of controls, one section pattern.
+   Loaded last by public/heatmap.html and public/waterline.html; the app shell (src/styles.css) uses the
+   same values. Chart and legend colours stay in each page: they carry meaning. */
+:root {
+  --s-bg:#f8f9fc; --s-surface:#ffffff; --s-surface-2:#f3f5f9; --s-surface-3:#e9edf4;
+  --s-line:#dfe4ec; --s-line-soft:#edf0f5;
+  --s-ink:#1a1f2b; --s-ink-2:#4a5263; --s-ink-3:#5f6878;
+  --s-navy:#003382; --s-navy-text:#003382; --s-navy-hover:#0a2a63; --s-orange:#e64b00; --s-orange-text:#b83c00;
+  --s-tint-below:#fff1ea; --s-tint-prot:#eef6e6; --s-tint-hover:#eef3fb;
+  --s-radius:8px; --s-radius-lg:10px;
+  --s-fs-xs:11.5px; --s-fs-sm:12.5px; --s-fs-md:14px; --s-fs-lg:16px; --s-fs-xl:18px; --s-fs-2xl:22px;
+  /* heat map names */
+  --surface:var(--s-surface); --surface-2:var(--s-surface-2); --surface-3:var(--s-surface-3); --line:var(--s-line);
+  --ink:var(--s-ink); --ink-2:var(--s-ink-2); --ink-3:var(--s-ink-3); --radius:var(--s-radius);
+  /* waterline names */
+  --text:var(--s-ink); --muted:var(--s-ink-2); --panel:var(--s-surface-2); --bg:var(--s-bg);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --s-bg:#111317; --s-surface:#1a1d23; --s-surface-2:#20242b; --s-surface-3:#2a2f38;
+    --s-line:#363c47; --s-line-soft:#2a2f38;
+    --s-ink:#eef0f4; --s-ink-2:#bcc3cf; --s-ink-3:#9aa2b0;
+    --s-navy-text:#8ab4ff; --s-navy-hover:#1d4fa8; --s-orange-text:#ff8f57;
+    --s-tint-below:#3a2216; --s-tint-prot:#1f2e17; --s-tint-hover:#232a36;
+  }
+}
+
+/* ---- type ---- */
+html, body { font-family: Arial, Helvetica, sans-serif; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+body { background: var(--s-bg); color: var(--s-ink); font-size: var(--s-fs-md); line-height: 1.5; }
+h1 { font-size: var(--s-fs-2xl); font-weight: 700; color: var(--s-navy-text); letter-spacing: 0; }
+h2, .appsec > h2.num, section > h2 { font-size: var(--s-fs-lg); font-weight: 650; color: var(--s-navy-text); letter-spacing: 0; }
+h3, h2.sec { font-size: var(--s-fs-md); font-weight: 650; color: var(--s-ink); letter-spacing: 0; }
+.sub, header .sub { color: var(--s-ink-2); font-size: var(--s-fs-sm); }
+.secnote, .note, .legnote, .files { color: var(--s-ink-2); font-size: var(--s-fs-sm); }
+a { color: var(--s-navy-text); }
+
+/* ---- page header and sections ---- */
+header { background: var(--s-surface); border-bottom: 3px solid var(--s-orange); }
+header h1 { color: var(--s-navy-text); }
+section, .appsec { background: var(--s-surface); border: 1px solid var(--s-line); border-radius: var(--s-radius-lg); padding: 16px 18px; margin: 0 0 16px; color: var(--s-ink); }
+section > h2, .appsec > h2.num { margin: 0 0 10px; padding: 0; border: 0; }
+
+/* ---- jump bar ---- */
+.secjump { display: flex; gap: 2px; flex-wrap: wrap; background: var(--s-surface-2); border: 1px solid var(--s-line); border-radius: var(--s-radius); padding: 4px 6px; margin: 0 0 16px; font-size: var(--s-fs-sm); }
+.secjump a { color: var(--s-navy-text); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+.secjump a:hover { background: var(--s-surface); }
+
+/* ---- panels and cards ---- */
+.panel, .card, .controls, .drill, .baseline, .dedcat, .dedhead, .advlog { background: var(--s-surface-2); border: 1px solid var(--s-line); border-radius: var(--s-radius); color: var(--s-ink); }
+.drill, .dedhead { border-left: 3px solid var(--s-orange); }
+.baseline { border-left: 3px solid var(--s-navy-text); }
+.banner { background: var(--s-tint-below); border-left: 4px solid var(--s-orange); border-radius: var(--s-radius); color: var(--s-ink); }
+.banner b { color: var(--s-orange-text); }
+.banner.ok { background: var(--s-tint-prot); }
+.drop { background: var(--s-surface-2); border-color: var(--s-line); color: var(--s-ink-2); border-radius: var(--s-radius); }
+
+/* ---- KPI cards: one shape ---- */
+.kpis { gap: 10px; }
+.kpi { background: var(--s-surface-2); border: 1px solid var(--s-line); border-left: 3px solid var(--s-orange); border-radius: var(--s-radius); padding: 12px 14px; }
+.kpi .n, .kpi .v { font-size: 24px; font-weight: 650; line-height: 1.15; letter-spacing: -.3px; font-variant-numeric: tabular-nums; color: var(--s-ink); }
+.kpi .l { font-size: var(--s-fs-xs); color: var(--s-ink-2); margin-top: 4px; line-height: 1.4; }
+.kpi.q, .kpi.navy { border-left-color: var(--s-navy-text); }
+.kpi.navy .v { color: var(--s-navy-text); }
+.kpi.or .v { color: var(--s-orange-text); }
+.kpi.green { border-left-color: var(--green, #669900); }
+.kpi.grey { border-left-color: var(--s-ink-3); }
+
+/* ---- controls ---- */
+button, .btn { font: inherit; font-size: 13px; font-weight: 600; min-height: 32px; padding: 0 14px; border-radius: 6px; cursor: pointer;
+  background: var(--s-surface); color: var(--s-navy-text); border: 1px solid currentColor; transition: background-color .15s, border-color .15s; }
+.btn.ghost, .btn.unit, label.btn { background: var(--s-surface); color: var(--s-navy-text); border: 1px solid currentColor; display: inline-flex; align-items: center; }
+button:hover, .btn:hover { background: var(--s-tint-hover); color: var(--s-navy-text); border-color: currentColor; }
+.btn:not(.ghost):not(.unit), .btn.unit.on, button[aria-pressed="true"], button.on, button.active { background: var(--s-navy); color: #fff; border-color: var(--s-navy); }
+.btn:not(.ghost):not(.unit):hover { background: var(--s-navy-hover); color: #fff; }
+.btn.or { background: var(--s-orange); border-color: var(--s-orange); color: #fff; }
+button:disabled, .btn:disabled { opacity: .45; cursor: default; }
+button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--s-orange); outline-offset: 1px; }
+select, input[type=text], input[type=number], input[type=search], textarea { font: inherit; font-size: 13px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--s-line); border-radius: 6px; background: var(--s-surface); color: var(--s-ink); }
+input[type=checkbox], input[type=radio] { accent-color: var(--s-orange); width: 16px; height: 16px; }
+input[type=range] { accent-color: var(--s-orange); }
+input[type=file]::file-selector-button { font: inherit; padding: 5px 12px; border: 1px solid currentColor; border-radius: 6px; background: var(--s-surface); color: var(--s-navy-text); }
+label.f, .ctl label { font-size: 12px; font-weight: 600; color: var(--s-ink-2); text-transform: none; letter-spacing: 0; }
+.chk, .wsbox label { color: var(--s-ink-2); font-size: var(--s-fs-sm); }
+.glink { min-height: 0; padding: 0; border: 0; background: none; color: var(--s-navy-text); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; margin-top: 6px; }
+.glink:hover { background: none; }
+#pop .glink { display: block; }
+.is-target { outline: 2px solid var(--s-orange); outline-offset: 2px; border-radius: 4px; }
+tr.is-target td { background: var(--s-tint-below); }
+
+/* ---- tables: one pattern, numbers right-aligned and tabular ---- */
+table { border-collapse: collapse; font-size: var(--s-fs-sm); }
+th, td { font-variant-numeric: tabular-nums; }
+th { background: var(--s-surface-3); color: var(--s-ink); font-size: 12px; font-weight: 650; text-transform: none; letter-spacing: 0; padding: 7px 10px; border-bottom: 1px solid var(--s-line); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--s-line-soft); }
+td.n, th.n, td.num { text-align: right; }
+th .info { border-color: var(--s-navy-text); color: var(--s-navy-text); background: transparent; }
+th .info:hover { background: var(--s-navy-text); color: var(--s-surface); }
+tbody tr:hover td { background: var(--s-tint-hover); }
+tr.below td { background: var(--s-tint-below); }
+tr.prot td { background: var(--s-tint-prot); }
+table.mx th { background: var(--s-surface-3); color: var(--s-ink); }
+.scroll, .scroller { border: 1px solid var(--s-line); border-radius: var(--s-radius); }
+
+/* ---- help markers and popovers ---- */
+.info { border-color: var(--s-navy-text); color: var(--s-navy-text); background: var(--s-surface); }
+.info:hover, .info:focus { background: var(--s-navy-text); color: var(--s-surface); }
+#pop, .tip { background: var(--s-surface); color: var(--s-ink); border: 1px solid var(--s-line); border-radius: var(--s-radius); box-shadow: 0 6px 22px rgba(0,0,0,.18); }
+.tip b { color: var(--s-ink); }
+#pop h4 { color: var(--s-navy-text); }
+#pop .fx, #pop .src { color: var(--s-ink-2); background: var(--s-surface-2); }
+#gloss .box { background: var(--s-surface); color: var(--s-ink); border-radius: var(--s-radius-lg); }
+#gloss dt { color: var(--s-navy-text); }
+#gloss dd { color: var(--s-ink); }
+.chip { background: var(--s-surface); color: var(--s-ink-2); }
+.card h3, .grp h3, .panel h3 { color: var(--s-navy-text); }
+.swipehint { color: var(--s-ink-2); }
+.advlog .bot { background: var(--s-surface); color: var(--s-ink); }
+.advlog .sys { background: var(--s-surface-2); color: var(--s-ink-2); }
+.pill, .vintage { background: var(--s-surface-3); color: var(--s-ink-2); }
+code { background: var(--s-surface-3); color: var(--s-ink); }
+.foot, footer { color: var(--s-ink-2); }
+
+/* ---- dark mode: inline colours written by the waterline's renderers ---- */
+@media (prefers-color-scheme: dark) {
+  svg text[fill="#262626"] { fill: var(--s-ink); }
+  svg text[fill="#5A5A5A"], svg text[fill="#808080"], svg text[fill="#555"] { fill: var(--s-ink-2); }
+  svg text[fill="#E64B00"] { fill: var(--s-orange-text); }
+  tr[style*="background:#EEE"], tr[style*="background:#F2F2F2"] { background: var(--s-surface-3) !important; }
+  :not(.chip)[style*="color:#5A5A5A"] { color: var(--s-ink-2) !important; }
+  :not(.chip)[style*="color:#1F5FA8"] { color: var(--s-navy-text) !important; }
+  :not(.chip)[style*="color:#E64B00"] { color: var(--s-orange-text) !important; }
+  /* Split chips keep their discipline colours, so they keep a light pill in dark mode too. */
+  .chip { background: #ffffff; color: #5A5A5A; }
+  .chip.ok { background: #F4F9EC; color: #669900; } .chip.warnchip { background: #FFF1EA; color: #A33500; } .chip.obs { background: #EEF4FB; color: #1F5FA8; } .chip.inf { background: #F7F7F7; color: #5A5A5A; }
+  svg text[fill="#003382"] { fill: var(--s-navy-text); }
+  svg text[fill="#333"], svg text[fill="#333333"] { fill: var(--s-ink); }
+  .sz { background: var(--s-surface-3); color: var(--s-navy-text); }
+  .warn { color: var(--s-orange-text); }
+}
+
+/* ---- phones ---- */
+@media (max-width: 820px) {
+  h1 { font-size: 19px; }
+  h2, .appsec > h2.num, section > h2 { font-size: 15px; }
+  section, .appsec { padding: 12px; }
+  button, .btn, select, input[type=text], input[type=number], input[type=search] { min-height: 36px; }
+  .glink { min-height: 36px; margin-top: 0; }
+  .secjump a { display: inline-flex; align-items: center; min-height: 36px; }
+  input[type=range] { min-height: 36px; }
+  th, td { padding: 5px 7px; }
+  .kpi .n, .kpi .v { font-size: 19px; }
+}
+@media print { .secjump, .glink { display: none; } }
+
+/* Static-page tools use the same controls and tokens; absent when embedded. */
+.standalone-tools { margin: 16px auto; padding: 0 18px; max-width: 1480px; }
+.standalone-tools details { border: 1px solid var(--s-line); border-radius: var(--s-radius); background: var(--s-surface); margin-bottom: 10px; padding: 10px 12px; }
+.standalone-tools summary { min-height: 36px; cursor: pointer; color: var(--s-navy-text); font-weight: 600; }
+.standalone-areas { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 12px; }
+.standalone-area { min-width: 0; border-top: 1px solid var(--s-line); padding-top: 12px; }
+.standalone-area h3 { margin: 0; }
+.standalone-area p, .standalone-area li { overflow-wrap: anywhere; }
+.standalone-area [data-error] { color: var(--s-orange-text); }
+.standalone-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.standalone-tools button, .standalone-tools label.btn { min-height: 36px; }
+.standalone-tools [data-notes] { font-size: var(--s-fs-sm); padding-left: 18px; }
+.standalone-glossary { width: min(720px,calc(100% - 24px)); max-height: 85vh; overflow: auto; box-sizing: border-box; padding: 18px; border: 1px solid var(--s-line); border-radius: var(--s-radius); background: var(--s-surface); color: var(--s-ink); }
+.standalone-glossary-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.standalone-glossary input { width: 100%; box-sizing: border-box; }
+.standalone-glossary dt { font-weight: 700; color: var(--s-navy-text); }
+.standalone-glossary dd { margin: 4px 0 20px; }
+.standalone-glossary button { min-height: 36px; }
+@media print { .standalone-tools, .standalone-glossary { display: none; } }
