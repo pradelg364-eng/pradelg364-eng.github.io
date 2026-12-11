@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Change Context Assistant</title>
+<style>
+  :root{
+    --navy:#0B2545; --navy-2:#14365C; --blue:#1C6DD0; --blue-soft:#E8F1FC;
+    --amber:#B9780F; --amber-soft:#FCF3E2; --green:#1F7A5C; --green-soft:#E6F2ED;
+    --red:#AF3529; --red-soft:#FBEAE7; --purple:#6B4BA8; --purple-soft:#F0EBFA;
+    --grey:#5D6B7D; --line:#E2E7EE; --bg:#F6F8FA; --card:#FFFFFF; --ink:#16202C;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--navy);color:#fff;padding:20px 0 0}
+  .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.2px}
+  .sub{margin:5px 0 0;font-size:12.5px;color:#A9BDD4;max-width:620px}
+  .tog{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:8px 11px}
+  .tog label{font-size:11.5px;color:#DCE7F3;cursor:pointer;letter-spacing:.2px}
+  .tog .st{font-size:10.5px;color:#8FA8C4}
+  nav{display:flex;gap:1px;margin-top:18px;flex-wrap:wrap}
+  nav button{background:transparent;border:0;border-bottom:3px solid transparent;color:#A9BDD4;
+    font:inherit;font-size:12.5px;padding:10px 12px;cursor:pointer;white-space:nowrap}
+  nav button:hover{color:#fff}
+  nav button.on{color:#fff;border-bottom-color:var(--blue);font-weight:600}
+
+  main{padding:24px 0 60px}
+  .page{display:none} .page.on{display:block}
+  h2{font-size:17px;margin:0 0 4px;font-weight:600}
+  h3{font-size:13.5px;margin:0 0 10px;font-weight:600;color:var(--navy)}
+  h4{font-size:12px;margin:0 0 7px;font-weight:600;color:var(--grey);
+    text-transform:uppercase;letter-spacing:.5px}
+  .lede{color:var(--grey);margin:0 0 20px;max-width:840px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:17px;margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .split{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+  @media(max-width:900px){.grid2,.grid3,.grid4,.grid5,.split{grid-template-columns:1fr}}
+
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:13px}
+  .kpi .n{font-size:20px;font-weight:600;color:var(--navy);letter-spacing:-.3px}
+  .kpi .l{font-size:11.5px;color:var(--grey);margin-top:3px}
+
+  .tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:3px;font-weight:600;
+    letter-spacing:.2px;white-space:nowrap}
+  .t-conf{background:var(--green-soft);color:var(--green)}
+  .t-inf{background:var(--amber-soft);color:var(--amber)}
+  .t-llm{background:var(--purple-soft);color:var(--purple)}
+  .t-gap{background:var(--red-soft);color:var(--red)}
+  .t-neutral{background:#EDF1F6;color:var(--grey)}
+  .t-blue{background:var(--blue-soft);color:var(--blue)}
+
+  ul.clean{margin:0;padding-left:17px} ul.clean li{margin-bottom:5px}
+  hr.rule{border:0;border-top:1px solid var(--line);margin:16px 0}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--grey);
+    font-weight:600;padding:8px 9px;border-bottom:2px solid var(--line);vertical-align:bottom}
+  td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .num{text-align:right;white-space:nowrap}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+
+  input.th{width:68px;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);
+    border-radius:4px;text-align:right;background:#FDFEFF}
+  input.th:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+
+  .btn{font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:4px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--navy)}
+  .btn:hover{border-color:#B9C6D6}
+  .btn-p{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btnrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .logged{font-size:11.5px;color:var(--green);font-weight:600;display:none}
+  .logged.on{display:inline}
+
+  /* record landscape */
+  .lane{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;
+    padding:12px 0;border-bottom:1px solid var(--line)}
+  .lane:last-child{border-bottom:0}
+  .lane .ln{font-size:11.5px;font-weight:600;color:var(--navy);padding-top:5px}
+  .lane .lx{font-size:11px;color:var(--grey);margin-top:3px;font-weight:400}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:5px;padding:7px 10px;background:#fff;font-size:12px}
+  .chip b{display:block;font-size:12px}
+  .chip span{font-size:10.5px;color:var(--grey)}
+  .chip.q{border-left:3px solid var(--red)}
+  .chip.d{border-left:3px solid var(--amber)}
+  .chip.c{border-left:3px solid var(--blue)}
+  .chip.s{border-left:3px solid var(--green)}
+  .chip.u{border-left:3px solid var(--purple);background:var(--purple-soft)}
+
+  /* change list */
+  .chg{border:1px solid var(--line);border-left:3px solid var(--line);background:#fff;
+    border-radius:5px;padding:10px 12px;margin-bottom:7px;cursor:pointer;transition:.12s}
+  .chg:hover{border-color:#C5D2E2}
+  .chg.on{border-left-color:var(--blue);background:var(--blue-soft);border-color:#B9D4F2}
+  .chg .id{font-size:10.5px;color:var(--grey);font-weight:600;letter-spacing:.4px}
+  .chg .ti{font-weight:600;margin:2px 0 4px;font-size:12.5px}
+
+  .flagbox{border-radius:5px;padding:13px;margin-bottom:14px}
+  .f-high{background:var(--red-soft);border:1px solid #EFC9C3}
+  .f-med{background:var(--amber-soft);border:1px solid #EEDCBE}
+  .f-low{background:#EDF1F6;border:1px solid var(--line)}
+  .flagbox .fv{font-size:15px;font-weight:600;margin:3px 0 6px}
+
+  .ev{border:1px solid var(--line);border-radius:5px;padding:10px 11px;margin-bottom:6px;background:#fff}
+  .ev .et{margin:5px 0 0;font-size:12.5px}
+  .ev .src{font-size:11px;color:var(--grey);margin-top:5px}
+  .ex{background:#FFFBEA;border-left:2px solid #E3C96A;padding:3px 7px;font-style:italic;
+    display:inline-block;margin-top:5px;font-size:11.5px}
+
+  /* lineage */
+  .chain{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+  @media(max-width:1000px){.chain{grid-template-columns:repeat(2,1fr);row-gap:14px}}
+  .col{padding:0 6px;border-right:1px dashed var(--line)}
+  .col:last-child{border-right:0}
+  .colh{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--grey);
+    font-weight:600;padding-bottom:7px;border-bottom:2px solid var(--line);margin-bottom:9px}
+  .node{border:1px solid var(--line);border-radius:5px;padding:8px 9px;margin-bottom:7px;
+    background:#fff;cursor:pointer;font-size:11.5px;transition:.12s}
+  .node:hover{border-color:#B9C6D6}
+  .node.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+  .node.gap{border-color:#E0A79F;background:var(--red-soft)}
+  .node.mail{border-color:#C3B4E0;background:var(--purple-soft)}
+  .node .nid{font-size:10px;color:var(--grey);font-weight:600;letter-spacing:.3px}
+  .node .nn{font-weight:600;margin:2px 0 4px;font-size:11.5px}
+  .lb{font-size:10px;color:var(--grey);margin-top:3px}
+
+  /* state funnel */
+  .states{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media(max-width:900px){.states{grid-template-columns:1fr 1fr}}
+  .state{border:1px solid var(--line);border-radius:5px;padding:11px;background:#fff;text-align:center}
+  .state .sn{font-size:16px;font-weight:600;color:var(--navy)}
+  .state .sc{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--grey);text-transform:uppercase}
+  .state .sd{font-size:10.5px;color:var(--grey);margin-top:4px}
+  .state.hot{border-color:#E0A79F;background:var(--red-soft)}
+
+  .thread{border:1px solid var(--line);border-radius:5px;padding:11px 12px;margin-bottom:8px;background:#fff}
+  .thread.key{border-left:3px solid var(--purple)}
+  .thread .th1{font-weight:600;font-size:12.5px}
+  .thread .meta{font-size:11px;color:var(--grey);margin:3px 0 6px}
+
+  .note{background:var(--blue-soft);border-left:3px solid var(--blue);border-radius:0 4px 4px 0;
+    padding:11px 13px;font-size:12.5px;margin:14px 0}
+  .warn{background:var(--amber-soft);border-left:3px solid var(--amber);border-radius:0 4px 4px 0;
+    padding:11px 13px;font-size:12.5px;margin:14px 0}
+  .stop{background:var(--red-soft);border-left:3px solid var(--red);border-radius:0 4px 4px 0;
+    padding:11px 13px;font-size:12.5px;margin:14px 0}
+  .boundary{background:#fff;border:1px dashed #C5D2E2;border-radius:6px;padding:16px;margin-bottom:16px}
+
+  footer{border-top:1px solid var(--line);padding:16px 0;color:var(--grey);font-size:11px;
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  /* ECO record sheet */
+  .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);
+    border-radius:5px;overflow:hidden;background:#fff}
+  @media(max-width:1000px){.fgrid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+  .f{padding:9px 11px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .f .fk{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--grey);font-weight:600}
+  .f .fv2{font-size:12.5px;margin-top:3px;font-weight:600}
+  .f .fn{font-size:10.5px;color:var(--grey);margin-top:2px;font-weight:400}
+  .f.empty{background:var(--red-soft)}
+  .f.empty .fv2{color:var(--red)}
+  .f.warnf{background:var(--amber-soft)}
+
+  .tl{display:flex;gap:0;flex-wrap:wrap;align-items:stretch;margin:4px 0 0}
+  .tlx{flex:1 1 110px;border:1px solid var(--line);border-radius:5px;padding:9px;margin-right:6px;
+    background:#fff;min-width:110px}
+  .tlx:last-child{margin-right:0}
+  .tlx .ts{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--navy);text-transform:uppercase}
+  .tlx .td{font-size:11px;color:var(--grey);margin-top:3px}
+  .tlx.done{background:var(--green-soft);border-color:#BBD9CD}
+  .tlx.cur{background:var(--blue-soft);border-color:#B9D4F2}
+  .tlx.none{opacity:.5}
+  .tlx.loop{background:var(--amber-soft);border-color:#EEDCBE}
+
+  .doc{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;
+    padding:8px 10px;border-bottom:1px solid var(--line)}
+  .doc:last-child{border-bottom:0}
+  .doc .dn{font-size:12.5px;font-weight:600}
+  .doc .dd{font-size:11px;color:var(--grey);margin-top:2px}
+
+  .find{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:5px;
+    padding:10px 12px;margin-bottom:7px;background:#fff}
+  .find.med{border-left-color:var(--amber)}
+  .find.ok{border-left-color:var(--green)}
+  .find .fh{font-weight:600;font-size:12.5px}
+  .find .fb{font-size:12px;color:var(--grey);margin-top:4px}
+
+  /* ---- polish ---- */
+  *:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+  .btn,.chg,.node,nav button,.tog{transition:background .12s,border-color .12s,color .12s}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+  header{position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  nav{overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+
+  .sandbox{background:var(--amber-soft);border-bottom:1px solid #EEDCBE;padding:7px 0;
+    font-size:11.5px;color:var(--amber);font-weight:600;letter-spacing:.2px}
+  .sandbox .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 13px;
+    background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:16px;font-size:11.5px}
+  .legend b{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--grey)}
+  .legend span.li{display:flex;gap:6px;align-items:center;color:var(--grey)}
+
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#EDF1F6;
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:1px 5px;color:var(--navy)}
+
+  .pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:stretch}
+  @media(max-width:1000px){.pipe{grid-template-columns:1fr}}
+  .pz{border:1px solid var(--line);border-radius:6px;padding:12px;background:#fff}
+  .pz .pn{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--grey);font-weight:600}
+  .pz .pt{font-weight:600;font-size:12.5px;margin:4px 0 5px}
+  .pz .pd{font-size:11.5px;color:var(--grey)}
+  .pz.inside{background:var(--green-soft);border-color:#BBD9CD}
+  .pz.outside{background:var(--purple-soft);border-color:#C3B4E0}
+
+  .mat{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:5px;
+    padding:12px 14px;margin-bottom:9px;background:#fff}
+  .mat.now{border-left-color:var(--green);background:var(--green-soft)}
+  .mat.next{border-left-color:var(--amber)}
+  .mat.later{border-left-color:var(--grey)}
+  .mat .mh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+  .mat .mt{font-weight:600;font-size:13px}
+
+  @media print{
+    header,nav,.sandbox{position:static;background:#fff;color:#000}
+    nav,.tog,.btnrow{display:none}
+    .page{display:block !important;page-break-before:always}
+    .card{break-inside:avoid;border-color:#bbb}
+    body{background:#fff;font-size:10.5pt}
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h1>Engineering Change Context Assistant</h1>
+        <p class="sub">An open reference design for machine builders. Use case A, cross-discipline change
+          impact flag. Use case B, knowledge lineage across the quality, demand, change and correspondence
+          records. All data on these screens is invented.</p>
+      </div>
+    </div>
+    <nav>
+      <button class="on" data-p="land">Record landscape</button>
+      <button data-p="eco">ECO record</button>
+      <button data-p="ucA">A. Impact flag</button>
+      <button data-p="ucB">B. Lineage</button>
+      <button data-p="mail">Correspondence</button>
+      <button data-p="flow">Change lifecycle</button>
+      <button data-p="gaps">Gap types</button>
+      <button data-p="eval">Evaluation</button>
+      <button data-p="admin">Admin and data</button>
+      <button data-p="scope">Scope and rules</button>
+    </nav>
+  </div>
+</header>
+
+<div class="sandbox">
+  <div class="wrap">
+    <span class="dot"></span>
+    <span>Sandbox. Read only. Imported extracts, one site and one part family, historical records.
+      Nothing on this screen writes to any system of record.</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ============ RECORD LANDSCAPE ============ -->
+<section class="page on" id="land">
+  <h2>The record landscape the app has to read</h2>
+  <p class="lede">A change does not begin at the change order. It begins at a field issue, a test finding or a
+    risk line, and it is argued out in correspondence long before any record is created. The app is only
+    useful if it reads the whole run, including the part that was never structured.</p>
+
+  <div class="card">
+    <div class="lane">
+      <div class="ln">1. Issue and quality
+        <div class="lx">where a problem is first recorded</div></div>
+      <div class="chips">
+        <div class="chip q"><b>CAR</b><span>corrective action request, field or customer issue. Lifecycle: analysis, closure, implement, validate</span></div>
+        <div class="chip q"><b>TTI</b><span>technical trouble item. Appears as a named cause family on change orders</span></div>
+        <div class="chip q"><b>Test and qualification report</b><span>run-off, FAT, pre-series finding</span></div>
+        <div class="chip q"><b>RCA record</b><span>problem definition, 5 whys, Pareto, fishbone, corrective action</span></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="ln">2. Risk analysis
+        <div class="lx">what was foreseen, and by whom</div></div>
+      <div class="chips">
+        <div class="chip d"><b>DFMEA line</b><span>item, function, failure mode, effect, cause, controls, severity, occurrence, detection, RPN, recommended action, owner, action status</span></div>
+        <div class="chip d"><b>Safety and CE risk analysis</b><span>safety function, performance level, carried on the change sheet</span></div>
+        <div class="chip d"><b>PQP</b><span>product quality plan, when the forum decides one is needed</span></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="ln">3. Demand
+        <div class="lx">the request before the design</div></div>
+      <div class="chips">
+        <div class="chip c"><b>PER</b><span>evolution request. Filtered, prioritised and tracked in the evolution forum. Decides go or no-go and priority</span></div>
+        <div class="chip c"><b>DE, request for study</b><span>the committee reviews changes linked either to an evolution request or to a request for study, so this is a second legitimate upstream route</span></div>
+        <div class="chip c"><b>DI, intervention request</b><span>named on the change sheet as an origin of request alongside the evolution request. Exact scope to confirm</span></div>
+        <div class="chip c"><b>FDM, change sheet</b><span>origin of request, reason, evolution type, prevailing solution, apply on and applied on, technical impact across eight headings, CE marking and safety function, electrical and mechanical study fields, committee advice with criticality, and a structure tab of old versus new article with revision, quantity, document type and change category</span></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="ln">4. Change
+        <div class="lx">the engineered answer</div></div>
+      <div class="chips">
+        <div class="chip c"><b>ECO</b><span>change order with a state machine, a reason code, a criticality class and an application rank</span></div>
+        <div class="chip c"><b>Four change types</b><span>technical update, machine launch and configuration, perso parts generic, perso parts configuration. Each with its own profile per product line. The type decides whether the change hangs off a development budget or an order, which decides which forum sees it</span></div>
+        <div class="chip c"><b>Reason code</b><span>technical families and configuration families; the rework and late-information families are the ones that matter here</span></div>
+        <div class="chip c"><b>Forum decisions</b><span>evolution forum, filter forum, evolution committee: criticality, need for risk analysis or qualification, application rank, scrap and cost impact</span></div>
+        <div class="chip c"><b>Derogation</b><span>the documented exception, and the place a shortcut becomes visible</span></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="ln">5. Result
+        <div class="lx">what actually shipped</div></div>
+      <div class="chips">
+        <div class="chip s"><b>Structure entry</b><span>parent and child, quantity, revision, effectivity, application rank</span></div>
+        <div class="chip s"><b>Drawings and schematics</b><span>mechanical and electrical, by revision</span></div>
+        <div class="chip s"><b>Specifications and work instructions</b><span>documentation triggered by the change</span></div>
+        <div class="chip s"><b>As-built record</b><span>what was changed at build, by whom, and whether it went back into the definition</span></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="ln">6. Correspondence
+        <div class="lx">where the reasoning lives</div></div>
+      <div class="chips">
+        <div class="chip u"><b>Technical mail threads</b><span>shared and functional mailboxes only. The argument, the trade-off, the agreement, the person who said no</span></div>
+        <div class="chip u"><b>Team channel threads</b><span>same content, different container</span></div>
+        <div class="chip u"><b>Attachments in threads</b><span>a marked-up drawing or a calculation that exists nowhere else</span></div>
+        <div class="chip u"><b>Meeting minutes and action logs</b><span>forum outputs, often the only written decision</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Why this layer is the point, not a nice extra</h3>
+      <p style="margin:0 0 9px">Layers 1 to 5 record <em>what</em> was decided. Layer 6 is usually the only
+        place that records <em>why</em>, and <em>what was rejected</em>. When an engineer asks "why is this
+        variant different", the structure answers the first half and the mail thread answers the rest, if
+        anyone can find it.</p>
+      <p style="margin:0">So the honest statement of value is narrow and testable: the app should return the
+        reasoning behind a change without a human searching six places, and it should say plainly when the
+        reasoning does not exist anywhere. The second is as useful as the first.</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>What the app must never do with layer 6</h3>
+      <ul class="clean">
+        <li><strong>No personal mailboxes or personal drives.</strong> In any phase. Shared and functional
+          mailboxes, team channels and mail already attached to a record only.</li>
+        <li><strong>No person-level analysis.</strong> Participants are read as roles, never scored,
+          compared or ranked. This is an engineering memory tool, not a monitoring tool.</li>
+        <li><strong>No quoting into a record.</strong> A thread can be cited as a source; its text is not
+          copied into the definition by the app.</li>
+        <li><strong>Named consent path.</strong> The mailbox owner agrees to the scope before anything is
+          read, and the list of mailboxes in scope is written down.</li>
+      </ul>
+      <div class="stop" style="margin:12px 0 0"><strong>This is the clause to get right before anything
+        else.</strong> It is the one part of the design where a wrong answer is not a failed pilot but a
+        works-council and data-protection problem.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ECO RECORD ============ -->
+<section class="page" id="eco">
+  <h2>Current status of one change, with everything attached</h2>
+  <p class="lede">The app has to open a change the way an engineer needs to read it: the header as it stands
+    now, the state history with its rejections, the classification, the mandatory content of the change
+    itself, every attached document with whether it exists, the change sheet field by field, the forum trail,
+    and the records on either side. Then it says what is missing.</p>
+
+  <div class="btnrow" style="margin-bottom:14px" id="ecoPick"></div>
+
+  <div id="ecoBody"></div>
+</section>
+
+<!-- ============ USE CASE A ============ -->
+<section class="page" id="ucA">
+  <h2>Use case A: cross-discipline change impact flag</h2>
+  <p class="lede">A deterministic pre-screen runs first and is shown. The language model only ever adds
+    reasoning on top of rule hits, and every reason must quote text that exists in the source. Nothing is
+    routed until a person decides.</p>
+
+  <div class="split">
+    <div>
+      <h4>Proposed changes in the sample</h4>
+      <div id="chgList"></div>
+      <div class="card" style="margin-top:12px;padding:13px">
+        <h4>Two-step method</h4>
+        <p style="margin:0 0 7px;font-size:12px"><strong>Step 1, rules.</strong> Discipline mismatch between
+          originator and affected items, mixed disciplines on one change, structure neighbour of another
+          discipline, interface keyword hit, replace or remove on an interface-critical class, similarity to a
+          past confirmed case, missing counterpart approver.</p>
+        <p style="margin:0;font-size:12px"><strong>Step 2, model.</strong> Runs only above a rule-score floor,
+          returns a verdict, named disciplines, impacted items and reasons that each carry a field and a
+          verbatim excerpt. An excerpt that is not found in the input is dropped and confidence reduced.</p>
+      </div>
+    </div>
+    <div class="card" id="chgPanel" style="margin:0"></div>
+  </div>
+</section>
+
+<!-- ============ USE CASE B ============ -->
+<section class="page" id="ucB">
+  <h2>Use case B: knowledge lineage</h2>
+  <p class="lede">One part family, read across all six layers. Green is a link the records carry. Amber is a
+    link a rule inferred. Purple is a link the model proposed and a human has not yet confirmed. Red is a
+    break. Click any node.</p>
+
+  <div class="legend">
+    <b>Link basis</b>
+    <span class="li"><span class="tag t-conf">from the records</span> the records carry it</span>
+    <span class="li"><span class="tag t-inf">rule inferred</span> a rule matched, basis shown</span>
+    <span class="li"><span class="tag t-llm">model proposed</span> awaiting a human</span>
+    <span class="li"><span class="tag t-gap">gap</span> the chain breaks here</span>
+  </div>
+
+  <div class="card">
+    <div class="chain">
+      <div class="col">
+        <div class="colh">Issue and quality</div>
+        <div class="node" data-n="car1"><div class="nid">CAR-0412</div><div class="nn">Field issue, bracket cracking</div><span class="tag t-conf">source</span><div class="lb">status: closure</div></div>
+        <div class="node" data-n="tti1"><div class="nid">TTI-0088</div><div class="nn">Repeat trouble item, same interface</div><span class="tag t-inf">rule inferred</span></div>
+      </div>
+      <div class="col">
+        <div class="colh">Risk analysis</div>
+        <div class="node" data-n="ra1"><div class="nid">DFMEA L-0098</div><div class="nn">Fatigue, weld root</div><span class="tag t-conf">linked</span><div class="lb">S8 O4 D5 &middot; RPN 160</div></div>
+        <div class="node" data-n="ra2"><div class="nid">DFMEA L-0101</div><div class="nn">Clearance, harness routing</div><span class="tag t-llm">model proposed</span><div class="lb">S7 O3 D6 &middot; RPN 126</div></div>
+      </div>
+      <div class="col">
+        <div class="colh">Demand</div>
+        <div class="node" data-n="per1"><div class="nid">PER-0771</div><div class="nn">Reinforce bracket family</div><span class="tag t-conf">linked</span></div>
+        <div class="node" data-n="fdm1"><div class="nid">FDM-3310</div><div class="nn">Change sheet, meca and elec studies</div><span class="tag t-conf">linked</span><div class="lb">criticality 2</div></div>
+      </div>
+      <div class="col">
+        <div class="colh">Change</div>
+        <div class="node" data-n="co1"><div class="nid">ECO-3310</div><div class="nn">Released, variants 1 and 2</div><span class="tag t-conf">RL</span><div class="lb">reason: rework, design error</div></div>
+        <div class="node" data-n="co2"><div class="nid">ECO-3315</div><div class="nn">Released, variant 3</div><span class="tag t-conf">RL</span></div>
+        <div class="node gap" data-n="coE"><div class="nid">electrical counterpart</div><div class="nn">No counterpart change found</div><span class="tag t-gap">gap</span></div>
+      </div>
+      <div class="col">
+        <div class="colh">Result</div>
+        <div class="node" data-n="b1"><div class="nid">V1 and V2</div><div class="nn">Structure at rev C</div><span class="tag t-conf">traced</span></div>
+        <div class="node" data-n="b3"><div class="nid">V3</div><div class="nn">Structure at rev C</div><span class="tag t-conf">traced</span></div>
+        <div class="node gap" data-n="b4"><div class="nid">V4</div><div class="nn">Structure at rev B</div><span class="tag t-gap">gap</span><div class="lb">no change order on file</div></div>
+      </div>
+      <div class="col">
+        <div class="colh">Correspondence</div>
+        <div class="node mail" data-n="m1"><div class="nid">Thread, 14 messages</div><div class="nn">V4 held back on purpose</div><span class="tag t-llm">rationale found here only</span></div>
+        <div class="node mail" data-n="m2"><div class="nid">Thread, 6 messages</div><div class="nn">Electrical impact raised, then dropped</div><span class="tag t-llm">decision not in any record</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="nodePanel"></div>
+
+  <div class="note"><strong>Read the row above left to right and the pilot's value statement writes itself.</strong>
+    The records explain that variant 4 is behind. The correspondence explains that somebody decided it should
+    be, and why, and that nobody wrote it down. One is retrieval. The other is institutional memory, and it is
+    the part that walks out of the building when a person leaves.</div>
+</section>
+
+<!-- ============ CORRESPONDENCE ============ -->
+<section class="page" id="mail">
+  <h2>The correspondence layer</h2>
+  <p class="lede">Technical exchanges are treated as a first-class record type with their own extraction,
+    their own link rules and their own hard boundary. This is the part of the design that needs the most
+    scrutiny, both because it carries the most value and because it carries the most risk.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h4>What is extracted</h4>
+      <ul class="clean" style="font-size:12.5px">
+        <li>Record identifiers quoted in the text, matched by pattern with tolerance for separators</li>
+        <li>Part and document identifiers</li>
+        <li>Decision statements: agreement, refusal, deferral, condition</li>
+        <li>Named open questions that were never answered in the thread</li>
+        <li>Attachments and what they are, not their content in this scope</li>
+        <li>Date span and the roles taking part</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>How a thread is linked</h4>
+      <ul class="clean" style="font-size:12.5px">
+        <li><span class="tag t-conf">explicit</span> the thread quotes the record identifier</li>
+        <li><span class="tag t-inf">rule</span> same part, overlapping date window, topic similarity above
+          threshold</li>
+        <li><span class="tag t-llm">model</span> proposed link with a quoted excerpt, never stored above the
+          confirmation threshold without a human</li>
+        <li>A rejected link is remembered and excluded from later runs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>What is never done</h4>
+      <ul class="clean" style="font-size:12.5px">
+        <li>No personal mailbox, no personal drive, in any phase</li>
+        <li>No scoring, ranking or comparison of individuals</li>
+        <li>No sentiment, tone or responsiveness analysis</li>
+        <li>No automatic write of thread text into a record</li>
+        <li>No retention of message bodies beyond the pilot perimeter</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Threads attached to the sample part family</h3>
+    <div class="thread key">
+      <div class="th1">Variant 4 held at previous revision <span class="tag t-llm">rationale found only here</span></div>
+      <div class="meta">14 messages &middot; shared engineering mailbox &middot; spans 3 weeks &middot; roles: design, methods, platform</div>
+      <p style="margin:0 0 7px">Extracted decision: the variant was deliberately left at the previous revision
+        because a customer-specific interface made the new bracket unusable without a second change. A
+        follow-up change was to be raised and never was.</p>
+      <div style="font-size:11.5px;color:var(--grey)">Quoted records: the two released change orders, the part
+        number, one drawing revision. <strong>Records that should exist and do not:</strong> a derogation, or a
+        recorded decision to diverge.</div>
+    </div>
+    <div class="thread key">
+      <div class="th1">Electrical impact raised, then dropped <span class="tag t-llm">decision not in any record</span></div>
+      <div class="meta">6 messages &middot; functional mailbox &middot; spans 4 days &middot; roles: mechanical design, electrical design</div>
+      <p style="margin:0 0 7px">Extracted decision: electrical design asked whether the sensor mount moved;
+        the answer came back that it did not. No counterpart change was raised. The assumption was never
+        checked against the structure, where the mount sits on the modified interface in two variants.</p>
+      <div style="font-size:11.5px;color:var(--grey)">This is the exact shape of the measured cross-discipline
+        gap: not an oversight, a wrong answer given quickly and never verified.</div>
+    </div>
+    <div class="thread">
+      <div class="th1">Supplier lead time on the reinforced part</div>
+      <div class="meta">9 messages &middot; shared mailbox &middot; roles: design, sourcing</div>
+      <p style="margin:0">Linked to the change orders by explicit reference. No decision extracted beyond a
+        lead-time confirmation. Low value, correctly ranked low.</p>
+    </div>
+  </div>
+
+  <div class="warn"><strong>The measurement that matters for this layer.</strong> Not how many threads were
+    found. The share of sampled changes where the app surfaced a rationale an engineer agrees is the real one,
+    and the share of cases where it correctly reported that no rationale exists. A tool that always produces
+    a plausible explanation is worse than no tool, because it manufactures false memory.</div>
+</section>
+
+<!-- ============ LIFECYCLE ============ -->
+<section class="page" id="flow">
+  <h2>Where a change actually sits, and where it stops</h2>
+  <p class="lede">The lineage is only readable if the app understands the state machine and the forum gates.
+    The states are also where the backlog accumulates, which is why the same data answers a second question
+    for free: not just what is linked, but what is stuck.</p>
+
+  <div class="card">
+    <h3>Change order states</h3>
+    <div class="states">
+      <div class="state"><div class="sc">CR</div><div class="sn">request</div><div class="sd">raised, before design starts</div></div>
+      <div class="state"><div class="sc">IP</div><div class="sn">in progress</div><div class="sd">designer owns it; design to cost on the higher criticality classes</div></div>
+      <div class="state hot"><div class="sc">AP</div><div class="sn">approved</div><div class="sd">technical approval done; waits for the filter forum. A known accumulation point</div></div>
+      <div class="state hot"><div class="sc">IV</div><div class="sn">verified</div><div class="sd">drawings, cost and documentation checked. The other accumulation point</div></div>
+      <div class="state"><div class="sc">RL</div><div class="sn">released</div><div class="sd">effective from an application rank decided in committee</div></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12px;color:var(--grey)">A rejection in approved or verified returns
+      the change to in progress, so a change can pass the same state more than once. Any lineage that counts
+      states instead of transitions will misread the history. The app reads transitions.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Forum gates the lineage must recognise</h3>
+      <table>
+        <thead><tr><th>Forum</th><th>What it decides</th><th>Why lineage cares</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Evolution request forum</strong></td><td>Introduces, filters, prioritises and tracks requests; checks that active topics carry a request</td><td>The link from demand to change is created or lost here</td></tr>
+          <tr><td><strong>Filter forum</strong></td><td>Reviews approved changes, confirms the reason, assesses criticality, decides whether a quality plan, a risk analysis or a qualification is needed</td><td>This is where a decision that a risk analysis is required is recorded. A decision with no risk analysis behind it is a gap type of its own</td></tr>
+          <tr><td><strong>Evolution committee</strong></td><td>Cost and inventory impact, scrap, application rank, retrofit or production</td><td>Divergence between variants is legitimate only if a rank decision explains it</td></tr>
+        </tbody>
+      </table>
+      <div class="warn" style="margin-bottom:0"><strong>Expect an ungoverned population.</strong>
+        In most change processes, order-driven configuration changes carry no upstream evolution request, so by
+        design they sit outside the request forum and the committee. Typically the only forum covering every
+        approved change has a narrower product scope than the others. The result is a set of changes that no
+        forum governs. The app should surface that set rather than treat it as bad data.</div>
+    </div>
+
+    <div class="card" style="margin:0">
+      <h3>Reason codes as a ready-made classifier</h3>
+      <p style="margin:0 0 10px">Changes already carry a reason code, and the codes group into families. The
+        app does not invent a taxonomy; it uses the one in the data, and reports where the code contradicts
+        the content.</p>
+      <table>
+        <thead><tr><th>Family</th><th>Why it matters here</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Rework and quality</strong></td><td>Design error, trouble items and reliability. The family where a risk analysis and a quality record should sit upstream, and often does not</td></tr>
+          <tr><td><strong>Late information</strong></td><td>Information arriving after configuration. Correlates with the cross-discipline misses rather than causing them</td></tr>
+          <tr><td><strong>Configurator gap</strong></td><td>Module not available at configuration. A standing demand signal hiding inside change traffic</td></tr>
+          <tr><td><strong>Customer or scope change</strong></td><td>Legitimately has no upstream risk analysis. Must be excluded from gap counting or it inflates every number</td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-bottom:0"><strong>Exclusion rules before counting.</strong> Scope-change
+        and spare-part families, and dummy changes, are excluded from the gap statistics by rule, agreed in
+        advance. Without that, a gap list is just a reason-code histogram with a dramatic name.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAPS ============ -->
+<section class="page" id="gaps">
+  <h2>Gap types</h2>
+  <p class="lede">Fixed before kick-off, with the detection rule written down. A supplier free to invent gap
+    types during a pilot can also invent its own hit rate. Anything outside this list is reported as an
+    observation and not counted.</p>
+
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="kpi"><div class="n" id="gTotal">0</div><div class="l">gap types defined</div></div>
+    <div class="kpi"><div class="n" id="gConf">0</div><div class="l">confirmed in the sample</div></div>
+    <div class="kpi"><div class="n" id="gRej">0</div><div class="l">rejected, false positive</div></div>
+    <div class="kpi"><div class="n" id="gOpen">0</div><div class="l">not yet triaged</div></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:21%">Gap type</th><th style="width:30%">Detection rule</th><th>Severity</th><th style="width:22%">What closes it</th><th>Triage</th></tr></thead>
+      <tbody id="gapRows"></tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>The one that justifies the pilot</h3>
+      <p style="margin:0"><strong>Cross-discipline release without counterpart.</strong> A mechanical change
+        released on an interface that carries an electrical or automation item, with no counterpart change
+        raised within the window. This is the gap the design was built around, it is the one most often already measured, and the only gap
+        type where a baseline already exists to score against. If the pilot proves nothing else, it should
+        prove this one.</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>The one that will be argued about</h3>
+      <p style="margin:0"><strong>Rationale only in correspondence.</strong> It is the highest-value output
+        and the hardest to score, because confirming it means an engineer agreeing that the reasoning the app
+        surfaced is the real reasoning. Score it on a small, carefully chosen sample with two independent
+        reviewers rather than on volume. A disagreement rate between the two reviewers is itself a result
+        worth having.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVALUATION ============ -->
+<section class="page" id="eval">
+  <h2>Evaluation</h2>
+  <p class="lede">Targets are ours to set and must be set before kick-off. Until a number sits in the stop
+    column, the pilot cannot fail, and a pilot that cannot fail proves nothing. Fields are editable.</p>
+
+  <div class="card">
+    <h3>A. Impact flag</h3>
+    <table>
+      <thead><tr><th>Measure</th><th>Definition</th><th class="num">Target</th><th class="num">Stop below</th></tr></thead>
+      <tbody>
+        <tr><td>Precision</td><td>Share of flags an engineer confirms as a real impact</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Recall</td><td>Share of known cross-discipline cases in the blind set that were flagged</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Uplift over rules alone</td><td>Recall with the model minus recall with the rule engine only, at equal alert volume</td><td class="num"><input class="th" placeholder="pts"></td><td class="num"><input class="th" placeholder="pts"></td></tr>
+        <tr><td>Alert load</td><td>Flags an engineer must dismiss per change reviewed</td><td class="num"><input class="th" placeholder="n"></td><td class="num"><input class="th" placeholder="n"></td></tr>
+        <tr><td>Evidence integrity</td><td>Share of reasons whose quoted excerpt is found verbatim in the source</td><td class="num"><input class="th" value="100"></td><td class="num"><input class="th" value="100"></td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-bottom:0"><strong>Uplift over rules alone is the row that decides whether
+      to buy anything.</strong> A deterministic rule engine on structure and discipline data is a few weeks of
+      internal work. The question a pilot answers is not whether the method finds impacts, but how much the
+      model adds beyond rules we can write ourselves. Insist on the side-by-side.</div>
+  </div>
+
+  <div class="card">
+    <h3>B. Knowledge lineage</h3>
+    <table>
+      <thead><tr><th>Measure</th><th>Definition</th><th class="num">Target</th><th class="num">Stop below</th></tr></thead>
+      <tbody>
+        <tr><td>Chain coverage</td><td>Share of sampled parts where the chain is returned across all layers present in the data</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Link precision, explicit</td><td>Share of links read from the records that are correct</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Link precision, inferred</td><td>Same, for rule and model inferred links. Reported separately, never blended</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Gap precision</td><td>Share of proposed gaps confirmed as real, per gap type</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Gap recall</td><td>Share of planted gaps in the blind set that were found</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Rationale correctness</td><td>Share of surfaced rationales two reviewers independently accept as the real reason</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Honest silence</td><td>Share of cases with no recorded rationale where the app said so instead of producing one</td><td class="num"><input class="th" placeholder="%"></td><td class="num"><input class="th" placeholder="%"></td></tr>
+        <tr><td>Time to result</td><td>Minutes to assemble a chain against the manual baseline</td><td class="num"><input class="th" placeholder="min"></td><td class="num"><input class="th" placeholder="min"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Blind baseline</h3>
+      <ul class="clean">
+        <li>We build it, we hold it, we score it. The supplier does not see it until the end.</li>
+        <li>It contains known cross-discipline cases, known chain breaks, known cases where the rationale sits
+          only in correspondence, and clean cases that must produce nothing.</li>
+        <li>The clean cases matter most. A method that flags everything scores well on recall and is useless.</li>
+        <li>Size, composition and who prepares it are fixed at qualification, not during the pilot.</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Data boundary, pass or fail</h3>
+      <table>
+        <tbody>
+          <tr><td>Writes to any source system</td><td class="num"><input class="th" value="0"></td></tr>
+          <tr><td>Records touched outside the agreed extract</td><td class="num"><input class="th" value="0"></td></tr>
+          <tr><td>Personal mailboxes or drives connected</td><td class="num"><input class="th" value="0"></td></tr>
+          <tr><td>Person-level outputs produced</td><td class="num"><input class="th" value="0"></td></tr>
+        </tbody>
+      </table>
+      <p style="margin:10px 0 0;font-size:12px;color:var(--grey)">These are not targets. Any non-zero value
+        ends the pilot regardless of every other number on this page.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADMIN AND DATA ============ -->
+<section class="page" id="admin">
+  <h2>Administration and the connection to enterprise data</h2>
+  <p class="lede">The short answer to "how does it connect to the ERP" is that in the pilot it does
+    not. It reads extracts. A real connection is a later stage with its own conditions, set out below, and
+    treating the two as the same thing is how a sandbox quietly becomes a production integration.</p>
+
+  <div class="card">
+    <h3>Where the data actually sits</h3>
+    <div class="pipe">
+      <div class="pz inside"><div class="pn">1. Source systems</div><div class="pt">Enterprise systems of record</div>
+        <div class="pd">Change, structure, part master, quality, documents. The app never touches these.</div></div>
+      <div class="pz inside"><div class="pn">2. Extract</div><div class="pt">Owned by IT, scheduled</div>
+        <div class="pd">A job exports agreed fields to an agreed scope. Nothing the app triggers.</div></div>
+      <div class="pz inside"><div class="pn">3. Landing zone</div><div class="pt">Controlled, inside the perimeter</div>
+        <div class="pd">Validation and reconciliation happen here. Rejected rows stay here with a report.</div></div>
+      <div class="pz inside"><div class="pn">4. Sandbox store</div><div class="pt">The app's own store</div>
+        <div class="pd">Read only against the source. Holds no credential that could write anywhere.</div></div>
+      <div class="pz outside"><div class="pn">5. Model, if used</div><div class="pt">Outside the app</div>
+        <div class="pd">Masked, minimised, per-record calls. A rules-only mode calls nothing at all.</div></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12px;color:var(--grey)">Green stays inside the company perimeter.
+      Purple is the only step where anything leaves it, and whether that step exists at all is a separate
+      decision with its own conditions.</p>
+  </div>
+
+  <div class="card">
+    <h3>Three stages of connection, and what each one requires</h3>
+    <div class="mat now">
+      <div class="mh"><span class="mt">Stage 1. Manual extract</span><span class="tag t-conf">the pilot</span></div>
+      <p style="margin:6px 0 0;font-size:12.5px">A person exports the agreed fields and places the file in the
+        landing zone. There is no connection, no service account, no credential. <strong>Requires:</strong>
+        agreement on the extract scope with each data owner. Nothing else.</p>
+    </div>
+    <div class="mat next">
+      <div class="mh"><span class="mt">Stage 2. Scheduled read-only extract</span><span class="tag t-inf">after the pilot proves value</span></div>
+      <p style="margin:6px 0 0;font-size:12.5px">An IT-owned job writes the same fields to the landing zone on
+        a cadence. The app still pulls from a file, not from a system. <strong>Requires:</strong> a named job
+        owner, a documented field list, monitoring of delivery, and the reconciliation panel below so a missing
+        delivery is visible rather than silently changing the numbers.</p>
+    </div>
+    <div class="mat later">
+      <div class="mh"><span class="mt">Stage 3. Read-only views</span><span class="tag t-neutral">only if stages 1 and 2 earned it</span></div>
+      <p style="margin:6px 0 9px;font-size:12.5px">The app queries named views rather than receiving files.
+        This is the only stage that is a connection in the ordinary sense, and it is where most of the risk
+        lives.</p>
+      <ul class="clean" style="font-size:12.5px">
+        <li>Named views, never tables, so the exposed surface is explicit and reviewable</li>
+        <li>A read-only service account owned by IT, with no write, no DDL and no grant privilege anywhere in
+          the role. Verified by inspecting the role, not by being told</li>
+        <li>The application never holds the credential; a service layer does, and the credential is rotatable
+          and revocable in one action</li>
+        <li>Every query logged with its user, and row limits and a scheduled window enforced server side</li>
+        <li>A written statement of which views exist and why each is needed, reviewed when it changes</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Source registry</h3>
+    <table>
+      <thead><tr><th>Source</th><th>Provides</th><th>Owner</th><th>Method</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Change header and states</strong></td><td>Header fields, status, dates, reason code, project link, perimeter</td><td>PLM and IT</td><td>Weekly extract, spreadsheet</td><td><span class="tag t-conf">available</span></td></tr>
+        <tr><td><strong>State transitions</strong></td><td>The history, not just the current status</td><td>PLM and IT</td><td>Derived from weekly snapshots, or a proper history extract</td><td><span class="tag t-inf">derivable, better requested</span></td></tr>
+        <tr><td><strong>Change affected items</strong></td><td>Which parts and documents each change touches</td><td>PLM</td><td>Extract</td><td><span class="tag t-gap">to request</span></td></tr>
+        <tr><td><strong>Structure</strong></td><td>Parent and child with discipline, revision, effectivity</td><td>PLM and configuration</td><td>Extract, scoped to the pilot family</td><td><span class="tag t-gap">to request</span></td></tr>
+        <tr><td><strong>Part master</strong></td><td>Class, lifecycle, discipline, revision</td><td>Master data</td><td>Extract</td><td><span class="tag t-gap">to request</span></td></tr>
+        <tr><td><strong>Risk analysis lines</strong></td><td>Failure mode, cause, severity, occurrence, detection, action and its status</td><td>Quality and engineering</td><td>Spreadsheet, per family</td><td><span class="tag t-gap">to request</span></td></tr>
+        <tr><td><strong>Quality records</strong></td><td>Field issues, corrective actions and their lifecycle</td><td>Quality</td><td>Dashboard export</td><td><span class="tag t-inf">reachable, extraction to build</span></td></tr>
+        <tr><td><strong>Demand records and change sheets</strong></td><td>The request, the reason, the study fields, the committee advice</td><td>Platform and site engineering</td><td>Partly a document system, partly site spreadsheets</td><td><span class="tag t-inf">split source, reconcile first</span></td></tr>
+        <tr><td><strong>Document register</strong></td><td>Drawings, schematics, specifications with revision and relation</td><td>PLM</td><td>Extract</td><td><span class="tag t-gap">to request</span></td></tr>
+        <tr><td><strong>Correspondence</strong></td><td>Technical threads, extracted references and decisions</td><td>Engineering with HR and Legal</td><td>Not yet defined</td><td><span class="tag t-gap">scope and consent before anything else</span></td></tr>
+        <tr><td><strong>Discipline mapping</strong></td><td>What the originating groups mean</td><td>Engineering tools</td><td>Not an extract. A 30 minute conversation</td><td><span class="tag t-inf">unverified assumption today</span></td></tr>
+      </tbody>
+    </table>
+    <div class="warn" style="margin-bottom:0"><strong>Only the first row is available today.</strong> The
+      header extract is an excellent backlog repository and a poor change-content repository: the description
+      field is about forty characters, multilingual, and there are no affected items, no structure, no part
+      master, no risk analysis and no documents in it. Any demonstration built only on that file can show
+      backlog hygiene and nothing about cross-discipline impact. Saying so early is cheaper than discovering
+      it in week three of a pilot.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Mapping and normalisation</h3>
+      <p style="margin:0 0 9px;font-size:12.5px">Real extracts never match expected column names, so mapping
+        is a screen rather than code.</p>
+      <ul class="clean" style="font-size:12.5px">
+        <li>Per source: upload, preview the first rows, map columns with a suggested match, fix by hand</li>
+        <li>Value normalisation for enumerations, so the several spellings and languages of one discipline
+          collapse to one value, with the mapping visible and editable</li>
+        <li>Validation before load: duplicate keys, missing mandatory values, references pointing at rows that
+          do not exist. A report with counts and a downloadable error file</li>
+        <li>Mappings are saved per source and reused, so a monthly refresh is not a monthly negotiation</li>
+        <li>Load mode stated explicitly: replace the dataset, or append and update by key</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Data completeness panel</h3>
+      <p style="margin:0 0 9px;font-size:12.5px">On the home screen, permanently. For each rule and each gap
+        type: active, limited or disabled, with the missing source named.</p>
+      <table>
+        <tbody>
+          <tr><td>Field completeness checks</td><td><span class="tag t-conf">active</span></td></tr>
+          <tr><td>State and ageing analysis</td><td><span class="tag t-conf">active</span></td></tr>
+          <tr><td>Cross-reference emptiness</td><td><span class="tag t-conf">active</span></td></tr>
+          <tr><td>Discipline mismatch rules</td><td><span class="tag t-inf">limited, discipline unverified</span></td></tr>
+          <tr><td>Structure neighbour rules</td><td><span class="tag t-gap">disabled, needs structure</span></td></tr>
+          <tr><td>Risk line follow-up gap</td><td><span class="tag t-gap">disabled, needs risk analysis</span></td></tr>
+          <tr><td>Release not reflected in structure</td><td><span class="tag t-gap">disabled, needs structure</span></td></tr>
+          <tr><td>Rationale only in correspondence</td><td><span class="tag t-gap">disabled, out of scope until approved</span></td></tr>
+        </tbody>
+      </table>
+      <p style="margin:10px 0 0;font-size:12px;color:var(--grey)">This panel is the honesty mechanism of the
+        whole application. Without it, a disabled rule returns an empty result that reads exactly like a clean
+        one, and the pilot reports good news it has not earned.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Reconciliation</h3>
+      <ul class="clean" style="font-size:12.5px">
+        <li>Counts from the loaded data compared against the published weekly figures, per perimeter, for the
+          last complete delivery</li>
+        <li>Missing weeks and missing perimeters named explicitly and drawn as gaps, not interpolated</li>
+        <li>A banner when a perimeter is incomplete, so no chart implies a trend across a hole in the data</li>
+        <li>Records that disappear between deliveries without a release listed as a data-quality item rather
+          than counted as closed</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Roles</h3>
+      <table>
+        <thead><tr><th>Role</th><th>Can do</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Administrator</strong></td><td>Load data, configure rules and thresholds, manage users, export, delete</td><td>One or two named people, engineering tools side</td></tr>
+          <tr><td><strong>Reviewer</strong></td><td>Read everything in scope, decide on flags and gaps. Cannot change data or rules</td><td>The engineers in the pilot scope</td></tr>
+          <tr><td><strong>Viewer</strong></td><td>Read dashboards and lineage. No decisions</td><td>Platform owners, forum members</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:10px 0 0;font-size:12px;color:var(--grey)">Row-level security on every table, not just
+        menu hiding. A reviewer writes to the decision records and to nothing else.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Audit and reproducibility</h3>
+      <ul class="clean" style="font-size:12.5px">
+        <li>Every load: who, when, which source, how many rows accepted and rejected</li>
+        <li>Every analysis run: who, when, which dataset, which mode, which model and prompt version, what it
+          cost</li>
+        <li>Every decision: who, when, what they decided, how long they spent</li>
+        <li>Pinned model and prompt versions, so two runs can be compared and a regression can be attributed</li>
+        <li>The audit log is readable by the administrator and exportable, and nobody can edit it</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Retention, deletion and exit</h3>
+      <ul class="clean" style="font-size:12.5px">
+        <li>A stated retention period for each store: landing zone, sandbox store, run results, logs</li>
+        <li>A single action that deletes the dataset and everything derived from it, with evidence of deletion</li>
+        <li>Automatic deletion at the end of the pilot perimeter unless a decision extends it in writing</li>
+        <li>Everything exportable in open formats: data, link assertions, gap lists, decisions, audit log</li>
+        <li>No credential, key or secret displayed anywhere in the interface. A status indicator only</li>
+      </ul>
+      <div class="note" style="margin-bottom:0">Exit is a design requirement, not a contract clause. If the
+        engagement stops at any stage, the company keeps the data, the results and the decisions in a form it can
+        read without anyone's platform.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCOPE ============ -->
+<section class="page" id="scope">
+  <h2>Scope, data and ground rules</h2>
+
+  <div class="boundary">
+    <h3>Pilot boundary</h3>
+    <div class="grid2">
+      <ul class="clean">
+        <li>One site, one part family, historical records only</li>
+        <li>Read only, no write back at any stage</li>
+        <li>No integration to a system of record; extracts are the starting point</li>
+        <li>Document and metadata level only, no native CAD access</li>
+      </ul>
+      <ul class="clean">
+        <li>Shared and functional mailboxes only, with a written scope list and the owner's agreement</li>
+        <li>No personal data, no person-level outputs</li>
+        <li>A person decides every output, and the decision is the measurement</li>
+        <li>Data, link assertions and gap lists returned in open formats</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Data sources and their honest state</h3>
+    <table>
+      <thead><tr><th>Source</th><th>Needed for</th><th>Known condition</th></tr></thead>
+      <tbody>
+        <tr><td>Change orders and their states</td><td>A and B</td><td>Available by extract. Transitions needed, not just current state</td></tr>
+        <tr><td>Change affected items</td><td>A and B</td><td>Available. The join that makes the rule engine work at all</td></tr>
+        <tr><td>Structure, parent and child with discipline</td><td>A and B</td><td>Available. Discipline per part may have to be derived rather than read</td></tr>
+        <tr><td>Part master</td><td>A and B</td><td>Available. Confirm whether discipline and part class are populated</td></tr>
+        <tr><td>Risk analysis lines</td><td>B</td><td>Spreadsheet based. Link to a change often absent, which is the point</td></tr>
+        <tr><td>Quality records and trouble items</td><td>B</td><td>Separate tracker with its own lifecycle. Link to a change rarely structured</td></tr>
+        <tr><td>Demand records and change sheets</td><td>B</td><td>Partly in a tool reaching end of life. Expect poor machine-readability</td></tr>
+        <tr><td>Document register</td><td>A and B</td><td>Available. Revision and relation fields need checking</td></tr>
+        <tr><td>Correspondence</td><td>B</td><td>Not previously treated as data. Scope list, consent and extraction method all to be defined first</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:11px 0 0;font-size:12px;color:var(--grey)">The condition column is deliberately
+      unflattering. A supplier that prices against a clean data assumption will reprice later, which is worse
+      than a higher honest number now.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>Open questions to close before the first extract</h3>
+      <ul class="clean">
+        <li>Is discipline held on the part master, or must it be derived from class or numbering?</li>
+        <li>Do risk analysis lines carry any reference to a change, or only free text?</li>
+        <li>Which mailboxes and channels are in scope, who owns them, and who signs the scope?</li>
+        <li>Which site and part family form the first scope, and who provides the labelled sample?</li>
+        <li>Is sending extracted text to an external model permitted for this classification, or must an
+          approved endpoint be used?</li>
+        <li>Who reviews flags and gaps during the pilot, and how much of their time is actually committed?</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Terminology note</h3>
+      <p style="margin:0 0 8px">Record and forum names on these screens are deliberately generic, because every
+        company names them differently. Each record type is described by what it holds rather than by a system's
+        label for it. To apply the design, map your own names onto these:</p>
+      <ul class="clean">
+        <li><strong>Quality record</strong>: the corrective action raised against a field or test issue</li>
+        <li><strong>Risk analysis</strong>: the design failure mode analysis and its recommended actions</li>
+        <li><strong>Evolution request</strong>: the demand record raised before any design work</li>
+        <li><strong>Change sheet</strong>: the form that travels with the change and carries its study fields</li>
+        <li><strong>Change order</strong>: the engineered change with its state machine and reason code</li>
+        <li><strong>Structure entry</strong>: the bill of material line, with revision and effectivity</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>Illustrative data throughout. No identifier, record or figure on these screens is real.</span>
+    <span>Reference design, published openly. CC BY 4.0.</span>
+  </footer>
+</div>
+
+<script>
+/* ---------- nav ---------- */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    document.getElementById(b.dataset.p).classList.add('on');
+    window.scrollTo(0,0);
+  });
+});
+
+
+/* ---------- ECO record sheet ---------- */
+var ecoRecs = [
+{
+ key:'450888', label:'450888  technical update, state IV',
+ head:[
+  {k:'Change number',v:'450888',n:'six digits, held as text'},
+  {k:'Description',v:'RENFORT SUPPORT ENTREE SOUFFLEUSE',n:'40 characters maximum, language of the author',cls:'warnf'},
+  {k:'Change type',v:'Technical update',n:'standard components, not perso parts'},
+  {k:'Profile',v:'standard-parts profile',n:'cost centre on the development plan, not an order'},
+  {k:'Originating group',v:'0403',n:'discipline read as mechanical, mapping unverified',cls:'warnf'},
+  {k:'Family',v:'TECHNICAL'},
+  {k:'Domain',v:'standard range'},
+  {k:'Site',v:'O',n:'single letter, meaning to confirm',cls:'warnf'},
+  {k:'Activity',v:'design'},
+  {k:'Project link',v:'PRJ-4417-02',n:'project root PRJ-4417'},
+  {k:'Reason for change',v:'52 technical functional change ETO',n:'rework family: design error, trouble item, reliability'},
+  {k:'Created on',v:'14 Mar 2026'},
+  {k:'Last status change',v:'22 Sep 2026',n:'73 days ago'},
+  {k:'Current status',v:'IV, verified'},
+  {k:'Age',v:'265 days'},
+  {k:'Application rank proposal',v:'not filled',n:'mandatory on the design checklist',cls:'empty'}
+ ],
+ states:[
+  {s:'CR',d:'14 Mar 2026',cls:'done'},
+  {s:'IP',d:'14 Mar to 06 Jun, then again 19 Jul to 28 Aug',cls:'loop'},
+  {s:'AP',d:'06 Jun, rejected 19 Jul, re-approved 28 Aug',cls:'loop'},
+  {s:'IV',d:'since 22 Sep, 73 days',cls:'cur'},
+  {s:'RL',d:'not released',cls:'none'}
+ ],
+ stateNote:'Two passes through in progress and a rejection out of approved. A reading that looks only at the '
+  +'current status records a change 73 days old. The transition history records a change that has been in '
+  +'play for 265 days and has already failed one approval. Only the second is useful.',
+ classif:[
+  {k:'Pressure equipment class',v:'not applicable',n:'declared'},
+  {k:'Critical level class',v:'filled, level 2'},
+  {k:'Process-media contact',v:'not applicable',n:'declared'},
+  {k:'Safety performance level',v:'not filled',n:'the change sheet declares a safety function, so this should carry a value',cls:'empty'}
+ ],
+ content:[
+  {k:'Demand record number and urgency',v:'PER-0771, urgency normal',ok:1},
+  {k:'Reason for change and budget or project number',v:'filled',ok:1},
+  {k:'Configuration parameters and rules',v:'filled',ok:1},
+  {k:'Impact on other sub-assemblies',v:'filled, two sub-assemblies named',ok:1},
+  {k:'Impact on risk analysis',v:'declared yes',ok:1},
+  {k:'Qualification need',v:'declared no',ok:1},
+  {k:'Mailing list',v:'filled'},
+  {k:'Cross-reference of associated changes in other disciplines',v:'EMPTY',ok:0},
+  {k:'Document checks',v:'done'}
+ ],
+ contentNote:'The mandatory content list comes from the design checklist, not from this app. Eight of nine '
+  +'fields are filled. The ninth is the cross-reference to associated changes in the other disciplines, and '
+  +'it is empty on a change whose structure carries an electrical item on the modified interface.',
+ docs:[
+  {n:'Change sheet',d:'present, attached as accompanying document. Number equals the change number',s:'present'},
+  {n:'Change sheet, structure tab',d:'present, old against new article with minimum revision, quantity, document type and change category',s:'present'},
+  {n:'Change sheet, safety and human risk tab',d:'present but the performance level field is blank',s:'partial'},
+  {n:'3D assembly',d:'present, revision C',s:'present'},
+  {n:'2D drawings',d:'present, three drawings at revision C',s:'present'},
+  {n:'Electrical schematics',d:'none attached, and no electrical change cross-referenced',s:'absent'},
+  {n:'Neutral files and approval stamps',d:'present',s:'present'},
+  {n:'Risk analysis',d:'impact declared yes on the change, no risk analysis attached or referenced',s:'absent'},
+  {n:'Quality plan',d:'not required, filter forum recorded no need',s:'na'},
+  {n:'Qualification record',d:'not required, declared',s:'na'},
+  {n:'Supplier info record',d:'present, supplier, price and lead time filled',s:'present'},
+  {n:'Standard operating procedure and work instructions',d:'documentation need analysed, none required',s:'na'},
+  {n:'Scrap advice and stock position',d:'not yet, waiting on the committee',s:'pending'},
+  {n:'Derogation',d:'none',s:'na'}
+ ],
+ fdm:[
+  {k:'Product and assembly',v:'machine infeed assembly'},
+  {k:'Origin of request',v:'demand record'},
+  {k:'Reason',v:'cracking observed in service, reinforcement required'},
+  {k:'Evolution type',v:'standard, non-quality failure or non-compliance'},
+  {k:'Prevailing solution',v:'increased section and material change on the bracket'},
+  {k:'Apply on and applied on',v:'apply on filled, applied on empty until release'},
+  {k:'Technical impact, specifications',v:'yes'},
+  {k:'Technical impact, documentation',v:'no'},
+  {k:'Technical impact, layouts',v:'no'},
+  {k:'Technical impact, process sheets',v:'yes'},
+  {k:'Technical impact, adjustments',v:'yes'},
+  {k:'Technical impact, cleaning, control, lubrication',v:'no'},
+  {k:'Safety function declared',v:'yes',n:'so the performance level field should be filled, and is not',cls:'warnf'},
+  {k:'Mechanical study',v:'named designer, completed'},
+  {k:'Electrical study',v:'EMPTY',n:'on a change the structure says touches an electrical item',cls:'empty'},
+  {k:'Committee advice and criticality',v:'criticality 2, as soon as possible'}
+ ],
+ forums:[
+  {f:'Evolution request forum',d:'28 Apr 2026',o:'Go, priority normal, assigned to the module owner. Request linked.'},
+  {f:'Filter forum',d:'03 Sep 2026',o:'Content and configuration parameters checked. Reason confirmed. Criticality assessed as 2. No quality plan, no qualification. Risk analysis need: recorded as required. Selected for the committee.'},
+  {f:'Evolution committee',d:'not held for this change',o:'Pending. Application rank, scrap and stock, and the mechanical, electrical, automation alignment step all still to come.'}
+ ],
+ links:[
+  {t:'Upstream, confirmed',v:'quality record CAR-0412, demand record PER-0771'},
+  {t:'Upstream, inferred',v:'risk analysis line L-0098, matched on item identifier'},
+  {t:'Upstream, model proposed',v:'risk analysis line L-0101, awaiting confirmation'},
+  {t:'Downstream, confirmed',v:'structure entries for variants 1 and 2 at revision C'},
+  {t:'Sibling',v:'change 450893 on variant 3, same demand record, no recorded reason for the split'},
+  {t:'Counterpart in another discipline',v:'none found, and the cross-reference field is empty'},
+  {t:'Correspondence',v:'two threads, one carrying a decision that appears in no record'}
+ ],
+ finds:[
+  {h:'Cross-reference field empty on a cross-discipline change',sev:'',
+   b:'The design checklist makes the cross-reference to associated changes in other disciplines mandatory. '
+    +'It is empty, while the structure shows an electrical item on the modified fixing interface in two '
+    +'variants. One field, one query, no model required. This is the cheapest high-value detector in the '
+    +'whole design.'},
+  {h:'Electrical study field blank on the change sheet',sev:'',
+   b:'Second independent signal for the same gap, from a different record. Two blank fields that should both '
+    +'be filled, agreeing with each other, is far stronger evidence than any similarity score.'},
+  {h:'Safety function declared, performance level not classified',sev:'',
+   b:'The change sheet declares a safety function. The safety performance level class on the change is blank. '
+    +'That is a compliance inconsistency between two fields of the same change, detectable by rule.'},
+  {h:'Risk analysis recorded as required, none attached',sev:'med',
+   b:'The filter forum recorded that a risk analysis was needed. The change declares the impact as yes. No '
+    +'risk analysis is attached or referenced. Gap type: forum decision not honoured.'},
+  {h:'Application rank proposal not filled at verified state',sev:'med',
+   b:'Mandatory on the checklist and still empty two states later. It will be decided in committee anyway, '
+    +'which is exactly why the field stays empty and why the proposal step quietly stops happening.'},
+  {h:'Rejection history is invisible in the header',sev:'med',
+   b:'The header shows 73 days in the current state. The transitions show 265 days and one failed approval. '
+    +'Any lead-time measure built on the header understates this change by three months.'},
+  {h:'Description carries almost no content',sev:'med',
+   b:'40 characters, in one language. There is not enough text here for any language model to reason on, '
+    +'which is precisely why the method has to lean on the structured fields and the attachments rather than '
+    +'on the title.'}
+ ]
+},
+{
+ key:'451203', label:'451203  machine configuration, state AP for 14 months',
+ head:[
+  {k:'Change number',v:'451203'},
+  {k:'Description',v:'LAYOUT M1',n:'this exact title appears on more than 20 changes',cls:'warnf'},
+  {k:'Change type',v:'Machine launch and configuration'},
+  {k:'Profile',v:'order-configuration profile',n:'order based, carries a project'},
+  {k:'Originating group',v:'0001',n:'does not map to any known group. About a third of changes do not',cls:'empty'},
+  {k:'Family',v:'CONFIG'},
+  {k:'Domain',v:'standard range'},
+  {k:'Site',v:'O'},
+  {k:'Activity',v:'configuration'},
+  {k:'Project link',v:'PRJ-4417-02',n:'project root PRJ-4417'},
+  {k:'Reason for change',v:'70 machine configuration late info',n:'late-information family'},
+  {k:'Created on',v:'02 Aug 2025'},
+  {k:'Last status change',v:'11 Oct 2025',n:'419 days ago'},
+  {k:'Current status',v:'AP, approved'},
+  {k:'Age',v:'489 days'},
+  {k:'Valid-from date',v:'31 Dec 2099',n:'forced until release, as designed'}
+ ],
+ states:[
+  {s:'CR',d:'no request state recorded',cls:'none'},
+  {s:'IP',d:'02 Aug to 11 Oct 2025',cls:'done'},
+  {s:'AP',d:'since 11 Oct 2025, 419 days',cls:'cur'},
+  {s:'IV',d:'never reached',cls:'none'},
+  {s:'RL',d:'not released',cls:'none'}
+ ],
+ stateNote:'Approved for fourteen months and never verified. The verification step is optional by site rule '
+  +'and skipped entirely on the urgent path, so configuration changes commonly have no verification at all. '
+  +'A change can therefore sit approved indefinitely with nobody owning the next move.',
+ classif:[
+  {k:'Pressure equipment class',v:'not filled',cls:'empty'},
+  {k:'Critical level class',v:'not filled',cls:'empty'},
+  {k:'Process-media contact',v:'not filled',cls:'empty'},
+  {k:'Safety performance level',v:'not filled',cls:'empty'}
+ ],
+ content:[
+  {k:'Demand record number and urgency',v:'NONE. Order driven, no demand record exists',ok:0},
+  {k:'Reason for change and budget or project number',v:'project filled, reason is a generic late-info code'},
+  {k:'Configuration parameters and rules',v:'partially filled',ok:0},
+  {k:'Impact on other sub-assemblies',v:'not filled',ok:0},
+  {k:'Impact on risk analysis',v:'not filled',ok:0},
+  {k:'Qualification need',v:'not filled',ok:0},
+  {k:'Mailing list',v:'filled'},
+  {k:'Cross-reference of associated changes in other disciplines',v:'not filled',ok:0},
+  {k:'Document checks',v:'not evidenced'}
+ ],
+ contentNote:'This is the shape of the ungoverned population. No demand record, so by design it is outside '
+  +'the request forum and the committee. No verification, so it is outside that control too. The only forum '
+  +'that formally covers every approved change is the filter forum, and its scope is limited to two product '
+  +'lines. The app will find a great many of these, and they are not a data error.',
+ docs:[
+  {n:'Change sheet',d:'tracked in a spreadsheet on the site rather than attached as a document',s:'partial'},
+  {n:'Change sheet, structure tab',d:'present in the spreadsheet, not machine readable in place',s:'partial'},
+  {n:'Change sheet, safety and human risk tab',d:'absent',s:'absent'},
+  {n:'3D assembly',d:'not applicable, existing components',s:'na'},
+  {n:'2D drawings',d:'none',s:'na'},
+  {n:'Electrical schematics',d:'referenced in the spreadsheet, not linked to this change',s:'partial'},
+  {n:'Neutral files and approval stamps',d:'present',s:'present'},
+  {n:'Risk analysis',d:'need not declared either way',s:'absent'},
+  {n:'Supplier info record',d:'parts without supplier still open',s:'pending'},
+  {n:'Scrap advice and stock position',d:'not applicable',s:'na'},
+  {n:'Derogation',d:'none, although the machine shipped',s:'absent'}
+ ],
+ fdm:[
+  {k:'Origin of request',v:'configuration team found missing components while creating the first structure'},
+  {k:'Reason',v:'components absent from the configuration map'},
+  {k:'Evolution type',v:'not filled',cls:'empty'},
+  {k:'Prevailing solution',v:'free text, one line'},
+  {k:'Technical impact fields',v:'not filled',cls:'empty'},
+  {k:'Safety function declared',v:'not filled',cls:'empty'},
+  {k:'Mechanical study',v:'named designer'},
+  {k:'Electrical study',v:'named designer, pneumatics not addressed',cls:'warnf'},
+  {k:'Committee advice and criticality',v:'none, never went to committee',cls:'empty'}
+ ],
+ fdmNote:'Two different things are called a change sheet here. The manual defines it as a document attached '
+  +'to the change and produced by the committee. On site it is also the request the configuration team raises '
+  +'when the first structure is missing components that the design teams must draw. The app has to handle both '
+  +'meanings, and the reconciliation between them is an open process question, not something to code around.',
+ forums:[
+  {f:'Evolution request forum',d:'never',o:'No demand record exists, so the change was never in scope.'},
+  {f:'Filter forum',d:'never',o:'In scope on paper, since the forum reviews all approved changes. Not reached in practice.'},
+  {f:'Evolution committee',d:'never',o:'Not selected. Application rank never decided.'}
+ ],
+ links:[
+  {t:'Upstream',v:'none. No demand record, no quality record, no risk analysis'},
+  {t:'Downstream',v:'structure entries created, machine shipped'},
+  {t:'Counterpart in another discipline',v:'electrical work was done and recorded on a separate site sheet, never cross-referenced'},
+  {t:'Correspondence',v:'one thread, three messages, confirming parts were ordered'}
+ ],
+ finds:[
+  {h:'No forum governs this change',sev:'',
+   b:'Order driven, no demand record, never verified, never in committee. The machine shipped and the change '
+    +'is still approved. This is a governance hole, not a backlog item, and the app is the first thing that '
+    +'would make the size of it visible.'},
+  {h:'Discipline unknown',sev:'',
+   b:'The originating group does not map to any known group. On the real extract only about half the changes resolve to '
+    +'a discipline at all. Every rule that compares the originator discipline to the affected items degrades '
+    +'to nothing here, which is why the completeness panel has to say so rather than return a confident empty '
+    +'result.'},
+  {h:'Change sheet lives outside the document system',sev:'',
+   b:'Tracked in a site spreadsheet rather than attached to the change. The content exists; the link does not. '
+    +'An app that only reads the document system concludes there is no change sheet, which is the wrong answer '
+    +'rather than a missing one.'},
+  {h:'Bulk duplicate title',sev:'med',
+   b:'The same normalised title appears on more than twenty changes. These are handled as one group with a '
+    +'count, not as twenty findings, or the gap list becomes unreadable.'},
+  {h:'Classification fields all empty',sev:'med',
+   b:'All four classification codes blank. Legitimate for a pure configuration change, and not legitimate if '
+    +'custom components were drawn under this profile, which the profile rules allow. The app asks the '
+    +'question rather than deciding.'}
+ ]
+},
+{
+ key:'449510', label:'449510  released, downstream gaps',
+ head:[
+  {k:'Change number',v:'449510'},
+  {k:'Description',v:'MODIF GUARD PANEL ACCESS SIDE'},
+  {k:'Change type',v:'Technical update'},
+  {k:'Profile',v:'standard-parts profile'},
+  {k:'Originating group',v:'0401',n:'read as electrical, mapping unverified',cls:'warnf'},
+  {k:'Family',v:'TECHNICAL'},
+  {k:'Domain',v:'standard range'},
+  {k:'Site',v:'O'},
+  {k:'Activity',v:'design'},
+  {k:'Project link',v:'PRJ-4417-02'},
+  {k:'Reason for change',v:'03 reliability'},
+  {k:'Created on',v:'08 Jan 2026'},
+  {k:'Last status change',v:'30 Jun 2026'},
+  {k:'Current status',v:'RL, released'},
+  {k:'Lead time',v:'173 days'},
+  {k:'Application rank',v:'from order 118904 onward',n:'decided in committee'}
+ ],
+ states:[
+  {s:'CR',d:'08 Jan 2026',cls:'done'},
+  {s:'IP',d:'08 Jan to 24 Mar',cls:'done'},
+  {s:'AP',d:'24 Mar to 02 Jun',cls:'done'},
+  {s:'IV',d:'02 Jun to 30 Jun',cls:'done'},
+  {s:'RL',d:'released 30 Jun 2026',cls:'done'}
+ ],
+ stateNote:'A clean run through every state with a committee decision and an application rank. The header '
+  +'tells a good story. The gaps on this change are all downstream of release, which is exactly where nobody '
+  +'is looking any more.',
+ classif:[
+  {k:'Pressure equipment class',v:'not applicable, declared'},
+  {k:'Critical level class',v:'filled, level 3'},
+  {k:'Process-media contact',v:'not applicable, declared'},
+  {k:'Safety performance level',v:'filled, performance level c'}
+ ],
+ content:[
+  {k:'Demand record number and urgency',v:'PER-0698, urgency normal',ok:1},
+  {k:'Reason for change and budget or project number',v:'filled',ok:1},
+  {k:'Configuration parameters and rules',v:'filled',ok:1},
+  {k:'Impact on other sub-assemblies',v:'filled',ok:1},
+  {k:'Impact on risk analysis',v:'declared yes',ok:1},
+  {k:'Qualification need',v:'declared no',ok:1},
+  {k:'Mailing list',v:'filled'},
+  {k:'Cross-reference of associated changes in other disciplines',v:'filled, mechanical change 449518 referenced',ok:1},
+  {k:'Document checks',v:'done'}
+ ],
+ contentNote:'Every mandatory field filled, including the cross-reference. This is what a good change looks '
+  +'like, and the sample needs cases like it. A gap detector that has never seen a clean change will call '
+  +'everything a gap.',
+ docs:[
+  {n:'Change sheet',d:'present and complete',s:'present'},
+  {n:'Change sheet, structure tab',d:'present',s:'present'},
+  {n:'Change sheet, safety and human risk tab',d:'present and classified',s:'present'},
+  {n:'2D drawings',d:'present, revision D',s:'present'},
+  {n:'Electrical schematics',d:'present, revision D',s:'present'},
+  {n:'Risk analysis',d:'impact declared yes. No risk analysis attached and none referenced',s:'absent'},
+  {n:'Quality plan',d:'filter forum recorded one was needed. None exists',s:'absent'},
+  {n:'Qualification record',d:'not required, declared',s:'na'},
+  {n:'Standard operating procedure and work instructions',d:'documentation need declared yes. Procedure not updated',s:'absent'},
+  {n:'Supplier info record',d:'present',s:'present'},
+  {n:'Scrap advice and stock position',d:'present, scrap impact quantified',s:'present'},
+  {n:'Derogation',d:'none',s:'na'}
+ ],
+ fdm:[
+  {k:'Origin of request',v:'demand record'},
+  {k:'Reason',v:'interlock reliability in service'},
+  {k:'Evolution type',v:'standard, change or performance improvement'},
+  {k:'Prevailing solution',v:'revised cut-out geometry and interlock position'},
+  {k:'Apply on and applied on',v:'both filled'},
+  {k:'Technical impact, documentation',v:'yes',n:'and the procedure was never updated',cls:'warnf'},
+  {k:'Safety function declared',v:'yes, performance level c'},
+  {k:'Mechanical study',v:'named designer, completed'},
+  {k:'Electrical study',v:'named designer, completed'},
+  {k:'Committee advice and criticality',v:'criticality 1, immediate and retrofit'}
+ ],
+ forums:[
+  {f:'Evolution request forum',d:'20 Jan 2026',o:'Go, priority high. Request linked.'},
+  {f:'Filter forum',d:'12 May 2026',o:'Reason confirmed. Criticality 1. Quality plan recorded as needed. Risk analysis recorded as needed. Selected for committee.'},
+  {f:'Evolution committee',d:'24 Jun 2026',o:'Application rank set from a named order. Mechanical, electrical, automation alignment done. Scrap quantified. Status to released.'}
+ ],
+ links:[
+  {t:'Upstream, confirmed',v:'demand record PER-0698'},
+  {t:'Counterpart in another discipline',v:'mechanical change 449518, cross-referenced on both sides'},
+  {t:'Downstream, confirmed',v:'structure updated on three of four variants at revision D'},
+  {t:'Downstream, gap',v:'fourth variant still at revision C, retrofit criticality 1, no derogation'},
+  {t:'Correspondence',v:'one thread, the retrofit for the fourth variant was deferred verbally'}
+ ],
+ finds:[
+  {h:'Released change not reflected in the structure',sev:'',
+   b:'Criticality 1 means immediate and retrofit. Three variants carry the new revision, the fourth does not, '
+    +'and no derogation exists. The committee decision and the structure disagree, and the change is closed, '
+    +'so nothing will surface this on its own.'},
+  {h:'Two forum decisions not honoured',sev:'',
+   b:'The filter forum recorded that both a quality plan and a risk analysis were needed. Neither exists, and '
+    +'the change was released anyway. This gap type is only detectable if the app reads the forum output, not '
+    +'just the change.'},
+  {h:'Documentation impact declared, procedure not updated',sev:'',
+   b:'The change sheet declares a documentation impact. The standard operating procedure was never updated, '
+    +'so the field and the downstream record contradict each other. This is the loop from change back to '
+    +'documentation, and nothing closes it today.'},
+  {h:'Everything upstream is clean',sev:'ok',
+   b:'Worth stating plainly. The header, the classification, the mandatory fields and the cross-reference are '
+    +'all correct. The failures are entirely after release. A pilot scoped only to changes in flight would '
+    +'have found nothing wrong with this change at all.'}
+ ]
+}
+];
+
+function dTag(s){
+  return s==='present' ? '<span class="tag t-conf">present</span>'
+       : s==='partial' ? '<span class="tag t-inf">partial</span>'
+       : s==='pending' ? '<span class="tag t-neutral">pending</span>'
+       : s==='na'      ? '<span class="tag t-neutral">not required</span>'
+       :                 '<span class="tag t-gap">absent</span>';
+}
+
+function renderEco(i){
+  var r = ecoRecs[i], h='';
+
+  h += '<div class="card"><h3>Header, as it stands now</h3><div class="fgrid">'
+    + r.head.map(function(f){
+        return '<div class="f '+(f.cls||'')+'"><div class="fk">'+f.k+'</div>'
+          + '<div class="fv2">'+f.v+'</div>'+(f.n?'<div class="fn">'+f.n+'</div>':'')+'</div>';
+      }).join('')
+    + '</div></div>';
+
+  h += '<div class="card"><h3>State history, transitions rather than status</h3><div class="tl">'
+    + r.states.map(function(s){
+        return '<div class="tlx '+s.cls+'"><div class="ts">'+s.s+'</div><div class="td">'+s.d+'</div></div>';
+      }).join('')
+    + '</div><p style="margin:12px 0 0;font-size:12.5px;color:var(--grey)">'+r.stateNote+'</p></div>';
+
+  h += '<div class="grid2">';
+  h += '<div class="card" style="margin:0"><h3>Classification</h3><div class="fgrid" style="grid-template-columns:1fr">'
+    + r.classif.map(function(f){
+        return '<div class="f '+(f.cls||'')+'" style="border-right:0"><div class="fk">'+f.k+'</div>'
+          + '<div class="fv2">'+f.v+'</div>'+(f.n?'<div class="fn">'+f.n+'</div>':'')+'</div>';
+      }).join('')
+    + '</div></div>';
+
+  h += '<div class="card" style="margin:0"><h3>Mandatory content of the change</h3><table><tbody>'
+    + r.content.map(function(c){
+        var t = c.ok===1 ? '<span class="tag t-conf">ok</span>'
+              : c.ok===0 ? '<span class="tag t-gap">missing</span>'
+              :            '<span class="tag t-neutral">info</span>';
+        return '<tr><td style="width:52%">'+c.k+'</td><td>'+c.v+'</td><td class="num">'+t+'</td></tr>';
+      }).join('')
+    + '</tbody></table><p style="margin:10px 0 0;font-size:12px;color:var(--grey)">'+r.contentNote+'</p></div>';
+  h += '</div>';
+
+  h += '<div class="card"><h3>Attached documents and records</h3>'
+    + r.docs.map(function(d){
+        return '<div class="doc"><div><div class="dn">'+d.n+'</div><div class="dd">'+d.d+'</div></div>'
+          + '<div>'+dTag(d.s)+'</div></div>';
+      }).join('')
+    + '</div>';
+
+  h += '<div class="card"><h3>Change sheet, field by field</h3><div class="fgrid">'
+    + r.fdm.map(function(f){
+        return '<div class="f '+(f.cls||'')+'"><div class="fk">'+f.k+'</div>'
+          + '<div class="fv2">'+f.v+'</div>'+(f.n?'<div class="fn">'+f.n+'</div>':'')+'</div>';
+      }).join('')
+    + '</div>'
+    + (r.fdmNote?'<p style="margin:11px 0 0;font-size:12.5px;color:var(--grey)">'+r.fdmNote+'</p>':'')
+    + '</div>';
+
+  h += '<div class="grid2">';
+  h += '<div class="card" style="margin:0"><h3>Forum trail</h3><table>'
+    + '<thead><tr><th>Forum</th><th>Date</th><th>Recorded output</th></tr></thead><tbody>'
+    + r.forums.map(function(f){
+        return '<tr><td><strong>'+f.f+'</strong></td><td class="mono">'+f.d+'</td><td style="color:var(--grey)">'+f.o+'</td></tr>';
+      }).join('')
+    + '</tbody></table></div>';
+  h += '<div class="card" style="margin:0"><h3>Records on either side</h3><table><tbody>'
+    + r.links.map(function(l){
+        return '<tr><td style="width:40%"><strong>'+l.t+'</strong></td><td style="color:var(--grey)">'+l.v+'</td></tr>';
+      }).join('')
+    + '</tbody></table></div>';
+  h += '</div>';
+
+  h += '<div class="card"><h3>What the app reports on this change</h3>'
+    + r.finds.map(function(f){
+        return '<div class="find '+(f.sev||'')+'"><div class="fh">'+f.h+'</div><div class="fb">'+f.b+'</div></div>';
+      }).join('')
+    + '<p style="margin:11px 0 0;font-size:12px;color:var(--grey)">Every finding above is produced by a rule '
+    + 'over fields that already exist. None of them needs a language model. That is the order the design '
+    + 'insists on: deterministic checks first, because they are cheap, explainable and arguable, and the '
+    + 'model only where the answer is genuinely in free text.</p></div>';
+
+  document.getElementById('ecoBody').innerHTML = h;
+}
+
+(function(){
+  var p=document.getElementById('ecoPick');
+  p.innerHTML = ecoRecs.map(function(r,i){
+    return '<button class="btn'+(i===0?' sel':'')+'" data-e="'+i+'">'+r.label+'</button>';
+  }).join('');
+  p.querySelectorAll('[data-e]').forEach(function(b){
+    b.addEventListener('click',function(){
+      p.querySelectorAll('[data-e]').forEach(function(x){x.classList.remove('sel')});
+      b.classList.add('sel'); renderEco(+b.dataset.e);
+    });
+  });
+  renderEco(0);
+})();
+
+/* ---------- use case A ---------- */
+var changes = [
+  { id:'ECO-0412', title:'Support bracket, infeed: material and wall thickness revision',
+    meta:'Mechanical &middot; 4 variants &middot; state IP &middot; reason family: rework',
+    band:'Impact likely', cls:'f-high', conf:'high',
+    disc:'Electrical design (primary), Automation (secondary)',
+    rules:[
+      'Affected items include a part whose discipline differs from the originator',
+      'An affected item has a structure neighbour of another discipline',
+      'Interface keyword hit: bracket, sensor, harness',
+      'No counterpart discipline approver on a change where the first two rules fired'
+    ],
+    ev:[
+      {k:'conf', t:'A sensor mount shares the modified fixing interface in two of the four variants.',
+       s:'Structure, one level, both variants', x:'child item, electrical discipline, same fixing pattern'},
+      {k:'conf', t:'Three of the last seven released changes on this family were followed by an electrical change within 30 days.',
+       s:'Change order history, same part family', x:''},
+      {k:'inf',  t:'A risk analysis on the parent records a clearance risk on harness routing at this interface.',
+       s:'Rule inference: same item identifier on both records', x:'clearance to harness route at bracket interface'},
+      {k:'llm',  t:'The request text implies a height change, which prior correspondence associates with harness length.',
+       s:'Model proposal, requires confirmation', x:'increase section height to improve stiffness'}
+    ],
+    act:'Ask electrical design to check sensor mount position and harness length before this change is approved.'},
+
+  { id:'ECO-0418', title:'Guard panel, access side: cut-out geometry revision',
+    meta:'Mechanical &middot; 2 variants &middot; state AP &middot; reason family: rework',
+    band:'Impact possible', cls:'f-med', conf:'medium',
+    disc:'Electrical design (primary), Safety (to confirm)',
+    rules:[
+      'Affected items include parts of two disciplines',
+      'Interface keyword hit: guard, interlock, door'
+    ],
+    ev:[
+      {k:'conf', t:'A safety interlock switch is listed on the same panel in the structure for both variants.',
+       s:'Structure, both variants', x:''},
+      {k:'conf', t:'The change sheet carries a safety function entry, which makes a safety review mandatory by its own rules.',
+       s:'Change sheet, safety function field', x:''},
+      {k:'inf',  t:'Two prior guard changes on a comparable assembly each required an interlock position change.',
+       s:'Rule inference: pattern across a different part family. Weaker, flagged as such.', x:''}
+    ],
+    act:'Confirm interlock position and the safety function classification before approval.'},
+
+  { id:'ECO-0421', title:'Drive pulley, transfer section: diameter change',
+    meta:'Mechanical &middot; 3 variants &middot; state IV &middot; reason family: reliability',
+    band:'Impact likely', cls:'f-high', conf:'high',
+    disc:'Automation (primary), Electrical design (secondary)',
+    rules:[
+      'Affected items include a software or parameter item',
+      'Replace action on an interface-critical class',
+      'Similar to a past change confirmed as cross-discipline'
+    ],
+    ev:[
+      {k:'conf', t:'A motion parameter item referencing this ratio is listed against the section in the structure.',
+       s:'Structure, parameter item', x:''},
+      {k:'conf', t:'The last diameter change on this section released an automation change in the same week.',
+       s:'Change order history', x:''},
+      {k:'llm',  t:'Drive sizing may fall outside the selection band at the new diameter.',
+       s:'Model proposal from a specification document. Arithmetic not verified by engineering.',
+       x:'selection band 0.8 to 1.4 for this frame size'}
+    ],
+    act:'Ask automation to confirm the parameter set and drive selection before release.'},
+
+  { id:'ECO-0425', title:'Applicator plate: fixing hole pattern revision',
+    meta:'Mechanical &middot; 1 variant &middot; state IP &middot; reason family: cost reduction',
+    band:'No impact found', cls:'f-low', conf:'low',
+    disc:'None proposed',
+    rules:['No rule fired above the floor; the model was not called'],
+    ev:[
+      {k:'conf', t:'No electrical, software or parameter item is listed against this part in the structure.',
+       s:'Structure, single variant', x:''},
+      {k:'conf', t:'None of the 11 prior changes on this family was followed by a cross-discipline change.',
+       s:'Change order history', x:''}
+    ],
+    act:'No action proposed. Shown so the reviewer can see a clean case, which is how the false alarm rate is measured.'}
+];
+
+function evHtml(e){
+  var tag = e.k==='conf' ? '<span class="tag t-conf">from the records</span>'
+          : e.k==='inf'  ? '<span class="tag t-inf">rule inferred</span>'
+          :                '<span class="tag t-llm">model proposed</span>';
+  return '<div class="ev">'+tag+'<p class="et">'+e.t+'</p>'
+    + (e.x ? '<div class="ex">"'+e.x+'"</div>' : '')
+    + '<div class="src">'+e.s+'</div></div>';
+}
+
+function renderChange(i){
+  var c = changes[i], h='';
+  h += '<div class="flagbox '+c.cls+'">'
+    +  '<h4 style="margin:0">Cross-discipline assessment</h4>'
+    +  '<div class="fv">'+c.band+'</div>'
+    +  '<div style="font-size:12.5px"><strong>Disciplines to involve:</strong> '+c.disc+'</div>'
+    +  '<div style="font-size:12.5px;margin-top:5px"><strong>Suggested action:</strong> '+c.act+'</div>'
+    +  '</div>';
+  h += '<h4>Step 1, rule hits</h4><ul class="clean" style="font-size:12.5px;margin-bottom:14px">'
+    + c.rules.map(function(r){return '<li>'+r+'</li>'}).join('') + '</ul>';
+  h += '<h4>Step 2, reasons and evidence</h4>';
+  c.ev.forEach(function(e){ h += evHtml(e); });
+  h += '<hr class="rule"><h4>Engineer decision</h4>'
+    +  '<p style="margin:0 0 9px;color:var(--grey);font-size:12.5px">The assessment is a proposal. Nothing is '
+    +  'routed, recorded or notified until a decision is taken here, and the decision is what the pilot is '
+    +  'scored on.</p>'
+    +  '<div class="btnrow">'
+    +    '<button class="btn btn-p" data-d="a">Confirm, involve the discipline</button>'
+    +    '<button class="btn" data-d="r">Reject, no impact</button>'
+    +    '<button class="btn" data-d="u">Unsure</button>'
+    +    '<button class="btn" data-d="m">Add an impact the app missed</button>'
+    +    '<span class="logged" id="lg">logged</span>'
+    +  '</div>'
+    +  '<p style="margin:9px 0 0;font-size:11.5px;color:var(--grey)">Keyboard: '
+    +  '<span class="kbd">C</span> confirm &middot; <span class="kbd">R</span> reject &middot; '
+    +  '<span class="kbd">U</span> unsure &middot; <span class="kbd">J</span> / <span class="kbd">K</span> '
+    +  'next and previous change. A reviewer going through fifty changes should never need the mouse.</p>'
+    +  '<p style="margin:11px 0 0;font-size:11.5px;color:var(--grey)"><strong>Not in scope:</strong> the app '
+    +  'does not raise the counterpart change, alter this one, or notify anyone.</p>';
+  document.getElementById('chgPanel').innerHTML = h;
+  document.querySelectorAll('#chgPanel [data-d]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#chgPanel [data-d]').forEach(function(x){
+        x.classList.remove('sel'); x.classList.remove('btn-p');
+      });
+      b.classList.add('sel');
+      document.getElementById('lg').classList.add('on');
+    });
+  });
+}
+
+(function(){
+  var list=document.getElementById('chgList');
+  list.innerHTML = changes.map(function(c,i){
+    var bt = c.conf==='high'?'t-gap':(c.conf==='medium'?'t-inf':'t-neutral');
+    return '<div class="chg'+(i===0?' on':'')+'" data-i="'+i+'">'
+      +'<div class="id">'+c.id+'</div><div class="ti">'+c.title+'</div>'
+      +'<div style="font-size:11px;color:var(--grey);margin-bottom:5px">'+c.meta+'</div>'
+      +'<span class="tag '+bt+'">'+c.band+'</span></div>';
+  }).join('');
+  list.querySelectorAll('.chg').forEach(function(el){
+    el.addEventListener('click',function(){
+      list.querySelectorAll('.chg').forEach(function(x){x.classList.remove('on')});
+      el.classList.add('on'); renderChange(+el.dataset.i);
+    });
+  });
+  renderChange(0);
+
+  /* keyboard review: works while the A screen is open */
+  var cur = 0;
+  function sel(i){
+    cur = (i + changes.length) % changes.length;
+    list.querySelectorAll('.chg').forEach(function(x){x.classList.remove('on')});
+    list.querySelectorAll('.chg')[cur].classList.add('on');
+    renderChange(cur);
+  }
+  list.querySelectorAll('.chg').forEach(function(el){
+    el.addEventListener('click',function(){ cur = +el.dataset.i; });
+  });
+  document.addEventListener('keydown',function(e){
+    if(!document.getElementById('ucA').classList.contains('on')) return;
+    if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var k = e.key.toLowerCase(), map = {c:'a', r:'r', u:'u'};
+    if(k==='j'){ sel(cur+1); e.preventDefault(); return; }
+    if(k==='k'){ sel(cur-1); e.preventDefault(); return; }
+    if(map[k]){
+      var b = document.querySelector('#chgPanel [data-d="'+map[k]+'"]');
+      if(b){ b.click(); e.preventDefault(); }
+    }
+  });
+})();
+
+/* ---------- lineage nodes ---------- */
+var nodes = {
+ car1:{t:'CAR-0412, corrective action request', b:'Source record', c:'t-conf',
+   d:'Field issue raised on a customer machine: bracket cracking after a period in service. Currently at the '
+    +'closure step of its own lifecycle. This is the true origin of the chain, two steps before anything '
+    +'appears in the change system.',
+   l:'Downstream: linked to the demand record by explicit reference. The link to the risk analysis is not '
+    +'carried by either record and had to be inferred.'},
+ tti1:{t:'TTI-0088, repeat trouble item', b:'Rule inferred', c:'t-inf',
+   d:'A trouble item recorded earlier on the same interface, on a different machine. Nothing links it to this '
+    +'chain in the data. The rule matched on item identifier and failure description similarity.',
+   l:'Basis: same item, overlapping failure text. Shown as inferred and waiting on a human. If confirmed, the '
+    +'useful finding is not the link itself but that this was the second occurrence and the first was never '
+    +'connected to a change.'},
+ ra1:{t:'DFMEA line L-0098', b:'Linked', c:'t-conf',
+   d:'Fatigue at the weld root. Severity 8, occurrence 4, detection 5, risk priority 160. Recommended action '
+    +'recorded with an owner. Action status closed.',
+   l:'Upstream: inferred to the quality record. Downstream: explicit link to the demand record. The action '
+    +'being marked closed while the counterpart discipline work never happened is exactly the kind of false '
+    +'comfort the chain is meant to expose.'},
+ ra2:{t:'DFMEA line L-0101', b:'Model proposed', c:'t-llm',
+   d:'Clearance risk on harness routing at the same interface. Severity 7, occurrence 3, detection 6, risk '
+    +'priority 126. No record links it to this chain.',
+   l:'The model proposed the link from a quoted excerpt in the demand text. It is stored below the confirmation '
+    +'threshold, shown as a proposal, and excluded from any count until an engineer accepts it. A rejection is '
+    +'remembered and the link is not proposed again.'},
+ per1:{t:'PER-0771, evolution request', b:'Linked', c:'t-conf',
+   d:'Reinforce the bracket across the family. Carries the origin of the request and the reason, and is the '
+    +'record the forum tracks.',
+   l:'Upstream to the quality record, explicit. Downstream to the change sheet and both change orders, explicit.'},
+ fdm1:{t:'FDM-3310, change sheet', b:'Linked', c:'t-conf',
+   d:'The sheet that travels with the change: origin, reason, evolution type, technical impact across '
+    +'documentation and process, safety function entry, the mechanical and electrical study fields, the '
+    +'committee advice with its criticality, and the old versus new structure.',
+   l:'This is the richest single record in the chain and the one most worth reading properly. Note the '
+    +'electrical study field: on this sheet it is blank, which is a machine-detectable signal on a change that '
+    +'the structure says touches an electrical item.'},
+ co1:{t:'ECO-3310, change order', b:'Released', c:'t-conf',
+   d:'Released against variants 1 and 2. Reason family rework, design error. Criticality 2. Application rank '
+    +'decided in committee.',
+   l:'Upstream explicit to the demand record and the change sheet. Downstream traced to two structure entries.'},
+ co2:{t:'ECO-3315, change order', b:'Released', c:'t-conf',
+   d:'Released against variant 3 three weeks later. Same demand record, separate order, no recorded reason for '
+    +'the split.',
+   l:'The split is legitimate if a rank decision explains it and a gap if it does not. The app does not guess; '
+    +'it asks the question and shows what it found.'},
+ coE:{t:'Electrical counterpart change', b:'Gap', c:'t-gap',
+   d:'No electrical or automation change was raised on this interface within the window, although the structure '
+    +'shows an electrical item on the modified fixing pattern in two variants, and the change sheet leaves the '
+    +'electrical study field blank.',
+   l:'Gap type: cross-discipline release without counterpart. This is the measured gap the pilot exists to '
+    +'address, and usually the only one with an existing baseline to score against. What closes it: a counterpart change, '
+    +'or a recorded electrical assessment concluding none was needed.'},
+ b1:{t:'Structure entries, variants 1 and 2', b:'Traced', c:'t-conf',
+   d:'Both at revision C, consistent with the first change order.', l:'Traced by explicit link.'},
+ b3:{t:'Structure entry, variant 3', b:'Traced', c:'t-conf',
+   d:'At revision C, consistent with the second change order.', l:'Traced by explicit link.'},
+ b4:{t:'Structure entry, variant 4', b:'Gap', c:'t-gap',
+   d:'Sits at revision B while the other three are at revision C. No change order on file explains the '
+    +'divergence, and no derogation exists.',
+   l:'Gap type: variant divergence without a decision. In the records this looks like an error. The '
+    +'correspondence layer shows it was deliberate, which turns it from a defect into a missing record. That '
+    +'difference is the whole argument for reading layer six.'},
+ m1:{t:'Thread, variant 4 held at previous revision', b:'Rationale found only here', c:'t-llm',
+   d:'Fourteen messages in a shared engineering mailbox over three weeks. The extracted decision: variant 4 was '
+    +'deliberately left at the previous revision because a customer-specific interface made the new bracket '
+    +'unusable without a second change. A follow-up change was to be raised and never was.',
+   l:'Linked to both change orders by explicit quotation of their identifiers. The decision itself exists in no '
+    +'record. What should exist: a derogation, or a recorded decision to diverge. The app proposes the gap and '
+    +'cites the thread; it does not write anything into the definition.'},
+ m2:{t:'Thread, electrical impact raised then dropped', b:'Decision not in any record', c:'t-llm',
+   d:'Six messages in a functional mailbox over four days. Electrical design asked whether the sensor mount '
+    +'moved. The answer was that it did not. No counterpart change was raised, and the answer was never checked '
+    +'against the structure, which shows the mount on the modified interface in two variants.',
+   l:'This is the cross-discipline gap at full resolution: not an oversight, a wrong answer given quickly and '
+    +'never verified. No record anywhere contains this exchange. It is also the clearest illustration of why '
+    +'person-level analysis is forbidden: the output is a process finding, never a question about who answered.'}
+};
+function renderNode(k){
+  var n=nodes[k];
+  document.getElementById('nodePanel').innerHTML =
+      '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">'
+    + '<h3 style="margin:0">'+n.t+'</h3><span class="tag '+n.c+'">'+n.b+'</span></div>'
+    + '<p style="margin:10px 0 0">'+n.d+'</p><hr class="rule">'
+    + '<h4>Link basis and what it means</h4><p style="margin:0;font-size:12.5px">'+n.l+'</p>';
+}
+document.querySelectorAll('#ucB .node').forEach(function(el){
+  el.addEventListener('click',function(){
+    document.querySelectorAll('#ucB .node').forEach(function(x){x.classList.remove('on')});
+    el.classList.add('on'); renderNode(el.dataset.n);
+  });
+});
+renderNode('m1');
+document.querySelector('#ucB .node.mail').classList.add('on');
+
+/* ---------- gap types ---------- */
+var gapsData = [
+ {n:'Cross-discipline release without counterpart',
+  r:'Change released on an item whose structure neighbour belongs to another discipline, with no counterpart change raised in the window and no recorded assessment',
+  s:'High', c:'A counterpart change, or a recorded assessment concluding none is needed'},
+ {n:'Rationale only in correspondence',
+  r:'A decision extracted from a thread with no equivalent statement in any record',
+  s:'High', c:'The decision written into the record it belongs to'},
+ {n:'Variant divergence without a decision',
+  r:'Same part at different revisions across variants with no order or rank decision explaining it',
+  s:'High', c:'An order, a rank decision, or a derogation'},
+ {n:'Risk line without follow-up',
+  r:'Risk line above the priority threshold with a recommended action and no linked change, or action marked closed with no change behind it',
+  s:'High', c:'A linked change, or a recorded acceptance of the risk'},
+ {n:'Quality record without change',
+  r:'Corrective action record closed with no demand record or change linked',
+  s:'High', c:'A linked demand record, or a recorded reason for closing without one'},
+ {n:'Forum decision not honoured',
+  r:'Forum recorded that a risk analysis, quality plan or qualification was required, and none exists',
+  s:'High', c:'The required record, or a recorded reversal of the decision'},
+ {n:'Release not reflected in the structure',
+  r:'Released change whose added, replaced or modified item does not appear at the expected revision in the structure',
+  s:'High', c:'The structure update, or an effectivity that explains the delay'},
+ {n:'Change without recorded reason',
+  r:'Released change with no reason code, no source reference, no linked upstream record and a description too short to carry a reason',
+  s:'Medium', c:'A reason recorded at closure'},
+ {n:'Stalled in state',
+  r:'Change held in approved or verified beyond the agreed age, or cycling repeatedly back to in progress',
+  s:'Medium', c:'A decision in the owning forum, or withdrawal'},
+ {n:'Orphan document',
+  r:'Released document with no related item or an unknown one, linked to no change',
+  s:'Low', c:'A relation to an item or a change'}
+];
+var triage={};
+function paint(){
+  var c=0,r=0;
+  Object.keys(triage).forEach(function(k){ if(triage[k]==='c')c++; if(triage[k]==='r')r++; });
+  document.getElementById('gTotal').textContent=gapsData.length;
+  document.getElementById('gConf').textContent=c;
+  document.getElementById('gRej').textContent=r;
+  document.getElementById('gOpen').textContent=gapsData.length-c-r;
+}
+(function(){
+  var tb=document.getElementById('gapRows');
+  tb.innerHTML=gapsData.map(function(g,i){
+    var sc=g.s==='High'?'t-gap':(g.s==='Medium'?'t-inf':'t-neutral');
+    return '<tr><td><strong>'+g.n+'</strong></td>'
+      +'<td style="color:var(--grey)">'+g.r+'</td>'
+      +'<td><span class="tag '+sc+'">'+g.s+'</span></td>'
+      +'<td style="color:var(--grey)">'+g.c+'</td>'
+      +'<td><div class="btnrow">'
+      +'<button class="btn" data-g="'+i+'" data-v="c">Confirm</button>'
+      +'<button class="btn" data-g="'+i+'" data-v="r">Not a gap</button>'
+      +'</div></td></tr>';
+  }).join('');
+  tb.querySelectorAll('[data-g]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=b.dataset.g;
+      tb.querySelectorAll('[data-g="'+i+'"]').forEach(function(x){x.classList.remove('sel')});
+      b.classList.add('sel'); triage[i]=b.dataset.v; paint();
+    });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
